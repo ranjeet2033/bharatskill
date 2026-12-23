@@ -9,17 +9,17 @@
 
 @section('content')
 <!-- 1. Hero Section (Reference 3: Study Smarter with Bharat SkillNova) -->
-<section class="position-relative text-white py-4 py-lg-5" style="background: #0B3D91; overflow: hidden;">
+<section class="position-relative text-white py-4 py-lg-5" style="background: linear-gradient(115deg, #07265C 0%, #0B3D91 58%, #0E6D6C 100%); overflow: hidden;">
     <div class="container position-relative" style="z-index: 2;">
         <div class="row align-items-center g-4">
             <div class="col-lg-7">
-                <span class="badge rounded-pill px-3 py-2 mb-3 text-wrap text-start lh-base" style="background:rgba(255,138,0,0.2);color:#FFB74D;max-width:100%;">
+                <span class="badge rounded-pill px-3 py-2 mb-3 text-wrap text-start lh-base" style="background:rgba(255,138,0,0.2);color:#FFB74D;border:1px solid rgba(255,183,77,0.3);max-width:100%;">
                     <i class="fa-solid fa-graduation-cap me-1"></i> India's Trusted Study Platform for Govt. &amp; Skill Exams
                 </span>
                 <h1 class="display-6 fw-bold mb-2">
                     Study Smarter with <span style="color:#FF8A00;">Bharat SkillNova</span>
                 </h1>
-                <p class="text-white-50 mb-3">
+                <p class="text-white-50 mb-3" style="max-width: 560px;">
                     Prepare for SSC, Banking, Railway, Police, Computer, Spoken English and other competitive exams — anytime, anywhere.
                 </p>
 
@@ -30,45 +30,59 @@
                     @endforeach
                 </div>
 
-                <!-- Two Big CTA Buttons (Reference 3) -->
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('mocktest.login') }}" class="btn bsn-btn-franchise-pill px-4 py-2.5 text-decoration-none">
-                        <i class="fa-solid fa-user-graduate me-2"></i>Student Login
-                        <span class="d-block fw-normal" style="font-size:11px;opacity:0.9;">For registered students</span>
+                <!-- Two Side-by-Side CTA Buttons -->
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a href="{{ route('mocktest.login') }}"
+                       class="btn bsn-btn-franchise-pill px-4 py-2.5 text-decoration-none text-start d-inline-flex align-items-center gap-3 shadow-sm">
+                        <span class="rounded-circle bg-white bg-opacity-20 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </span>
+                        <span>
+                            <span class="d-block fw-bold lh-sm">Student Login</span>
+                            <span class="d-block fw-normal" style="font-size:11px;opacity:0.9;">For registered students</span>
+                        </span>
                     </a>
-                    <a href="#freeMockTestsSection" class="btn btn-light px-4 py-2.5 fw-bold text-decoration-none" style="border-radius:6px;border:2px solid #0F9D58;color:#0F9D58;">
-                        <i class="fa-solid fa-circle-play me-2"></i>Continue as Guest Login
-                        <span class="d-block fw-normal text-muted" style="font-size:11px;">No registration needed &bull; Access free tests</span>
+                    <a href="#freeMockTestsSection"
+                       class="btn btn-light px-4 py-2.5 fw-bold text-decoration-none text-start d-inline-flex align-items-center gap-3 shadow-sm"
+                       style="border-radius:8px;border:2px solid #0F9D58;color:#0F9D58;">
+                        <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;background:rgba(15,157,88,0.12);">
+                            <i class="fa-solid fa-circle-play"></i>
+                        </span>
+                        <span>
+                            <span class="d-block fw-bold lh-sm">Continue as Guest</span>
+                            <span class="d-block fw-normal text-muted" style="font-size:11px;">No registration &bull; Free tests</span>
+                        </span>
                     </a>
                 </div>
             </div>
 
             <div class="col-lg-5">
-                <div class="bg-white text-dark rounded-4 overflow-hidden shadow-lg">
+                <div class="bg-white text-dark rounded-4 overflow-hidden shadow-lg border border-white border-opacity-25">
                     <img src="{{ asset('images/bsn/hero-study-portal.webp') }}"
                          alt="Study Smarter with Bharat SkillNova"
                          class="w-100 d-block"
-                         style="height: 210px; object-fit: cover; object-position: 62% top;">
+                         style="height: 220px; object-fit: cover; object-position: 60% 20%;">
+                    <div class="bsn-tricolour-wave" style="height: 3px;"></div>
                     <div class="p-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">All India Rank</span>
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-semibold">All India Rank</span>
                             <span class="bsn-accent-script" style="font-size:0.95rem;color:#0B3D91;">Better Skills Brighter Future</span>
                         </div>
                         <div class="row g-2 text-center">
                             <div class="col-4">
-                                <div class="p-2 rounded-3 bg-light">
+                                <div class="p-2 rounded-3 bg-light border">
                                     <div class="h6 fw-bold mb-0" style="color:#0B3D91;">{{ number_format($stats['courses_count'] ?? 0) }}</div>
                                     <small class="text-muted" style="font-size:11px;">Courses</small>
                                 </div>
                             </div>
                             <div class="col-4">
-                                <div class="p-2 rounded-3 bg-light">
+                                <div class="p-2 rounded-3 bg-light border">
                                     <div class="h6 fw-bold mb-0" style="color:#0F9D58;">{{ number_format($stats['free_count'] ?? 0) }}</div>
                                     <small class="text-muted" style="font-size:11px;">Free Tests</small>
                                 </div>
                             </div>
                             <div class="col-4">
-                                <div class="p-2 rounded-3 bg-light">
+                                <div class="p-2 rounded-3 bg-light border">
                                     <div class="h6 fw-bold mb-0" style="color:#FF8A00;">{{ number_format($stats['students_count'] ?? 0) }}</div>
                                     <small class="text-muted" style="font-size:11px;">Students</small>
                                 </div>
@@ -82,11 +96,11 @@
 </section>
 
 <!-- Student Registration Status Banner (Registered vs Not Registered) -->
-<section class="bg-white border-bottom py-3">
+<section class="border-bottom py-3" style="background: {{ !empty($isRegistered) ? '#ECFDF5' : '#FFFBEB' }};">
     <div class="container">
         @if(!empty($isRegistered) && $student)
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
                     <span class="badge bg-success px-3 py-2 rounded-pill fw-bold">
                         <i class="fa-solid fa-circle-check me-1"></i> STATUS: REGISTERED
                     </span>
@@ -104,25 +118,25 @@
                         @endif
                     </div>
                 </div>
-                <div class="small text-success fw-semibold">
-                    <i class="fa-solid fa-unlock-keyhole me-1"></i> Full Access Unlocked (Study Notes, Videos, Doubt Support &amp; Tests)
+                <div class="small text-success fw-semibold flex-shrink-0">
+                    <i class="fa-solid fa-unlock-keyhole me-1"></i> Full Access Unlocked (Notes, Videos, Doubt Support &amp; Tests)
                 </div>
             </div>
         @else
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold flex-shrink-0">
                         <i class="fa-solid fa-user-clock me-1"></i> STATUS: NOT REGISTERED (GUEST)
                     </span>
-                    <span class="small text-muted">
-                        Guest mode active: Free Mock Tests, Daily Quiz &amp; Rank are open. <strong>Registered Student Login</strong> unlocks Study Notes PDF, Video Classes, Doubt Support &amp; Enrolled Material.
+                    <span class="small text-secondary">
+                        Guest mode active: Free Mock Tests, Daily Quiz &amp; Rank are open. <strong>Registered Student Login</strong> unlocks Study Notes, Video Classes &amp; Enrolled Material.
                     </span>
                 </div>
-                <div class="d-flex gap-2">
-                    <a href="{{ route('mocktest.login') }}" class="btn btn-sm btn-primary fw-semibold" style="background:#0B3D91;border-color:#0B3D91;">
+                <div class="d-flex gap-2 flex-shrink-0">
+                    <a href="{{ route('mocktest.login') }}" class="btn btn-sm btn-primary fw-semibold text-nowrap" style="background:#0B3D91;border-color:#0B3D91;border-radius:6px;">
                         <i class="fa-solid fa-right-to-bracket me-1"></i> Student Login
                     </a>
-                    <a href="{{ route('admission.apply') }}" class="btn btn-sm btn-outline-success fw-semibold">
+                    <a href="{{ route('admission.apply') }}" class="btn btn-sm btn-outline-success fw-semibold text-nowrap" style="border-radius:6px;">
                         Register Now
                     </a>
                 </div>
@@ -132,7 +146,7 @@
 </section>
 
 <!-- 2. Everything You Need to Succeed (12-Feature Grid - Reference 3) -->
-<section class="py-5">
+<section class="py-5" style="background:#F8FAFC;">
     <div class="container">
         <div class="mb-4">
             <h2 class="h4 fw-bold mb-1" style="color:#0B3D91;">Everything You Need to Succeed</h2>
@@ -159,18 +173,21 @@
             @foreach($studyFeatures as [$title, $desc, $icon, $color, $url, $guestAllowed])
                 <div class="col-6 col-md-4 col-lg-2">
                     @if($guestAllowed || !empty($isRegistered))
-                        <a href="{{ $url }}" class="bsn-feature-card flex-column p-3 position-relative">
-                            @if(!$guestAllowed && !empty($isRegistered))
-                                <span class="badge bg-success-subtle text-success position-absolute top-0 end-0 m-2" style="font-size: 9px;">Unlocked</span>
-                            @endif
+                        <a href="{{ $url }}" class="bsn-feature-card flex-column align-items-start text-start p-3 h-100">
                     @else
-                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="bsn-feature-card flex-column p-3 position-relative">
-                            <span class="badge bg-warning-subtle text-dark position-absolute top-0 end-0 m-2" style="font-size: 9px;"><i class="fa-solid fa-lock me-1"></i>Registered</span>
+                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="bsn-feature-card flex-column align-items-start text-start p-3 h-100">
                     @endif
-                        <span class="bsn-circle-icon {{ $color }}" style="width:40px;height:40px;font-size:1rem;"><i class="fa-solid {{ $icon }}"></i></span>
+                        <div class="d-flex justify-content-between align-items-start w-100 mb-2">
+                            <span class="bsn-circle-icon {{ $color }}" style="width:38px;height:38px;font-size:0.95rem;"><i class="fa-solid {{ $icon }}"></i></span>
+                            @if(!$guestAllowed && !empty($isRegistered))
+                                <span class="badge bg-success-subtle text-success" style="font-size: 9px;">Unlocked</span>
+                            @elseif(!$guestAllowed)
+                                <span class="badge bg-warning-subtle text-dark" style="font-size: 9px;"><i class="fa-solid fa-lock me-1"></i>Registered</span>
+                            @endif
+                        </div>
                         <div>
-                            <div class="fw-bold small mb-1">{{ $title }}</div>
-                            <div class="text-muted" style="font-size:11px;">{{ $desc }}</div>
+                            <div class="fw-bold small mb-1 text-dark">{{ $title }}</div>
+                            <div class="text-muted" style="font-size:11px;line-height:1.35;">{{ $desc }}</div>
                         </div>
                     </a>
                 </div>
@@ -180,37 +197,54 @@
         <!-- 3. Free Mock Tests + Top Students Leaderboard (Reference 3) -->
         <div class="row g-4">
             <div class="col-lg-8" id="freeMockTestsSection">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
                     <div>
-                        <h2 class="h4 fw-bold mb-0" style="color:#0B3D91;">
-                            Free &amp; Featured Mock Tests <span class="badge bg-success ms-1" style="font-size:0.7rem;">GUEST READY</span>
+                        <h2 class="h4 fw-bold mb-1" style="color:#0B3D91;">
+                            Free &amp; Featured Mock Tests <span class="badge bg-success ms-1 align-middle" style="font-size:0.68rem;">GUEST READY</span>
                         </h2>
                         <p class="text-muted small mb-0">Start now — no registration, OTP, or password required for free tests.</p>
                     </div>
-                    <form method="GET" action="{{ route('mock-tests.index') }}" class="d-flex gap-2">
-                        <input type="search" name="q" value="{{ $search ?? '' }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Search mock tests...">
-                        <button class="btn btn-sm bsn-btn-primary-pill px-3" type="submit">Search</button>
+                    <form method="GET" action="{{ route('mock-tests.index') }}" class="input-group input-group-sm" style="max-width: 280px;">
+                        <input type="search" name="q" value="{{ $search ?? '' }}" class="form-control rounded-start-pill px-3" placeholder="Search mock tests...">
+                        <button class="btn btn-primary rounded-end-pill px-3" style="background:#0B3D91;border-color:#0B3D91;" type="submit">Search</button>
                     </form>
+                </div>
+
+                <!-- Access Tabs -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a href="{{ route('mock-tests.index', array_filter(['q' => $search])) }}"
+                       class="btn btn-sm rounded-pill px-3 {{ ($tab ?? 'all') === 'all' ? 'btn-primary' : 'btn-outline-secondary bg-white' }}"
+                       style="{{ ($tab ?? 'all') === 'all' ? 'background:#0B3D91;border-color:#0B3D91;' : '' }}">
+                        All Tests ({{ $stats['total_available'] ?? 0 }})
+                    </a>
+                    <a href="{{ route('mock-tests.index', array_filter(['tab' => 'free', 'q' => $search])) }}"
+                       class="btn btn-sm rounded-pill px-3 {{ ($tab ?? 'all') === 'free' ? 'btn-success' : 'btn-outline-secondary bg-white' }}">
+                        Free for Guests ({{ $stats['free_count'] ?? 0 }})
+                    </a>
+                    <a href="{{ route('mock-tests.index', array_filter(['tab' => 'paid', 'q' => $search])) }}"
+                       class="btn btn-sm rounded-pill px-3 {{ ($tab ?? 'all') === 'paid' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary bg-white' }}">
+                        Registered / Enrolled ({{ $stats['paid_count'] ?? 0 }})
+                    </a>
                 </div>
 
                 <div class="row g-3">
                     @forelse($mockTests as $test)
                         <div class="col-md-6">
-                            <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden" style="border-top: 3px solid {{ ($test->price ?? 0) > 0 ? '#0B3D91' : '#0F9D58' }} !important;">
                                 <div class="card-body d-flex flex-column p-4">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="badge rounded-pill {{ ($test->price ?? 0) > 0 ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' }}">
                                             {{ ($test->price ?? 0) > 0 ? 'ENROLLED' : 'FREE' }}
                                         </span>
-                                        <span class="small text-muted">{{ $test->course->short_name ?? 'General' }}</span>
+                                        <span class="small text-muted fw-medium">{{ $test->category ?: ($test->course->short_name ?? 'General') }}</span>
                                     </div>
-                                    <h3 class="h6 fw-bold mb-2">{{ $test->title }}</h3>
-                                    <p class="small text-muted mb-3 flex-grow-1">
-                                        {{ $test->questions_count ?? $test->total_questions ?? 0 }} Questions &bull;
-                                        {{ $test->duration_minutes ?? 60 }} Mins &bull;
-                                        {{ $test->total_marks ?? 100 }} Marks
-                                    </p>
-                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                    <h3 class="h6 fw-bold mb-2 text-dark">{{ $test->title }}</h3>
+                                    <div class="d-flex flex-wrap gap-2 small text-muted mb-3 flex-grow-1">
+                                        <span class="bg-light px-2 py-1 rounded-2 border"><i class="fa-regular fa-circle-question me-1 text-primary"></i>{{ $test->questions_count ?? $test->total_questions ?? 0 }} Qs</span>
+                                        <span class="bg-light px-2 py-1 rounded-2 border"><i class="fa-regular fa-clock me-1 text-warning"></i>{{ $test->duration_minutes ?? 60 }} Mins</span>
+                                        <span class="bg-light px-2 py-1 rounded-2 border"><i class="fa-solid fa-star me-1 text-success"></i>{{ $test->total_marks ?? 100 }} Marks</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                                         <span class="small text-muted"><i class="fa-solid fa-users me-1"></i>{{ number_format((int)($test->attempts_count ?? 0)) }} attempted</span>
                                         @if(($test->price ?? 0) <= 0)
                                             <form action="{{ route('mock-tests.guest-start', $test) }}" method="POST" class="d-inline">
@@ -232,8 +266,8 @@
                         <div class="col-12">
                             <div class="bg-white rounded-4 p-5 text-center border">
                                 <i class="fa-solid fa-clipboard-question fa-2x text-muted mb-2"></i>
-                                <div class="fw-semibold">No mock tests published in this database yet.</div>
-                                <p class="small text-muted mb-0">Publish a mock test from Admin ERP to see it here.</p>
+                                <div class="fw-semibold">No mock tests published in this filter yet.</div>
+                                <p class="small text-muted mb-0">Try another filter or check back soon.</p>
                             </div>
                         </div>
                     @endforelse
@@ -242,17 +276,18 @@
 
             <!-- Top Students Leaderboard (Reference 3) -->
             <div class="col-lg-4" id="leaderboardSection">
-                <div class="card border-0 shadow-sm rounded-4">
-                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-header border-0 py-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(105deg, #0B3D91 0%, #1456c4 100%);">
                         <div>
-                            <h3 class="h6 fw-bold mb-0" style="color:#0B3D91;"><i class="fa-solid fa-trophy text-warning me-2"></i>Top Students</h3>
-                            <small class="text-muted">Verified Leaderboard</small>
+                            <h3 class="h6 fw-bold mb-0"><i class="fa-solid fa-trophy text-warning me-2"></i>Top Students</h3>
+                            <small class="text-white-50">Verified Leaderboard</small>
                         </div>
+                        <span class="badge bg-white bg-opacity-15 rounded-pill px-2 py-1" style="font-size:10px;">Live Rank</span>
                     </div>
                     <div class="card-body p-3">
                         @forelse($leaderboard as $idx => $attempt)
                             <div class="d-flex align-items-center gap-3 py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
-                                <span class="badge rounded-circle {{ $idx === 0 ? 'bg-warning text-dark' : 'bg-light text-dark border' }} d-grid" style="width:28px;height:28px;place-items:center;">{{ $idx + 1 }}</span>
+                                <span class="badge rounded-circle {{ $idx === 0 ? 'bg-warning text-dark' : ($idx === 1 ? 'bg-secondary-subtle text-dark' : 'bg-light text-dark border') }} d-grid flex-shrink-0" style="width:28px;height:28px;place-items:center;">{{ $idx + 1 }}</span>
                                 @php
                                     $rawName = trim((string) ($attempt->student->full_name ?? $attempt->customer_name ?? ''));
                                     $parts = preg_split('/\s+/', $rawName, -1, PREG_SPLIT_NO_EMPTY);
@@ -265,10 +300,10 @@
                                     }
                                 @endphp
                                 <div class="flex-grow-1 min-w-0">
-                                    <div class="small fw-bold text-truncate">{{ $aliasName }}</div>
+                                    <div class="small fw-bold text-truncate text-dark">{{ $aliasName }}</div>
                                     <div class="text-muted text-truncate" style="font-size:11px;">{{ $attempt->mockTest->title ?? 'Mock Test' }}</div>
                                 </div>
-                                <span class="small fw-bold" style="color:#0F9D58;">{{ number_format((float)$attempt->score, 0) }} pts</span>
+                                <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">{{ number_format((float)$attempt->score, 0) }} pts</span>
                             </div>
                         @empty
                             <div class="text-center text-muted small py-4">No completed test scores recorded yet. Attempt a free test to rank!</div>
@@ -291,17 +326,19 @@
             </div>
             <div class="row g-3">
                 @foreach($studyNotes as $note)
-                    <div class="col-md-6 col-lg-3">
-                        <div class="card border-0 shadow-sm rounded-4 h-100">
-                            <div class="card-body d-flex flex-column p-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden" style="border-top: 3px solid {{ $note->is_free ? '#0F9D58' : '#FF8A00' }} !important;">
+                            <div class="card-body d-flex flex-column p-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="badge rounded-pill {{ $note->is_free ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' }}">
                                         {{ $note->is_free ? 'FREE' : 'REGISTERED ONLY' }}
                                     </span>
-                                    <span class="small text-muted">{{ $note->category ?: ($note->course->short_name ?? 'Study Note') }}</span>
+                                    <span class="small text-muted fw-medium">{{ $note->category ?: ($note->course->short_name ?? 'Study Note') }}</span>
                                 </div>
-                                <h3 class="h6 fw-bold mb-2">{{ $note->title }}</h3>
-                                <p class="small text-muted mb-3 flex-grow-1">{{ \Illuminate\Support\Str::limit($note->description ?? 'Downloadable study notes & practice material.', 75) }}</p>
+                                <h3 class="h6 fw-bold mb-2 text-dark">{{ $note->title }}</h3>
+                                <p class="small text-muted mb-3 flex-grow-1" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                                    {{ $note->description ?? 'Downloadable study notes & practice material.' }}
+                                </p>
                                 @if($note->is_free || !empty($isRegistered))
                                     <a href="{{ route('study.notes.download', $note) }}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold">
                                         <i class="fa-solid fa-download me-1"></i> Open / Download
