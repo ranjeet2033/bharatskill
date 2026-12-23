@@ -133,8 +133,23 @@
 
                             <div class="col-md-12">
                                 <div class="form-check form-switch mt-2">
+                            <div class="col-12 mt-3">
+                                <label for="category" class="form-label fw-semibold">Study Portal Category</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="">-- Course-wise / General --</option>
+                                    <option value="Govt. Exam" {{ old('category') === 'Govt. Exam' ? 'selected' : '' }}>Govt. Exam (SSC / Banking / Railways)</option>
+                                    <option value="Skill Exam" {{ old('category') === 'Skill Exam' ? 'selected' : '' }}>Skill Exam</option>
+                                    <option value="Course-wise" {{ old('category') === 'Course-wise' ? 'selected' : '' }}>Course-wise</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" role="switch" id="status" name="status" value="1" {{ old('status', 1) ? 'checked' : '' }}>
                                     <label class="form-check-label fw-semibold" for="status">Publish Immediately (Visible to enrolled students)</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="is_free" name="is_free" value="1" {{ old('is_free') ? 'checked' : '' }}>
+                                    <label class="form-check-label fw-semibold text-success" for="is_free">Mark as FREE for Guest Users (Study &amp; Mock Test Portal)</label>
                                 </div>
                             </div>
                         </div>

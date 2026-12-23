@@ -97,6 +97,10 @@ class CentreWalletController extends Controller
         $isSandbox = PaymentGatewayService::isSandbox();
         $coinRate = CoinService::coinRateInr();
         $coinBalance = (float) ($wallet?->balance ?? 0);
+        $recentTransactions = CentreWalletTransaction::where('centre_id', $centre->id)
+            ->latest('id')
+            ->take(6)
+            ->get();
 
         return view('centre.wallet.topup', compact(
             'centre',
@@ -112,7 +116,8 @@ class CentreWalletController extends Controller
             'razorpayEnabled',
             'isSandbox',
             'coinRate',
-            'coinBalance'
+            'coinBalance',
+            'recentTransactions'
         ));
     }
 

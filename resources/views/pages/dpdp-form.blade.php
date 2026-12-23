@@ -41,9 +41,20 @@
                             <label class="form-label small fw-semibold">Subject / Registration ID <span class="text-danger">*</span></label>
                             <input type="text" name="subject" class="form-control rounded-3" required value="{{ old('subject') }}">
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label class="form-label small fw-semibold">Request Details <span class="text-danger">*</span></label>
                             <textarea name="message" rows="4" class="form-control rounded-3" required>{{ old('message') }}</textarea>
+                        </div>
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input @error('dpdp_consent') is-invalid @enderror" type="checkbox" value="1" id="dpdp_consent" name="dpdp_consent" {{ old('dpdp_consent') ? 'checked' : '' }} required>
+                                <label class="form-check-label small text-secondary" for="dpdp_consent">
+                                    I give my explicit consent under the <strong>DPDP Act</strong> for Bharat SkillNova Development Mission to process the above information solely to verify my identity and resolve this request. <span class="text-danger">*</span>
+                                </label>
+                                @error('dpdp_consent')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
                         <button type="submit" class="btn bsn-btn-primary-pill px-4">Submit Request &rarr;</button>
                     </form>

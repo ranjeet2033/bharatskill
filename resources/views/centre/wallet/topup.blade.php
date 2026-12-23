@@ -85,10 +85,11 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="paymentModeSelect" class="form-label small fw-bold">Cash / Offline Mode <span class="text-danger">*</span></label>
+                        <label for="paymentModeSelect" class="form-label small fw-bold">Payment Mode <span class="text-danger">*</span></label>
                         <select id="paymentModeSelect" name="payment_mode" class="form-select" required>
-                            <option value="cash" {{ old('payment_mode', 'cash') === 'cash' ? 'selected' : '' }}>Cash Handover / Head Office Cash</option>
-                            <option value="bank_transfer" {{ old('payment_mode') === 'bank_transfer' ? 'selected' : '' }}>Bank Cash Deposit Slip</option>
+                            <option value="upi" {{ old('payment_mode', !empty($adminQrCode) ? 'upi' : 'cash') === 'upi' ? 'selected' : '' }}>Official QR Code / UPI Transfer</option>
+                            <option value="cash" {{ old('payment_mode', empty($adminQrCode) ? 'cash' : '') === 'cash' ? 'selected' : '' }}>Cash Handover / Head Office Cash</option>
+                            <option value="bank_transfer" {{ old('payment_mode') === 'bank_transfer' ? 'selected' : '' }}>Bank Cash Deposit / NEFT / IMPS</option>
                             <option value="cheque" {{ old('payment_mode') === 'cheque' ? 'selected' : '' }}>Cheque / Demand Draft</option>
                         </select>
                     </div>
@@ -125,16 +126,80 @@
             <div class="small opacity-75">Equivalent Value: ₹{{ number_format(($coinBalance ?? ($wallet?->balance ?? 0)) * ($coinRate ?? 1), 2) }} (1 Coin = ₹{{ $coinRate ?? 1 }})</div>
         </div>
 
+        <div class="card border-0 shadow-sm bg-white p-4 mb-3 text-center" style="border-radius:10px; border-top: 3px solid #0F9D58 !important;">
+            <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-qrcode text-primary me-2"></i>Official Franchise Payment QR</h6>
+            <p class="small text-muted mb-3">Scan &amp; pay using any UPI app, then submit the UTR / Reference No. on the left.</p>
+            @if(!empty($adminQrCode))
+                <img src="{{ asset('storage/' . $adminQrCode) }}" alt="Super Admin Payment QR Code" class="img-thumbnail mx-auto mb-2" style="max-height: 210px; max-width: 210px;">
+                <div class="small text-success fw-semibold mb-1"><i class="fa-solid fa-shield-halved me-1"></i> Super Admin Verified QR</div>
+            @elseif(!empty($qrSvg))
+                <div class="d-inline-block p-2 border rounded bg-white mb-2">{!! $qrSvg !!}</div>
+            @endif
+            <div class="small text-muted font-monospace">UPI: <strong>{{ $adminUpiId }}</strong></div>
+            <div class="small text-muted">{{ $adminUpiName }}</div>
+        </div>
+
+        @if(!empty($razorpayEnabled))
+            <div class="card border-0 shadow-sm bg-white p-4 mb-3" style="border-radius:10px; border-top: 3px solid #FF8A00 !important;">
+                <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-bolt text-warning me-2"></i>Instant Online Payment (Razorpay)</h6>
+                <p class="small text-muted mb-3">Razorpay is enabled ({{ !empty($isSandbox) ? 'Sandbox' : 'Live' }} Mode). Pay online to credit Coins automatically.</p>
+                <form method="POST" action="{{ route('centre.wallet.recharge.initiate') }}">
+                    @csrf
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" name="amount" class="form-control fw-bold" min="100" value="1000" required>
+                    </div>
+                    <input type="hidden" name="payment_method" value="UPI">
+                    <button type="submit" class="btn btn-warning text-dark btn-sm w-100 fw-bold">
+                        <i class="fa-solid fa-credit-card me-1"></i> Pay via Razorpay
+                    </button>
+                </form>
+            </div>
+        @endif
+
         <div class="card border-0 shadow-sm bg-white p-4" style="border-radius:10px;">
             <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-primary me-1"></i> How Coins Work</h6>
             <ul class="small text-muted ps-3 mb-0 d-grid gap-2">
-                <li><strong>No Online Payment:</strong> All settlements are processed in Cash via Head Office verification.</li>
-                <li><strong>Instant Approval:</strong> Once Super Admin verifies your Cash Receipt, Coins are credited immediately.</li>
-                <li><strong>Transparent Ledger:</strong> Every Coin credit and deduction is logged with reference numbers.</li>
+                <li><strong>QR / Cash Settlement:</strong> Scan Super Admin's Payment QR or pay Cash at Head Office.</li>
+                <li><strong>Approval &amp; History:</strong> Every franchise payment is logged in Payment History and credited upon verification.</li>
+                <li><strong>1 Coin = ₹{{ number_format($coinRate ?? 1, 0) }}:</strong> 100% transparent Coin ledger.</li>
             </ul>
         </div>
     </div>
 </div>
+
+@if(isset($recentTransactions) && $recentTransactions->isNotEmpty())
+<div class="card border-0 shadow-sm bg-white mt-4 overflow-hidden" style="border-radius:10px;">
+    <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Recent Franchise Payment History</h6>
+        <a href="{{ route('centre.wallet.index') }}" class="small fw-semibold text-decoration-none">Full Ledger &rarr;</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Date</th>
+                    <th>Reference / UTR</th>
+                    <th>Mode</th>
+                    <th>Amount / Coins</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($recentTransactions as $t)
+                <tr>
+                    <td class="ps-3 text-muted">{{ $t->created_at?->format('d M Y, h:i A') }}</td>
+                    <td class="font-monospace fw-bold">{{ $t->reference_no }}</td>
+                    <td><span class="badge bg-info-subtle text-info">{{ strtoupper($t->payment_mode ?? 'cash') }}</span></td>
+                    <td class="fw-bold {{ $t->type === 'credit' ? 'text-success' : 'text-danger' }}">{{ $t->type === 'credit' ? '+' : '-' }}{{ number_format((float)$t->amount, 0) }} Coins</td>
+                    <td><span class="badge {{ $t->status === 'approved' ? 'bg-success' : ($t->status === 'pending' ? 'bg-warning text-dark' : 'bg-danger') }}">{{ ucfirst($t->status) }}</span></td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

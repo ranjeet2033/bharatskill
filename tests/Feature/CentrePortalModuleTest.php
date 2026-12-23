@@ -970,7 +970,7 @@ class CentrePortalModuleTest extends TestCase
     {
         $response = $this->actingAs($this->superAdmin)->get(route('centre.dashboard'));
         $response->assertStatus(200);
-        $response->assertSee('AUTHORIZED STUDY CENTRE PORTAL');
+        $response->assertSee('FRANCHISE &amp; STUDY CENTRE PORTAL', false);
     }
 
     public function test_all_centre_pages_and_reports_render_successfully(): void

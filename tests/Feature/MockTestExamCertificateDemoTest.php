@@ -187,4 +187,62 @@ class MockTestExamCertificateDemoTest extends TestCase
             ->assertStatus(200)
             ->assertSee('REVOKED');
     }
+
+    public function test_registered_student_can_login_via_separate_mocktest_login_url_and_open_portal_in_new_tab(): void
+    {
+        $studentRole = \App\Models\Role::firstOrCreate(['name' => 'student'], ['display_name' => 'Student']);
+        $studentUser = User::factory()->create([
+            'email'     => 'mock.stu.' . uniqid() . '@bharatskillnova.com',
+            'password'  => \Illuminate\Support\Facades\Hash::make('MockPass@123'),
+            'role'      => 'student',
+            'is_active' => true,
+        ]);
+        $studentUser->roles()->sync([$studentRole->id]);
+
+        // 1. Separate Mock Test Login URL renders cleanly
+        $this->get(route('mocktest.login'))
+            ->assertOk()
+            ->assertSee('Registered Student Mock Test Login');
+
+        // 2. Registered student logs in via separate Mock Test Login URL -> redirects to Mock Test Portal
+        $this->post(route('mocktest.login.submit'), [
+            'login_id' => $studentUser->email,
+            'password' => 'MockPass@123',
+        ])->assertRedirect(route('mock-tests.index'));
+
+        // 3. Homepage & public header show Study & Mock Test Portal in new tab (target="_blank")
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Study &amp; Mock Test Portal', false)
+            ->assertSee('target="_blank"', false)
+            ->assertSee(route('mocktest.login'), false);
+
+        // 4. Guest / Not Registered status vs Registered status on Study & Mock Test Portal
+        $this->get('/mock-tests')
+            ->assertOk()
+            ->assertSee('STATUS: NOT REGISTERED (GUEST)');
+
+        $state = \App\Models\State::first() ?? \App\Models\State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $district = \App\Models\District::where('state_id', $state->id)->first()
+            ?? \App\Models\District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
+        $centre = Centre::factory()->create(['state_id' => $state->id, 'district_id' => $district->id]);
+        $studentProfile = Student::factory()->create([
+            'centre_id'   => $centre->id,
+            'user_id'     => $studentUser->id,
+            'state_id'    => $state->id,
+            'district_id' => $district->id,
+            'full_name'   => 'Mock Registered Learner',
+        ]);
+
+        $this->actingAs($studentUser)
+            ->get('/mock-tests')
+            ->assertOk()
+            ->assertSee('STATUS: REGISTERED')
+            ->assertSee('Mock Registered Learner')
+            ->assertSee($studentProfile->roll_no);
+
+        // 5. Configurable mocktest subdomain destination key exists
+        $this->assertNotEmpty(config('bharatskillnova.destinations.mocktest'));
+        $this->assertNotEmpty(config('bharatskillnova.destinations.mocktest_login'));
+    }
 }

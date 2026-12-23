@@ -216,6 +216,9 @@
                 <a class="nav-link {{ request()->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ Route::has('admin.settings.index') ? route('admin.settings.index') : '#' }}">
                     <i class="fa-solid fa-sliders c-amber"></i> <span>Settings</span>
                 </a>
+                <a class="nav-link {{ request()->routeIs('admin.id-card-design*') ? 'active' : '' }}" href="{{ Route::has('admin.id-card-design.index') ? route('admin.id-card-design.index') : '#' }}">
+                    <i class="fa-solid fa-id-card c-blue"></i> <span>ID Card Design</span>
+                </a>
                 <a class="nav-link {{ request()->routeIs('admin.audit-logs*') ? 'active' : '' }}" href="{{ Route::has('admin.audit-logs.index') ? route('admin.audit-logs.index') : '#' }}">
                     <i class="fa-solid fa-clock-rotate-left c-rose"></i> <span>Audit Logs</span>
                 </a>

@@ -181,4 +181,81 @@ class AdminSettingModuleTest extends TestCase
         $this->assertEquals('WhSecr3t12345', Setting::get('razorpay_webhook_secret'));
         $this->assertEquals('1', Setting::get('razorpay_wallet_recharge_enabled'));
     }
+
+    public function test_only_super_admin_can_add_change_or_remove_payment_qr_and_franchise_sees_it()
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $regularAdminRole = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Administrator']);
+        $regularAdmin = User::factory()->create([
+            'email'     => 'reg.admin.' . uniqid() . '@bharatskillnova.com',
+            'role'      => 'admin',
+            'is_active' => true,
+        ]);
+        $regularAdmin->roles()->sync([$regularAdminRole->id]);
+
+        $basePayload = [
+            'institute_name'       => 'Bharat SkillNova',
+            'contact_email'        => 'info@bharatskillnova.com',
+            'contact_phone'        => '9162384660',
+            'corporate_address'    => 'New Delhi, India',
+            'academic_session'     => '2026-2027',
+            'receipt_prefix'       => 'BSN-RCP',
+            'certificate_prefix'   => 'BSN/CERT',
+            'marksheet_prefix'     => 'BSN/MS',
+            'currency_symbol'      => '₹',
+            'payment_gateway_mode' => 'sandbox',
+        ];
+
+        // 1. Non-super_admin is blocked (403) from uploading Payment QR
+        $this->actingAs($regularAdmin)
+            ->post(route('admin.settings.update'), array_merge($basePayload, [
+                'admin_qr_code' => \Illuminate\Http\UploadedFile::fake()->image('qr.png'),
+            ]))
+            ->assertForbidden();
+
+        // 2. Super Admin uploads Payment QR -> succeeds
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.update'), array_merge($basePayload, [
+                'admin_qr_code' => \Illuminate\Http\UploadedFile::fake()->image('qr.png'),
+            ]))
+            ->assertRedirect(route('admin.settings.index'));
+
+        $qrPath = Setting::get('admin_qr_code');
+        $this->assertNotEmpty($qrPath);
+
+        // 3. Franchise sees Super Admin's QR on Franchise Payment page & submits QR payment
+        $state = \App\Models\State::first() ?? \App\Models\State::create(['name' => 'Bihar', 'code' => 'BR', 'status' => true]);
+        $district = \App\Models\District::where('state_id', $state->id)->first()
+            ?? \App\Models\District::create(['state_id' => $state->id, 'name' => 'Patna', 'status' => true]);
+        $centre = \App\Models\Centre::factory()->create(['state_id' => $state->id, 'district_id' => $district->id]);
+        $centreUser = User::factory()->create([
+            'email'     => 'qr.centre.' . uniqid() . '@bharatskillnova.com',
+            'role'      => 'centre',
+            'centre_id' => $centre->id,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($centreUser)
+            ->get(route('centre.wallet.topup'))
+            ->assertOk()
+            ->assertSee('Official Franchise Payment QR')
+            ->assertSee($qrPath);
+
+        // 4. Non-super_admin cannot remove Payment QR (403)
+        $this->actingAs($regularAdmin)
+            ->post(route('admin.settings.update'), array_merge($basePayload, [
+                'remove_admin_qr_code' => '1',
+            ]))
+            ->assertForbidden();
+
+        // 5. Super Admin removes Payment QR -> succeeds
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.update'), array_merge($basePayload, [
+                'remove_admin_qr_code' => '1',
+            ]))
+            ->assertRedirect(route('admin.settings.index'));
+
+        $this->assertSame('', (string) Setting::get('admin_qr_code'));
+    }
 }

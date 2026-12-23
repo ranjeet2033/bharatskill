@@ -58,25 +58,40 @@ class PublicMenuAndComplianceTest extends TestCase
 
     public function test_dpdp_grievance_and_data_deletion_forms_persist(): void
     {
+        $this->get('/data-protection-policy')
+            ->assertStatus(200)
+            ->assertSee('May 2027');
+
         $this->post('/grievance-redressal', [
-            'name'    => 'Ritu Sharma',
-            'mobile'  => '9876543210',
-            'email'   => 'ritu@example.com',
-            'subject' => 'Certificate Name Correction',
-            'message' => 'Please update spelling of father name.',
-            'type'    => 'grievance',
+            'name'         => 'Ritu Sharma',
+            'mobile'       => '9876543210',
+            'email'        => 'ritu@example.com',
+            'subject'      => 'Certificate Name Correction',
+            'message'      => 'Please update spelling of father name.',
+            'type'         => 'grievance',
+            'dpdp_consent' => '1',
         ])->assertRedirect();
 
         $this->post('/data-deletion-request', [
-            'name'    => 'Amit Kumar',
-            'mobile'  => '9876543211',
-            'subject' => 'Erase Old Enquiry',
-            'message' => 'Please delete my old enquiry data under DPDP Act 2023.',
-            'type'    => 'data_deletion',
+            'name'         => 'Amit Kumar',
+            'mobile'       => '9876543211',
+            'subject'      => 'Erase Old Enquiry',
+            'message'      => 'Please delete my old enquiry data under DPDP Act 2023.',
+            'type'         => 'data_deletion',
+            'dpdp_consent' => '1',
         ])->assertRedirect();
+
+        $this->post('/data-deletion-request', [
+            'name'    => 'No Consent User',
+            'mobile'  => '9876543212',
+            'subject' => 'Missing Consent',
+            'message' => 'Should fail without consent.',
+            'type'    => 'data_deletion',
+        ])->assertSessionHasErrors('dpdp_consent');
 
         $this->assertDatabaseHas('enquiries', ['type' => 'grievance', 'name' => 'Ritu Sharma']);
         $this->assertDatabaseHas('enquiries', ['type' => 'data_deletion', 'name' => 'Amit Kumar']);
+        $this->assertDatabaseMissing('enquiries', ['name' => 'No Consent User']);
     }
 
     public function test_notification_queue_job_runs_on_test_transports(): void
@@ -142,5 +157,92 @@ class PublicMenuAndComplianceTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Tally Prime Test Course')
             ->assertDontSee('Basic Computer Test Course');
+    }
+
+    public function test_public_centre_details_and_locator_show_only_short_info_without_mobile_or_email(): void
+    {
+        $state = \App\Models\State::first() ?? \App\Models\State::create(['name' => 'Bihar', 'code' => 'BR', 'status' => true]);
+        $district = \App\Models\District::where('state_id', $state->id)->first()
+            ?? \App\Models\District::create(['state_id' => $state->id, 'name' => 'Patna', 'status' => true]);
+
+        $centre = \App\Models\Centre::create([
+            'centre_code'   => 'BSN-PRIV-01',
+            'centre_name'   => 'Privacy Checked Academy',
+            'director_name' => 'Hidden Director Name',
+            'email'         => 'secret.centre.email@example.com',
+            'mobile'        => '9999888877',
+            'address'       => 'Hidden Secret Street 99',
+            'state_id'      => $state->id,
+            'district_id'   => $district->id,
+            'city'          => 'Patna',
+            'pincode'          => '800001',
+            'affiliation_date' => now()->toDateString(),
+            'status'           => 'active',
+        ]);
+
+        // 1. Centre Locator (/search_centre) shows only Reg No, Centre Name, Short Location, Last Updated
+        $locatorResp = $this->get('/search_centre?keyword=BSN-PRIV-01');
+        $locatorResp->assertOk()
+            ->assertSee('BSN-PRIV-01')
+            ->assertSee('Privacy Checked Academy')
+            ->assertSee('Patna')
+            ->assertSee('Last Updated:')
+            ->assertDontSee('9999888877')
+            ->assertDontSee('secret.centre.email@example.com')
+            ->assertDontSee('Hidden Director Name')
+            ->assertDontSee('Hidden Secret Street 99');
+
+        // 2. Public Centre Details Page (/c/{code}) shows only short details, NO mobile/email/personal contact
+        $detailsResp = $this->get(route('franchise.landing.code', $centre->centre_code));
+        $detailsResp->assertOk()
+            ->assertSee('BSN-PRIV-01')
+            ->assertSee('Privacy Checked Academy')
+            ->assertSee('Last Updated')
+            ->assertDontSee('9999888877')
+            ->assertDontSee('secret.centre.email@example.com')
+            ->assertDontSee('Hidden Secret Street 99');
+    }
+
+    public function test_proposed_nine_item_menu_structure_renders_in_header(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+
+        $expectedLabels = [
+            'Home',
+            'Student Registration',
+            'Student ID Card',
+            'Fee',
+            'Student Panel',
+            'Study &amp; Mock Test Portal',
+            'Centre Details',
+            'Super Admin',
+        ];
+
+        $response->assertSeeInOrder($expectedLabels, false);
+        $response->assertSee('target="_blank"', false);
+    }
+
+    public function test_homepage_study_portal_banner_and_guest_portal_flow(): void
+    {
+        $home = $this->get('/');
+        $home->assertOk()
+            ->assertSee('Study &amp; Mock Test Portal', false)
+            ->assertSee('For All Students')
+            ->assertSee('Mock Tests')
+            ->assertSee('Free Notes')
+            ->assertSee('Govt. Exams')
+            ->assertSee('Free Guest Access')
+            ->assertSee('Click Now')
+            ->assertSee('No Login Needed');
+
+        $this->post('/study/guest-enter', [
+            'guest_name'   => 'Rahul Guest',
+            'guest_mobile' => '9876500001',
+        ])->assertRedirect(route('mock-tests.index'));
+
+        $this->get('/mock-tests')
+            ->assertOk()
+            ->assertSee('Please Register / Login to Access This Content');
     }
 }

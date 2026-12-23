@@ -28,10 +28,24 @@
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-header bg-white py-3">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h6 class="fw-bold mb-0 text-dark">
-                <i class="fa-solid fa-users me-2 text-primary"></i>Student Test Submissions
+                <i class="fa-solid fa-users me-2 text-primary"></i>Test Submissions Report
             </h6>
+            <div class="btn-group btn-group-sm" role="group">
+                <a href="{{ route('admin.mock-tests.attempts', ['mock_test' => $mockTest->id, 'type' => 'all']) }}"
+                   class="btn {{ ($type ?? 'all') === 'all' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                    All ({{ ($guestCount ?? 0) + ($registeredCount ?? 0) }})
+                </a>
+                <a href="{{ route('admin.mock-tests.attempts', ['mock_test' => $mockTest->id, 'type' => 'registered']) }}"
+                   class="btn {{ ($type ?? 'all') === 'registered' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                    Registered Students ({{ $registeredCount ?? 0 }})
+                </a>
+                <a href="{{ route('admin.mock-tests.attempts', ['mock_test' => $mockTest->id, 'type' => 'guest']) }}"
+                   class="btn {{ ($type ?? 'all') === 'guest' ? 'btn-success' : 'btn-outline-secondary' }}">
+                    Guest Attempts ({{ $guestCount ?? 0 }})
+                </a>
+            </div>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -50,10 +64,16 @@
                     @forelse($attempts as $att)
                     <tr>
                         <td class="ps-3">
-                            <strong class="text-dark">{{ $att->student?->full_name ?? 'Student #' . $att->student_id }}</strong>
+                            @if($att->student_id)
+                                <strong class="text-dark">{{ $att->student?->full_name ?? 'Student #' . $att->student_id }}</strong>
+                                <span class="badge bg-primary-subtle text-primary ms-1" style="font-size:10px;">Registered</span>
+                            @else
+                                <strong class="text-dark">{{ $att->customer_name ?: 'Guest Learner' }}</strong>
+                                <span class="badge bg-success-subtle text-success ms-1" style="font-size:10px;">Guest</span>
+                            @endif
                         </td>
                         <td>
-                            <span class="font-monospace text-primary fw-bold">{{ $att->student?->roll_no ?? '—' }}</span>
+                            <span class="font-monospace text-primary fw-bold">{{ $att->student?->roll_no ?? ($att->customer_mobile ?? 'GUEST') }}</span>
                         </td>
                         <td>
                             <span class="small text-muted">{{ $att->student?->centre?->centre_name ?? '—' }}</span>

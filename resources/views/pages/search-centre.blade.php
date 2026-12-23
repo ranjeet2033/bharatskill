@@ -65,30 +65,28 @@
             @else
                 <div class="row g-4">
                     @foreach($centres as $centre)
+                        @php
+                            $shortLocation = implode(', ', array_filter([
+                                $centre->city,
+                                $centre->district->name ?? null,
+                                $centre->state->name ?? null,
+                            ]));
+                        @endphp
                         <div class="col-lg-4 col-md-6">
                             <div class="card border-0 shadow-sm rounded-4 h-100 p-4 border-top border-primary border-4">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span class="badge bg-primary fw-bold px-3 py-1">Code: {{ $centre->centre_code }}</span>
+                                    <span class="badge bg-primary fw-bold px-3 py-1 font-monospace">Reg. No: {{ $centre->centre_code }}</span>
                                     <span class="badge bg-success-subtle text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Active</span>
                                 </div>
                                 <h5 class="fw-bold text-dark mb-2">{{ $centre->centre_name }}</h5>
                                 <div class="small text-muted mb-3">
-                                    <div><i class="fa-solid fa-user-tie text-primary me-2"></i><strong>Director:</strong> {{ $centre->director_name }}</div>
-                                    <div class="mt-1"><i class="fa-solid fa-location-dot text-danger me-2"></i>{{ $centre->address }}, {{ $centre->city }} - {{ $centre->pincode }}</div>
-                                    <div class="mt-1"><i class="fa-solid fa-map text-info me-2"></i>{{ $centre->district->name ?? '' }}, {{ $centre->state->name ?? '' }}</div>
-                                    <div class="mt-1"><i class="fa-solid fa-phone text-warning me-2"></i>{{ $centre->mobile }}</div>
-                                    <div class="mt-1"><i class="fa-solid fa-envelope text-info me-2"></i>{{ $centre->email }}</div>
+                                    <div><i class="fa-solid fa-location-dot text-danger me-2"></i><strong>Location:</strong> {{ $shortLocation ?: 'Authorized Campus' }}</div>
+                                    <div class="mt-1"><i class="fa-regular fa-clock text-primary me-2"></i><strong>Last Updated:</strong> {{ $centre->updated_at ? $centre->updated_at->format('d M Y, h:i A') : 'N/A' }}</div>
                                 </div>
-                                <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                    <small class="text-muted"><i class="fa-solid fa-desktop me-1 text-primary"></i> {{ $centre->lab_capacity }} Systems</small>
-                                    <div class="d-flex gap-2">
-                                        <a href="{{ route('franchise.landing.code', $centre->centre_code) }}" class="btn btn-sm bsn-btn-primary-pill px-3">
-                                            View Academy &rarr;
-                                        </a>
-                                        <a href="tel:{{ $centre->mobile }}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
-                                            <i class="fa-solid fa-phone"></i>
-                                        </a>
-                                    </div>
+                                <div class="mt-auto pt-3 border-top d-flex justify-content-end align-items-center">
+                                    <a href="{{ route('franchise.landing.code', $centre->centre_code) }}" class="btn btn-sm bsn-btn-primary-pill px-3">
+                                        View Centre Details &rarr;
+                                    </a>
                                 </div>
                             </div>
                         </div>

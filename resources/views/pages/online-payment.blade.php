@@ -1,16 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Online Fee Payment | ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
+@section('title', 'Fee Payment & Coin Status | ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
 @section('content')
     <div class="dce-page-banner">
         <div class="container">
-            <h1>Online Student Fee Payment Portal</h1>
+            <h1>Student Fee &amp; Coin Status Portal</h1>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb dce-breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="#">Student Zone</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Pay Online</li>
+                    <li class="breadcrumb-item active" aria-current="page">Fees &amp; Coin Status</li>
                 </ol>
             </nav>
         </div>
@@ -73,8 +72,12 @@
                         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
                             <div class="bsn-circle-icon green mx-auto mb-3"><i class="fa-solid fa-money-bill-wave"></i></div>
                             <h3 class="h5 fw-bold mb-2" style="color:#0B3D91;">Cash Payment &amp; Academy Coin Mode</h3>
+                            <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-warning-subtle text-dark border border-warning small fw-bold mx-auto mb-3">
+                                <i class="fa-solid fa-coins text-warning"></i>
+                                <span>1 Coin = ₹1 (100% Face Value)</span>
+                            </div>
                             <p class="text-muted small mx-auto mb-4" style="max-width: 540px;">
-                                Online payment is disabled on Bharat SkillNova. All student fees are collected in <strong>Cash at your Authorized Academy</strong>, and Academy Coin Wallets are credited via Cash verification at Head Office.
+                                Online payment is disabled on Bharat SkillNova. All student fees are collected in <strong>Cash at your Authorized Academy</strong>, and Academy Coin Wallets are credited at <strong>1 Coin = ₹1 (100% Face Value)</strong> via Cash verification at Head Office.
                             </p>
                             @if(isset($student) && $student)
                                 <div class="p-3 bg-light border rounded-3 mb-4 small text-start mx-auto" style="max-width:460px;">

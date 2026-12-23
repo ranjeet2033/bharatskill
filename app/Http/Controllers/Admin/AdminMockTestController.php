@@ -73,6 +73,7 @@ class AdminMockTestController extends Controller
         $validated = $request->validate([
             'title'              => 'required|string|max:191',
             'course_id'          => 'nullable|exists:courses,id',
+            'category'           => 'nullable|string|max:60',
             'duration_minutes'   => 'required|integer|min:1|max:300',
             'total_marks'        => 'nullable|integer|min:0',
             'passing_percentage' => 'required|integer|min:1|max:100',
@@ -122,6 +123,7 @@ class AdminMockTestController extends Controller
         $validated = $request->validate([
             'title'              => 'required|string|max:191',
             'course_id'          => 'nullable|exists:courses,id',
+            'category'           => 'nullable|string|max:60',
             'duration_minutes'   => 'required|integer|min:1|max:300',
             'total_marks'        => 'nullable|integer|min:0',
             'passing_percentage' => 'required|integer|min:1|max:100',
@@ -439,16 +441,29 @@ class AdminMockTestController extends Controller
     /**
      * View student attempts for this mock test.
      */
-    public function attempts(MockTest $mockTest)
+    public function attempts(Request $request, MockTest $mockTest)
     {
         $mockTest->load(['course', 'parent']);
-        $attempts = MockTestAttempt::with('student')
-            ->where('mock_test_id', $mockTest->id)
-            ->latest('completed_at')
-            ->latest('id')
-            ->paginate(20);
+        $type = $request->query('type', 'all');
 
-        return view('admin.mock_tests.attempts', compact('mockTest', 'attempts'));
+        $baseQuery = MockTestAttempt::with('student.centre')
+            ->where('mock_test_id', $mockTest->id);
+
+        $guestCount = (clone $baseQuery)->whereNull('student_id')->count();
+        $registeredCount = (clone $baseQuery)->whereNotNull('student_id')->count();
+
+        if ($type === 'guest') {
+            $baseQuery->whereNull('student_id');
+        } elseif ($type === 'registered') {
+            $baseQuery->whereNotNull('student_id');
+        }
+
+        $attempts = $baseQuery->latest('completed_at')
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.mock_tests.attempts', compact('mockTest', 'attempts', 'type', 'guestCount', 'registeredCount'));
     }
 
     /**

@@ -206,5 +206,56 @@ class CoinAndCashSystemTest extends TestCase
 
         $student->refresh();
         $this->assertSame(12, (int) $student->coin_balance);
+
+        // 4. Student logs in and views Skill Coins Wallet (/student/coins) with 1 Coin = ₹1 value & Earn history
+        $studentUser = User::create([
+            'name' => $student->full_name,
+            'email' => 'studentcoin@bharatskillnova.com',
+            'password' => Hash::make('12345678'),
+            'role' => 'student',
+            'centre_id' => $centre->id,
+            'is_active' => true,
+        ]);
+        $student->update(['user_id' => $studentUser->id]);
+
+        $this->actingAs($studentUser)
+            ->get(route('student.coins'))
+            ->assertOk()
+            ->assertSee('1 Coin = ₹1')
+            ->assertSee('12')
+            ->assertSee('₹12.00')
+            ->assertSee('Earned');
+
+        // 5. Student redeems 10 Coins (₹10.00 at 1:1) toward pending course fee
+        $this->actingAs($studentUser)
+            ->post(route('student.coins.redeem'), ['coins' => 10])
+            ->assertRedirect(route('student.coins'))
+            ->assertSessionHas('success');
+
+        $student->refresh();
+        $admission->refresh();
+        $this->assertSame(2, (int) $student->coin_balance);
+        $this->assertEquals(1210.00, (float) $admission->total_paid);
+
+        $this->assertDatabaseHas('student_coin_transactions', [
+            'student_id' => $student->id,
+            'type' => 'earn',
+            'coins' => 12,
+            'rupee_value' => 12.00,
+        ]);
+        $this->assertDatabaseHas('student_coin_transactions', [
+            'student_id' => $student->id,
+            'type' => 'use',
+            'coins' => 10,
+            'rupee_value' => 10.00,
+            'balance_after' => 2,
+        ]);
+
+        // 6. Student Coin Wallet now shows Used history and updated 2 Coins (₹2.00) balance
+        $this->actingAs($studentUser)
+            ->get(route('student.coins'))
+            ->assertOk()
+            ->assertSee('Used')
+            ->assertSee('₹2.00');
     }
 }

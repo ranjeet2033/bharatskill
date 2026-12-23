@@ -108,8 +108,11 @@ class PublicMockTestController extends Controller
 
         $mockTests = $query->latest()->paginate(12)->withQueryString();
 
-        // Get student purchases if logged in
-        $student = (Auth::check() && Auth::user()->isStudent()) ? Auth::user()->student : null;
+        // Get student purchases & registration status if logged in
+        $student = (Auth::check() && Auth::user()->isStudent())
+            ? Auth::user()->student?->load(['centre', 'admissions.course'])
+            : null;
+        $isRegistered = (bool) $student;
         $purchasedTestIds = [];
         $studentAttempts = collect();
 
@@ -141,6 +144,13 @@ class PublicMockTestController extends Controller
             ->take(5)
             ->get();
 
+        $studyNotes = \App\Models\StudyMaterial::with('course')
+            ->where('status', true)
+            ->latest()
+            ->take(8)
+            ->get();
+
+        $guestSession = $request->session()->get('study_guest_user');
         $layout = $this->getLayout();
 
         return view('pages.mock_tests.index', compact(
@@ -151,7 +161,10 @@ class PublicMockTestController extends Controller
             'purchasedTestIds',
             'studentAttempts',
             'student',
+            'isRegistered',
             'leaderboard',
+            'studyNotes',
+            'guestSession',
             'layout'
         ));
     }
@@ -658,5 +671,54 @@ class PublicMockTestController extends Controller
         $layout = $this->getLayout();
 
         return view('pages.mock_tests.my_purchases', compact('purchases', 'query', 'student', 'layout'));
+    }
+
+    /**
+     * Guest Entry for Study & Mock Test Portal (Optional Name & Mobile, No Payment/Registration).
+     */
+    public function guestEnter(Request $request)
+    {
+        $validated = $request->validate([
+            'guest_name'   => 'nullable|string|max:120',
+            'guest_mobile' => 'nullable|string|max:20',
+        ]);
+
+        $request->session()->put('study_guest_user', [
+            'name'   => !empty($validated['guest_name']) ? trim($validated['guest_name']) : 'Guest Learner',
+            'mobile' => !empty($validated['guest_mobile']) ? trim($validated['guest_mobile']) : null,
+            'entered_at' => now()->toDateTimeString(),
+        ]);
+
+        return redirect()->route('mock-tests.index')
+            ->with('success', 'Welcome to Guest Mode! All Free Mock Tests and Free Study Notes are unlocked for you.');
+    }
+
+    /**
+     * Download or open a Study Note (Free for Guests; Registered/Enrolled required for Paid/Locked Notes).
+     */
+    public function downloadFreeNote(Request $request, \App\Models\StudyMaterial $material)
+    {
+        abort_unless($material->status, 404);
+
+        $student = (Auth::check() && Auth::user()->isStudent()) ? Auth::user()->student : null;
+
+        if (!$material->is_free && !$student) {
+            return redirect()->route('mocktest.login')
+                ->with('error', 'Please Register / Login to Access This Content.');
+        }
+
+        if ($material->external_url) {
+            return redirect()->away($material->external_url);
+        }
+
+        if ($material->file_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($material->file_path)) {
+            return response()->download(\Illuminate\Support\Facades\Storage::disk('public')->path($material->file_path));
+        }
+
+        if ($material->file_path && file_exists(public_path($material->file_path))) {
+            return response()->download(public_path($material->file_path));
+        }
+
+        return back()->with('error', 'Study note file is not available right now.');
     }
 }

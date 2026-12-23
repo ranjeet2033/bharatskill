@@ -17,6 +17,7 @@ class MockTest extends Model
         'slug',
         'thumbnail_image',
         'course_id',
+        'category',
         'description',
         'instructions',
         'duration_minutes',

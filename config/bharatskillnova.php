@@ -12,10 +12,29 @@ return [
     |   BSN_VERIFY_URL=https://verify.bharatskillnova.com
     | On local XAMPP, these fall back to local path routes automatically.
     */
+    'student_host'  => env('BSN_STUDENT_HOST'),
+    'mocktest_host' => env('BSN_MOCKTEST_HOST'),
+    'study_host'    => env('BSN_STUDY_HOST'),
+
     'destinations' => [
-        'public' => env('BSN_PUBLIC_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/')),
-        'portal' => env('BSN_PORTAL_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/login'),
-        'learn'  => env('BSN_LEARN_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/mock-tests'),
-        'verify' => env('BSN_VERIFY_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/check-certificate-marksheet'),
+        'public'            => env('BSN_PUBLIC_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/')),
+        'portal'            => env('BSN_PORTAL_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/login'),
+        'learn'             => env('BSN_LEARN_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/mock-tests'),
+        'student'           => env('BSN_STUDENT_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/student'),
+        'student_dashboard' => env('BSN_STUDENT_URL')
+            ? rtrim((string) env('BSN_STUDENT_URL'), '/') . '/student/dashboard'
+            : rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/student/dashboard',
+        'student_coins'     => env('BSN_STUDENT_URL')
+            ? rtrim((string) env('BSN_STUDENT_URL'), '/') . '/student/coins'
+            : rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/student/coins',
+        'mocktest'          => env('BSN_MOCKTEST_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/mock-tests'),
+        'mocktest_login'    => env('BSN_MOCKTEST_URL')
+            ? rtrim((string) env('BSN_MOCKTEST_URL'), '/') . '/mocktest/login'
+            : rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/mocktest/login',
+        'study'             => env('BSN_STUDY_URL', env('BSN_MOCKTEST_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/mock-tests')),
+        'study_login'       => env('BSN_STUDY_URL')
+            ? rtrim((string) env('BSN_STUDY_URL'), '/') . '/mocktest/login'
+            : rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/mocktest/login',
+        'verify'            => env('BSN_VERIFY_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/check-certificate-marksheet'),
     ],
 ];

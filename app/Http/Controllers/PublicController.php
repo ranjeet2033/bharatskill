@@ -140,13 +140,17 @@ class PublicController extends Controller
     public function dataProtection()
     {
         return view('pages.dpdp-policy', [
-            'policyTitle' => 'Data Protection Policy (DPDP Act 2023)',
-            'policySubtitle' => 'Our commitment to Digital Personal Data Protection Act, 2023 compliance.',
+            'policyTitle' => 'Data Protection & DPDP Act Compliance (May 2027 Roadmap)',
+            'policySubtitle' => 'Our phased compliance commitment under the Digital Personal Data Protection (DPDP) Act, 2023 — target full enforcement milestone: May 2027.',
+            'isDpdpRoadmap' => true,
             'policyBody' => [
-                ['Data Collected & Purpose', 'We collect student/academy identification, academic records, fee receipts, and examination data solely for education delivery, ERP management, and QR-verified certification.'],
-                ['Academy-Level Data Isolation', 'Every authorised academy sees only its own students, fees, study material, and reports. Cross-academy access is strictly blocked.'],
-                ['Children’s Data Protection', 'Additional safeguards apply to minor learners: verifiable guardian/academy consent is required during admission, and no behavioural profiling is performed.'],
-                ['Security & Breach Response', 'All passwords are cryptographically hashed, sensitive actions are logged in forensic audit trails, and any data incident is escalated within statutory timelines.'],
+                ['1. Privacy Notice & Purpose Limitation', 'We collect student, faculty, and academy identification, academic records, fee receipts, and examination data solely for education delivery, ERP management, and QR-verified certification. Personal contact details of centres are masked on public directory pages.'],
+                ['2. Explicit Consent & Withdrawal', 'Personal data is processed on the basis of clear, affirmative consent recorded with a timestamp. Users can request withdrawal of optional communications or exercise data rights at any time via our Grievance & Data Rights portal.'],
+                ['3. Data Collection & Minimization', 'Only essential academic and administrative fields are collected. Guest mock test users on mocktest.bharatskillnova.com can attempt free tests without mandatory registration or permanent personal data storage.'],
+                ['4. Storage, Academy Isolation & Retention', 'All passwords are cryptographically hashed, private documents are served through role-authorized routes, and every academy sees only its own records. Unconverted enquiries are scheduled for periodic purge, financial records are retained per statutory law, and issued certificate verification records remain intact for credential authenticity.'],
+                ['5. Data Principal (User) Rights', 'Under the DPDP Act, users have the right to access a summary of their personal data, request correction of inaccurate records, request erasure where no statutory/certificate hold applies, nominate a representative, and seek grievance redressal.'],
+                ['6. Children’s & Minor Learner Safeguards', 'For learners under 18 years of age, verifiable guardian or academy-attested consent is required during admission. No behavioural profiling or targeted advertising is performed on minor accounts.'],
+                ['7. May 2027 Compliance Timeline & Breach Response', 'Bharat SkillNova is executing a phased compliance roadmap leading to May 2027—covering consent ledger upgrades, automated retention schedules, self-service data exports, and 72-hour statutory breach notification readiness.'],
             ],
         ]);
     }
@@ -202,12 +206,17 @@ class PublicController extends Controller
             'subject' => 'required|string|max:191',
             'message' => 'required|string',
             'type' => 'required|in:grievance,data_deletion',
+            'dpdp_consent' => 'accepted',
+        ], [
+            'dpdp_consent.accepted' => 'Please confirm your DPDP Act consent before submitting your request.',
         ]);
 
+        unset($validated['dpdp_consent']);
+        $validated['message'] = trim($validated['message']) . "\n\n[DPDP Consent Accepted: " . now()->toDateTimeString() . "]";
         $validated['status'] = 'new';
         Enquiry::create($validated);
 
-        return back()->with('success', 'Your DPDP Act 2023 request has been logged with our Grievance Officer. We will respond shortly.');
+        return back()->with('success', 'Your DPDP Act request and consent record have been logged with our Grievance Officer. We will respond shortly.');
     }
 
     public function faqs()

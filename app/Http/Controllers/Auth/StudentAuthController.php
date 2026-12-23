@@ -57,4 +57,59 @@ class StudentAuthController extends Controller
         return back()->withInput($request->only('login_id', 'remember'))
             ->with('error', 'Invalid Student Registration / Roll No / Mobile / Email or Password. Please check with your study centre.');
     }
+
+    /**
+     * Separate Mock Test Portal Login Form for Registered Students.
+     */
+    public function showMockTestLoginForm()
+    {
+        if (Auth::check() && Auth::user()->isStudent()) {
+            return redirect()->route('mock-tests.index');
+        }
+
+        return view('pages.mocktest-login');
+    }
+
+    /**
+     * Authenticate Registered Student on Separate Mock Test Login URL and redirect to Mock Test Portal.
+     */
+    public function mockTestLogin(Request $request)
+    {
+        $request->validate([
+            'login_id' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        $loginId = trim($request->login_id);
+        $password = $request->password;
+
+        $student = Student::where('registration_no', $loginId)
+            ->orWhere('roll_no', $loginId)
+            ->orWhere('email', $loginId)
+            ->orWhere('mobile', $loginId)
+            ->first();
+
+        if ($student && $student->user_id) {
+            $user = User::find($student->user_id);
+            if ($user && Auth::attempt(['email' => $user->email, 'password' => $password, 'is_active' => true], $request->filled('remember'))) {
+                $request->session()->regenerate();
+                return redirect()->route('mock-tests.index')
+                    ->with('success', "Welcome to the Mock Test Portal, {$student->full_name}!");
+            }
+        }
+
+        $userDirect = User::where(function ($q) use ($loginId) {
+            $q->where('email', $loginId)
+              ->orWhere('mobile', $loginId);
+        })->where('role', 'student')->first();
+
+        if ($userDirect && Auth::attempt(['email' => $userDirect->email, 'password' => $password, 'role' => 'student', 'is_active' => true], $request->filled('remember'))) {
+            $request->session()->regenerate();
+            return redirect()->route('mock-tests.index')
+                ->with('success', 'Welcome to the Mock Test Portal!');
+        }
+
+        return back()->withInput($request->only('login_id', 'remember'))
+            ->with('error', 'Only registered students with valid credentials can access Student Mock Test Login.');
+    }
 }

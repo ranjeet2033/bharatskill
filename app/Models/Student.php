@@ -34,6 +34,7 @@ class Student extends Model
         'signature_path',
         'id_proof_doc',
         'status',
+        'coin_balance',
         'verification_token',
         'id_card_status',
         'id_card_issued_at',
@@ -42,6 +43,7 @@ class Student extends Model
 
     protected $casts = [
         'dob'                => 'date',
+        'coin_balance'       => 'integer',
         'id_card_issued_at'  => 'datetime',
         'id_card_expires_at' => 'date',
     ];
@@ -195,6 +197,11 @@ class Student extends Model
     public function payments()
     {
         return $this->hasMany(FeePayment::class);
+    }
+
+    public function coinTransactions()
+    {
+        return $this->hasMany(StudentCoinTransaction::class);
     }
 
     public function paymentReceipts()

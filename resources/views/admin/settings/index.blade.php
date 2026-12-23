@@ -502,19 +502,37 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="admin_qr_code" class="form-label small fw-bold">Official Standee / Merchant QR Image <small class="text-muted">(Optional)</small></label>
-                        <input type="file" name="admin_qr_code" id="admin_qr_code" class="form-control form-control-sm @error('admin_qr_code') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text small">Upload your physical shop/office QR code image (PNG/JPG/WebP, max 2MB) if you wish to display it alongside the dynamic QR.</div>
-                        @error('admin_qr_code')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label for="admin_qr_code" class="form-label small fw-bold">
+                            Official Payment QR Code (Franchise Payments)
+                            <span class="badge bg-danger ms-1" style="font-size:10px;">Super Admin Only</span>
+                        </label>
+                        @if(auth()->user()?->isSuperAdmin())
+                            <input type="file" name="admin_qr_code" id="admin_qr_code" class="form-control form-control-sm @error('admin_qr_code') is-invalid @enderror" accept="image/jpeg,image/png,image/webp,image/gif">
+                            <div class="form-text small">Only Super Admin can add, change, or remove this QR Code. Displayed to all franchises for QR payments.</div>
+                            @error('admin_qr_code')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        @else
+                            <div class="alert alert-secondary small py-2 mb-2">
+                                <i class="fa-solid fa-lock me-1"></i> Restricted: Only Super Admin can add, change, or remove the official Payment QR Code.
+                            </div>
+                        @endif
+
                         @if(!empty($settings['admin_qr_code']))
-                            <div class="mt-2 p-2 border rounded bg-light d-flex align-items-center gap-3">
-                                <img src="{{ asset('storage/' . $settings['admin_qr_code']) }}" alt="Uploaded QR Code" class="img-thumbnail" style="max-height: 80px;">
-                                <div class="small">
-                                    <span class="badge bg-success">Uploaded Merchant QR</span>
-                                    <div class="text-muted mt-1 font-monospace" style="font-size: 0.72rem;">{{ $settings['admin_qr_code'] }}</div>
+                            <div class="mt-2 p-2 border rounded bg-light d-flex align-items-center justify-content-between gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ asset('storage/' . $settings['admin_qr_code']) }}" alt="Uploaded QR Code" class="img-thumbnail" style="max-height: 80px;">
+                                    <div class="small">
+                                        <span class="badge bg-success">Active Payment QR</span>
+                                        <div class="text-muted mt-1 font-monospace" style="font-size: 0.72rem;">{{ $settings['admin_qr_code'] }}</div>
+                                    </div>
                                 </div>
+                                @if(auth()->user()?->isSuperAdmin())
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="remove_admin_qr_code" id="removeAdminQrCode" value="1">
+                                        <label class="form-check-label small text-danger fw-semibold" for="removeAdminQrCode">Remove QR</label>
+                                    </div>
+                                @endif
                             </div>
                         @endif
                     </div>

@@ -32,7 +32,7 @@
 
                 <!-- Two Big CTA Buttons (Reference 3) -->
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('student.login') }}" class="btn bsn-btn-franchise-pill px-4 py-2.5 text-decoration-none">
+                    <a href="{{ route('mocktest.login') }}" class="btn bsn-btn-franchise-pill px-4 py-2.5 text-decoration-none">
                         <i class="fa-solid fa-user-graduate me-2"></i>Student Login
                         <span class="d-block fw-normal" style="font-size:11px;opacity:0.9;">For registered students</span>
                     </a>
@@ -81,6 +81,56 @@
     </div>
 </section>
 
+<!-- Student Registration Status Banner (Registered vs Not Registered) -->
+<section class="bg-white border-bottom py-3">
+    <div class="container">
+        @if(!empty($isRegistered) && $student)
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="badge bg-success px-3 py-2 rounded-pill fw-bold">
+                        <i class="fa-solid fa-circle-check me-1"></i> STATUS: REGISTERED
+                    </span>
+                    <div class="small">
+                        <strong class="text-dark">{{ $student->full_name }}</strong>
+                        <span class="text-muted mx-1">&bull;</span>
+                        <span class="font-monospace text-primary fw-semibold">{{ $student->roll_no ?? $student->registration_no }}</span>
+                        @if($student->centre)
+                            <span class="text-muted mx-1">&bull;</span>
+                            <span class="text-muted">{{ $student->centre->centre_name }}</span>
+                        @endif
+                        @if($student->admissions->first()?->course)
+                            <span class="text-muted mx-1">&bull;</span>
+                            <span class="badge bg-primary-subtle text-primary">{{ $student->admissions->first()->course->course_name }}</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="small text-success fw-semibold">
+                    <i class="fa-solid fa-unlock-keyhole me-1"></i> Full Access Unlocked (Study Notes, Videos, Doubt Support &amp; Tests)
+                </div>
+            </div>
+        @else
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">
+                        <i class="fa-solid fa-user-clock me-1"></i> STATUS: NOT REGISTERED (GUEST)
+                    </span>
+                    <span class="small text-muted">
+                        Guest mode active: Free Mock Tests, Daily Quiz &amp; Rank are open. <strong>Registered Student Login</strong> unlocks Study Notes PDF, Video Classes, Doubt Support &amp; Enrolled Material.
+                    </span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('mocktest.login') }}" class="btn btn-sm btn-primary fw-semibold" style="background:#0B3D91;border-color:#0B3D91;">
+                        <i class="fa-solid fa-right-to-bracket me-1"></i> Student Login
+                    </a>
+                    <a href="{{ route('admission.apply') }}" class="btn btn-sm btn-outline-success fw-semibold">
+                        Register Now
+                    </a>
+                </div>
+            </div>
+        @endif
+    </div>
+</section>
+
 <!-- 2. Everything You Need to Succeed (12-Feature Grid - Reference 3) -->
 <section class="py-5">
     <div class="container">
@@ -98,20 +148,24 @@
                     ['Chapter-wise Test', 'Topic-wise practice for mastery', 'fa-layer-group', 'green', '#freeMockTestsSection', true],
                     ['Daily Quiz', 'Quick practice quiz every day', 'fa-circle-question', 'blue', '#freeMockTestsSection', true],
                     ['Current Affairs', 'Daily, weekly & monthly updates', 'fa-newspaper', 'orange', route('news'), true],
-                    ['Study Notes PDF', 'Download crisp notes & PDFs', 'fa-file-pdf', 'green', route('student.login'), false],
-                    ['Video Classes', 'Recorded & live classes', 'fa-video', 'purple', route('student.login'), false],
-                    ['Doubt Support', 'Ask doubts, get quick answers', 'fa-comments', 'orange', route('student.login'), false],
+                    ['Study Notes PDF', 'Download crisp notes & PDFs', 'fa-file-pdf', 'green', !empty($isRegistered) ? route('student.study-materials') : route('mocktest.login'), false],
+                    ['Video Classes', 'Recorded & live classes', 'fa-video', 'purple', !empty($isRegistered) ? route('student.course') : route('mocktest.login'), false],
+                    ['Doubt Support', 'Ask doubts, get quick answers', 'fa-comments', 'orange', !empty($isRegistered) ? route('student.support') : route('mocktest.login'), false],
                     ['Result & Rank', 'Instant result with rank', 'fa-trophy', 'blue', '#leaderboardSection', true],
-                    ['Certificate', 'Get certificate after completion', 'fa-award', 'green', route('verify.certificate'), false],
-                    ['Fee & Enrolled Material', 'View fees & enrolled course material', 'fa-indian-rupee-sign', 'purple', route('student.login'), false],
+                    ['Certificate', 'Get certificate after completion', 'fa-award', 'green', route('verify.certificate'), true],
+                    ['Fee & Enrolled Material', 'View fees & enrolled course material', 'fa-indian-rupee-sign', 'purple', !empty($isRegistered) ? route('student.fees') : route('mocktest.login'), false],
                 ];
             @endphp
             @foreach($studyFeatures as [$title, $desc, $icon, $color, $url, $guestAllowed])
                 <div class="col-6 col-md-4 col-lg-2">
-                    @if($guestAllowed || auth()->check())
-                        <a href="{{ $url }}" class="bsn-feature-card flex-column p-3">
+                    @if($guestAllowed || !empty($isRegistered))
+                        <a href="{{ $url }}" class="bsn-feature-card flex-column p-3 position-relative">
+                            @if(!$guestAllowed && !empty($isRegistered))
+                                <span class="badge bg-success-subtle text-success position-absolute top-0 end-0 m-2" style="font-size: 9px;">Unlocked</span>
+                            @endif
                     @else
-                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="bsn-feature-card flex-column p-3">
+                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="bsn-feature-card flex-column p-3 position-relative">
+                            <span class="badge bg-warning-subtle text-dark position-absolute top-0 end-0 m-2" style="font-size: 9px;"><i class="fa-solid fa-lock me-1"></i>Registered</span>
                     @endif
                         <span class="bsn-circle-icon {{ $color }}" style="width:40px;height:40px;font-size:1rem;"><i class="fa-solid {{ $icon }}"></i></span>
                         <div>
@@ -163,8 +217,12 @@
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm bsn-btn-franchise-pill px-3">Start Test &rarr;</button>
                                             </form>
-                                        @else
+                                        @elseif(!empty($isRegistered) || in_array($test->id, $purchasedTestIds ?? []))
                                             <a href="{{ route('mock-tests.show', $test) }}" class="btn btn-sm bsn-btn-primary-pill px-3">View Test &rarr;</a>
+                                        @else
+                                            <button type="button" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                <i class="fa-solid fa-lock me-1"></i> Unlock Test
+                                            </button>
                                         @endif
                                     </div>
                                 </div>
@@ -219,25 +277,66 @@
                 </div>
             </div>
         </div>
+
+        <!-- 4. Free & Registered Study Notes Section -->
+        @if(!empty($studyNotes) && $studyNotes->isNotEmpty())
+        <div class="mt-5" id="studyNotesSection">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div>
+                    <h2 class="h4 fw-bold mb-0" style="color:#0B3D91;">
+                        <i class="fa-solid fa-file-lines text-success me-2"></i>Study Notes &amp; Material
+                    </h2>
+                    <p class="text-muted small mb-0">Free Notes are open for Guests; Registered-only notes require Student Login.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                @foreach($studyNotes as $note)
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-body d-flex flex-column p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge rounded-pill {{ $note->is_free ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' }}">
+                                        {{ $note->is_free ? 'FREE' : 'REGISTERED ONLY' }}
+                                    </span>
+                                    <span class="small text-muted">{{ $note->category ?: ($note->course->short_name ?? 'Study Note') }}</span>
+                                </div>
+                                <h3 class="h6 fw-bold mb-2">{{ $note->title }}</h3>
+                                <p class="small text-muted mb-3 flex-grow-1">{{ \Illuminate\Support\Str::limit($note->description ?? 'Downloadable study notes & practice material.', 75) }}</p>
+                                @if($note->is_free || !empty($isRegistered))
+                                    <a href="{{ route('study.notes.download', $note) }}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold">
+                                        <i class="fa-solid fa-download me-1"></i> Open / Download
+                                    </a>
+                                @else
+                                    <button type="button" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="btn btn-sm btn-outline-primary rounded-pill w-100 fw-semibold">
+                                        <i class="fa-solid fa-lock me-1"></i> Login to Access
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
     </div>
 </section>
 
-<!-- Guest Restriction Modal ("Login / Register to unlock") -->
+<!-- Guest Restriction Modal ("Please Register / Login to Access This Content") -->
 <div class="modal fade" id="guestUnlockModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 border-0 shadow-lg">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold" style="color:#0B3D91;"><i class="fa-solid fa-lock me-2 text-warning"></i>Login / Register to Unlock</h5>
+                <h5 class="modal-title fw-bold" style="color:#0B3D91;"><i class="fa-solid fa-lock me-2 text-warning"></i>Please Register / Login to Access This Content</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted small mb-3">
-                    Guest users can attempt free mock tests, daily quizzes, and view free results &amp; rank.
-                    To download certificates, view fees, or access enrolled academy study material, please log in with your Student Academy ID.
+                    Guest users can attempt Free Mock Tests and download Free Notes without login.
+                    This content is reserved for Registered Students. Please Register or Login to unlock full access.
                 </p>
                 <div class="d-grid gap-2">
-                    <a href="{{ route('student.login') }}" class="btn bsn-btn-primary-pill">Student Login</a>
-                    <a href="{{ route('admission.apply') }}" class="btn bsn-btn-login-pill">New Student Registration</a>
+                    <a href="{{ route('mocktest.login') }}" class="btn bsn-btn-primary-pill">Login (Registered Student)</a>
+                    <a href="{{ route('admission.apply') }}" class="btn bsn-btn-login-pill">Register (New Student)</a>
                 </div>
             </div>
         </div>

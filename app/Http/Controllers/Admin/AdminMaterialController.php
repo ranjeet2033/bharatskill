@@ -72,10 +72,12 @@ class AdminMaterialController extends Controller
             'course_subject_id' => 'nullable|exists:course_subjects,id',
             'centre_id'         => 'nullable|exists:centres,id',
             'material_type'     => 'required|in:pdf,video,notes,syllabus,sample_paper,link',
+            'category'          => 'nullable|string|max:60',
             'file'              => 'nullable|file|max:20480',
             'external_url'      => 'nullable|url|max:255',
             'description'       => 'nullable|string',
             'status'            => 'nullable|boolean',
+            'is_free'           => 'nullable|boolean',
         ]);
 
         $filePath = null;
@@ -100,12 +102,14 @@ class AdminMaterialController extends Controller
                 'course_subject_id' => $validated['course_subject_id'] ?? null,
                 'centre_id'         => $validated['centre_id'] ?? null,
                 'material_type'     => $validated['material_type'],
+                'category'          => $validated['category'] ?? null,
                 'file_path'         => $filePath,
                 'external_url'      => $validated['external_url'] ?? null,
                 'file_size'         => $fileSize,
                 'description'       => $validated['description'] ?? null,
                 'uploaded_by'       => Auth::id(),
                 'status'            => $request->has('status'),
+                'is_free'           => $request->has('is_free'),
             ]);
 
             AuditLog::record(
@@ -144,10 +148,12 @@ class AdminMaterialController extends Controller
             'course_subject_id' => 'nullable|exists:course_subjects,id',
             'centre_id'         => 'nullable|exists:centres,id',
             'material_type'     => 'required|in:pdf,video,notes,syllabus,sample_paper,link',
+            'category'          => 'nullable|string|max:60',
             'file'              => 'nullable|file|max:20480',
             'external_url'      => 'nullable|url|max:255',
             'description'       => 'nullable|string',
             'status'            => 'nullable|boolean',
+            'is_free'           => 'nullable|boolean',
         ]);
 
         $filePath = $material->file_path;
@@ -171,11 +177,13 @@ class AdminMaterialController extends Controller
                 'course_subject_id' => $validated['course_subject_id'] ?? null,
                 'centre_id'         => $validated['centre_id'] ?? null,
                 'material_type'     => $validated['material_type'],
+                'category'          => $validated['category'] ?? null,
                 'file_path'         => $filePath,
                 'external_url'      => $validated['external_url'] ?? null,
                 'file_size'         => $fileSize,
                 'description'       => $validated['description'] ?? null,
                 'status'            => $request->has('status'),
+                'is_free'           => $request->has('is_free'),
             ]);
 
             AuditLog::record(

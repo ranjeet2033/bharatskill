@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\AdminMaterialController;
 use App\Http\Controllers\Admin\AdminMockTestController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminReportController;
+use App\Http\Controllers\Admin\AdminIdCardDesignController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminStudentController;
 use App\Http\Controllers\Admin\AdminSupportController;
@@ -190,6 +191,30 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/student', [StudentAuthController::class, 'showLoginForm'])->name('student.login');
 Route::get('/student/login', [StudentAuthController::class, 'showLoginForm']);
 Route::post('/student/login', [StudentAuthController::class, 'login'])->middleware('throttle:6,1')->name('student.login.submit');
+
+// Optional Production Subdomain Entry Points (when BSN_STUDENT_HOST / BSN_MOCKTEST_HOST are set)
+if (config('bharatskillnova.student_host')) {
+    Route::domain(config('bharatskillnova.student_host'))->group(function () {
+        Route::get('/', [StudentAuthController::class, 'showLoginForm']);
+    });
+}
+if (config('bharatskillnova.mocktest_host')) {
+    Route::domain(config('bharatskillnova.mocktest_host'))->group(function () {
+        Route::get('/', [PublicMockTestController::class, 'index']);
+    });
+}
+if (config('bharatskillnova.study_host')) {
+    Route::domain(config('bharatskillnova.study_host'))->group(function () {
+        Route::get('/', [PublicMockTestController::class, 'index']);
+        Route::get('/login', [StudentAuthController::class, 'showMockTestLoginForm']);
+    });
+}
+
+// Separate Study & Mock Test Portal Login + Guest Entry + Free Notes Download
+Route::get('/mocktest/login', [StudentAuthController::class, 'showMockTestLoginForm'])->name('mocktest.login');
+Route::post('/mocktest/login', [StudentAuthController::class, 'mockTestLogin'])->middleware('throttle:6,1')->name('mocktest.login.submit');
+Route::post('/study/guest-enter', [PublicMockTestController::class, 'guestEnter'])->name('study.guest-enter');
+Route::get('/study/notes/{material}/download', [PublicMockTestController::class, 'downloadFreeNote'])->name('study.notes.download');
 
 // Password Reset Routes (Rate limited)
 Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
@@ -483,6 +508,12 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
 
+    // Student ID Card Design & Management Approval Gate
+    Route::get('/id-card-design', [AdminIdCardDesignController::class, 'index'])->name('id-card-design.index');
+    Route::post('/id-card-design/draft', [AdminIdCardDesignController::class, 'saveDraft'])->name('id-card-design.draft');
+    Route::post('/id-card-design/approve', [AdminIdCardDesignController::class, 'approve'])->name('id-card-design.approve');
+    Route::post('/id-card-design/revert', [AdminIdCardDesignController::class, 'revert'])->name('id-card-design.revert');
+
     // Module 20: Audit Logs
     Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('/audit-logs/export', [AdminAuditLogController::class, 'export'])->name('audit-logs.export');
@@ -605,6 +636,8 @@ Route::middleware(['role:super_admin,student'])->prefix('student')->name('studen
     Route::post('/fees/pay', [StudentFeeController::class, 'processPayment'])->name('fees.pay.submit');
     Route::get('/fees/history', [StudentFeeController::class, 'history'])->name('fees.history');
     Route::get('/fees/receipts/{id}', [StudentFeeController::class, 'receipt'])->name('fees.receipt');
+    Route::get('/coins', [StudentFeeController::class, 'coins'])->name('coins');
+    Route::post('/coins/redeem', [StudentFeeController::class, 'redeemCoins'])->name('coins.redeem');
 
     // Academics: Materials, Exams, Results, Certificates
     Route::get('/study-materials', [StudentAcademicController::class, 'studyMaterials'])->name('study-materials');

@@ -42,6 +42,7 @@ APP_URL=https://bharatskillnova.com
 BSN_PUBLIC_URL=https://bharatskillnova.com
 BSN_PORTAL_URL=https://portal.bharatskillnova.com
 BSN_LEARN_URL=https://learn.bharatskillnova.com
+BSN_MOCKTEST_URL=https://mocktest.bharatskillnova.com
 BSN_VERIFY_URL=https://verify.bharatskillnova.com
 
 LOG_CHANNEL=stack
@@ -108,7 +109,7 @@ php artisan migrate --force
 ```nginx
 server {
     listen 80;
-    server_name bharatskillnova.com www.bharatskillnova.com portal.bharatskillnova.com learn.bharatskillnova.com verify.bharatskillnova.com;
+    server_name bharatskillnova.com www.bharatskillnova.com portal.bharatskillnova.com learn.bharatskillnova.com student.bharatskillnova.com mocktest.bharatskillnova.com verify.bharatskillnova.com;
     root /var/www/bharatskill/public;
 
     add_header X-Frame-Options "SAMEORIGIN";

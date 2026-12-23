@@ -561,21 +561,20 @@
     <!-- Top Info Bar -->
     <div class="bg-centre-primary text-white py-2 small">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            @php
+                $shortCentreLocation = implode(', ', array_filter([
+                    $centre->city,
+                    $centre->district->name ?? null,
+                    $centre->state->name ?? null,
+                ]));
+            @endphp
             <div>
                 <span class="badge bg-centre-accent text-white me-2 font-monospace">{{ $centre->centre_code }}</span>
                 <span>Authorized Study Centre of <strong>{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}</strong></span>
             </div>
-            <div class="d-flex align-items-center gap-3">
-                @if(!empty($landingPage->custom_phone))
-                    <a href="tel:{{ $landingPage->custom_phone }}" class="text-white text-decoration-none">
-                        <i class="fa-solid fa-phone me-1 text-centre-accent"></i> {{ $landingPage->custom_phone }}
-                    </a>
-                @endif
-                @if(!empty($landingPage->custom_email))
-                    <a href="mailto:{{ $landingPage->custom_email }}" class="text-white text-decoration-none d-none d-md-inline">
-                        <i class="fa-solid fa-envelope me-1 text-centre-accent"></i> {{ $landingPage->custom_email }}
-                    </a>
-                @endif
+            <div class="d-flex align-items-center gap-3 small opacity-75">
+                <span><i class="fa-solid fa-location-dot me-1 text-centre-accent"></i> {{ $shortCentreLocation ?: 'Authorized Campus' }}</span>
+                <span class="d-none d-md-inline"><i class="fa-regular fa-clock me-1 text-centre-accent"></i> Last Updated: {{ $centre->updated_at ? $centre->updated_at->format('d M Y, h:i A') : 'N/A' }}</span>
             </div>
         </div>
     </div>
@@ -843,47 +842,30 @@
                         {!! $landingPage->about_content ? nl2br(e($landingPage->about_content)) : '<p>Welcome to our authorized computer education centre. We are committed to providing top-quality technical training.</p>' !!}
                     </div>
 
-                    <!-- Director Profile Box -->
-                    <div class="p-4 bg-light rounded-4 border-start border-4 border-centre-accent shadow-sm">
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="{{ $landingPage->effective_owner_photo_url }}" alt="{{ $landingPage->owner_name ?? $centre->director_name }}" class="rounded-circle shadow-sm object-fit-cover" width="68" height="68" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.png') }}';">
-                            <div>
-                                <h6 class="fw-bold mb-0 text-dark">{{ $landingPage->owner_name ?? $centre->director_name }}</h6>
-                                <span class="small text-muted">{{ $landingPage->owner_title ?? 'Centre Director / Head' }}</span>
-                            </div>
-                        </div>
-                        @if(!empty($landingPage->owner_message))
-                            <p class="fst-italic text-muted small mt-3 mb-0">"{{ $landingPage->owner_message }}"</p>
-                        @endif
-                    </div>
                 </div>
 
                 <div class="col-lg-5">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                         <div class="card-header bg-centre-primary text-white py-3 px-4">
-                            <h6 class="mb-0 fw-bold"><i class="fa-solid fa-id-card me-2 text-centre-accent"></i> Centre Affiliation Credential</h6>
+                            <h6 class="mb-0 fw-bold"><i class="fa-solid fa-id-card me-2 text-centre-accent"></i> Centre Details</h6>
                         </div>
                         <div class="card-body p-4 bg-white">
                             <table class="table table-borderless small mb-0">
                                 <tr>
-                                    <td class="text-muted" style="width: 130px;">Centre Code:</td>
+                                    <td class="text-muted" style="width: 150px;">Registration Number:</td>
                                     <td class="font-monospace fw-bold text-centre-primary">{{ $centre->centre_code }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Standing:</td>
-                                    <td><span class="badge bg-success">AUTHORIZED BRANCH</span></td>
+                                    <td class="text-muted">Centre Name:</td>
+                                    <td class="fw-bold text-dark">{{ $centre->centre_name }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Head Office:</td>
-                                    <td><strong>{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}</strong></td>
+                                    <td class="text-muted">Location:</td>
+                                    <td>{{ $shortCentreLocation ?: 'Authorized Campus' }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Direct Mobile:</td>
-                                    <td class="font-monospace">{{ $centre->mobile }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-muted">Campus Address:</td>
-                                    <td>{{ $centre->address }}, {{ $centre->city }} ({{ $centre->district?->name ?? 'Bihar' }})</td>
+                                    <td class="text-muted">Last Updated:</td>
+                                    <td>{{ $centre->updated_at ? $centre->updated_at->format('d M Y, h:i A') : 'N/A' }}</td>
                                 </tr>
                             </table>
                         </div>
@@ -1032,44 +1014,30 @@
         <div class="container">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-6">
-                    <span class="badge bg-centre-accent text-white px-3 py-1.5 fw-bold text-uppercase mb-2 font-monospace">Connect With Us</span>
-                    <h2 class="fw-black text-centre-primary mb-2">Visit or Call Our Campus</h2>
-                    <p class="text-muted small mb-3">Feel free to walk in to our centre for free career counseling, batch schedule details, and demo classes.</p>
+                    <span class="badge bg-centre-accent text-white px-3 py-1.5 fw-bold text-uppercase mb-2 font-monospace">Centre Details (Short Display)</span>
+                    <h2 class="fw-black text-centre-primary mb-2">{{ $centre->centre_name }}</h2>
+                    <p class="text-muted small mb-3">Verified Authorized Study Centre record. Contact details are privacy-protected; submit an admission enquiry below to connect with this centre.</p>
 
-                    <div class="d-flex align-items-start gap-3 mb-3">
-                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-centre-primary text-white" style="width: 44px; height: 44px; flex-shrink: 0;">
-                            <i class="fa-solid fa-location-dot"></i>
-                        </div>
-                        <div>
-                            <strong class="d-block text-dark">Address:</strong>
-                            <span class="text-muted small">{{ $landingPage->address_display ?? ($centre->address . ', ' . $centre->city) }}</span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-start gap-3 mb-3">
-                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-centre-accent text-white" style="width: 44px; height: 44px; flex-shrink: 0;">
-                            <i class="fa-solid fa-phone"></i>
-                        </div>
-                        <div>
-                            <strong class="d-block text-dark">Phone Number:</strong>
-                            <a href="tel:{{ $landingPage->custom_phone ?? $centre->mobile }}" class="text-decoration-none text-muted small font-monospace">{{ $landingPage->custom_phone ?? $centre->mobile }}</a>
-                        </div>
-                    </div>
-
-                    @if(!empty($landingPage->social_links))
-                        <div class="mt-4 pt-3 border-top">
-                            <span class="d-block small text-muted mb-2 fw-bold">Follow Our Centre:</span>
-                            <div class="d-flex gap-2">
-                                @foreach($landingPage->social_links as $network => $url)
-                                    @if(!empty($url))
-                                        <a href="{{ $url }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;">
-                                            <i class="fa-brands fa-{{ $network }}"></i>
-                                        </a>
-                                    @endif
-                                @endforeach
+                    <div class="card border-0 bg-light rounded-4 p-3 p-md-4 shadow-sm">
+                        <div class="row g-3 small">
+                            <div class="col-sm-6">
+                                <div class="text-muted fw-semibold">Registration Number</div>
+                                <div class="fw-bold font-monospace text-dark">{{ $centre->centre_code }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted fw-semibold">Centre Name</div>
+                                <div class="fw-bold text-dark">{{ $centre->centre_name }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted fw-semibold">Location</div>
+                                <div class="fw-bold text-dark">{{ $shortCentreLocation ?: 'Authorized Campus' }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted fw-semibold">Last Updated</div>
+                                <div class="fw-bold text-dark">{{ $centre->updated_at ? $centre->updated_at->format('d M Y, h:i A') : 'N/A' }}</div>
                             </div>
                         </div>
-                    @endif
+                    </div>
                 </div>
 
                 <!-- Google Map Embed or Map Placeholder -->
@@ -1101,11 +1069,8 @@
                                 <i class="fa-solid fa-headset fs-5"></i>
                             </div>
                             <div>
-                                <h6 class="fw-bold mb-0.5 text-dark">Need Immediate Help?</h6>
-                                <p class="small text-muted mb-0">Call or WhatsApp our centre counselor directly for spot counseling.</p>
-                                <a href="tel:{{ $landingPage->custom_phone ?? $centre->mobile }}" class="fw-bold text-centre-primary text-decoration-none font-monospace small">
-                                    <i class="fa-solid fa-phone me-1 text-centre-accent"></i> {{ $landingPage->custom_phone ?? $centre->mobile }}
-                                </a>
+                                <h6 class="fw-bold mb-0.5 text-dark">Need Admission Assistance?</h6>
+                                <p class="small text-muted mb-0">Submit your enquiry form to receive a callback from the authorized centre team.</p>
                             </div>
                         </div>
                     </div>
@@ -1188,13 +1153,6 @@
         </div>
     </footer>
 
-    <!-- WhatsApp Floating Action Button -->
-    @if(!empty($landingPage->custom_whatsapp ?? $centre->mobile))
-        <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $landingPage->custom_whatsapp ?? $centre->mobile) }}?text=Hello%20{{ urlencode($centre->centre_name) }},%20I%20want%20to%20know%20more%20about%20computer%20courses." target="_blank" class="floating-whatsapp" title="Chat on WhatsApp">
-            <i class="fa-brands fa-whatsapp"></i>
-        </a>
-    @endif
-
     <!-- Mobile Sticky Footer Navigation Bar -->
     <div class="centre-mobile-bottom-bar d-lg-none">
         <div class="d-flex justify-content-around align-items-center">
@@ -1210,12 +1168,6 @@
                 <a href="#digital-store" class="centre-mob-btn">
                     <i class="fa-solid fa-book-open-reader"></i>
                     <span>Store</span>
-                </a>
-            @endif
-            @if(!empty($landingPage->custom_phone ?? $centre->mobile))
-                <a href="tel:{{ $landingPage->custom_phone ?? $centre->mobile }}" class="centre-mob-btn text-success">
-                    <i class="fa-solid fa-phone"></i>
-                    <span>Call</span>
                 </a>
             @endif
             <button type="button" class="centre-mob-btn border-0 bg-transparent text-primary" data-bs-toggle="modal" data-bs-target="#enquiryModal">

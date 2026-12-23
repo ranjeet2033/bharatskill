@@ -124,6 +124,32 @@
         </div>
     </div>
 
+    <!-- Skill Coins Balance & Value Banner (1 Coin = ₹1) -->
+    @php
+        $dashCoins = (int) ($student->coin_balance ?? 0);
+        $dashCoinRate = \App\Services\CoinService::coinRateInr();
+        $dashCoinVal = round($dashCoins * $dashCoinRate, 2);
+    @endphp
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white border-start border-4 border-warning">
+        <div class="card-body p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                    <i class="fa-solid fa-coins fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem;">My Skill Coins (1 Coin = ₹{{ number_format($dashCoinRate, 0) }})</div>
+                    <div class="fs-5 fw-bold text-dark">
+                        {{ number_format($dashCoins) }} Coins
+                        <span class="badge bg-success-subtle text-success ms-1">Value: ₹{{ number_format($dashCoinVal, 2) }}</span>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('student.coins') }}" class="btn btn-warning btn-sm fw-bold text-dark px-3 rounded-2">
+                <i class="fa-solid fa-clock-rotate-left me-1"></i> Earn / Use History &amp; Redeem &rarr;
+            </a>
+        </div>
+    </div>
+
     <!-- 2. Quick Action Shortcuts Row -->
     <div class="row g-2 g-md-3 mb-4">
         <div class="col-6 col-sm-4 col-md-3">

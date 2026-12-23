@@ -61,6 +61,16 @@
                                 <small class="text-muted d-block mt-1"><i class="fa-solid fa-circle-check text-success me-1"></i>Open to all students across all courses (Course tag is optional & purely informational).</small>
                             </div>
 
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Portal Category</label>
+                                <select name="category" class="form-select">
+                                    <option value="">-- General --</option>
+                                    <option value="Govt. Exam" {{ old('category', $mockTest->category) === 'Govt. Exam' ? 'selected' : '' }}>Govt. Exam (SSC / Banking / Railways)</option>
+                                    <option value="Skill Exam" {{ old('category', $mockTest->category) === 'Skill Exam' ? 'selected' : '' }}>Skill Exam</option>
+                                    <option value="Course-wise" {{ old('category', $mockTest->category) === 'Course-wise' ? 'selected' : '' }}>Course-wise</option>
+                                </select>
+                            </div>
+
                             <!-- Thumbnail / Cover Image -->
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Cover / Thumbnail Image (Clickable)</label>

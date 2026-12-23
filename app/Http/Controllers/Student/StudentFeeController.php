@@ -284,4 +284,72 @@ class StudentFeeController extends Controller
 
         return view('student.fees.receipt', compact('student', 'payment', 'admission'));
     }
+
+    /**
+     * Skill Coins Wallet: Balance, Value (1 Coin = ₹1), Earn/Use History, and Fee Redemption.
+     */
+    public function coins(Request $request)
+    {
+        $student = $this->getStudent();
+        $admission = $this->getActiveAdmission($student);
+        $coinRate = CoinService::coinRateInr();
+        $coinBalance = (int) ($student->coin_balance ?? 0);
+        $coinValue = round($coinBalance * $coinRate, 2);
+
+        $totalFees = $admission ? (float) ($admission->net_fee ?: $admission->course_fee ?: ($admission->course?->course_fee ?? 0.00)) : 0.00;
+        $paymentsSum = (float) $student->payments()->sum('amount');
+        $totalPaid = max($admission ? (float) $admission->total_paid : 0.00, $paymentsSum);
+        $totalDues = max(0.00, $totalFees - $totalPaid);
+
+        $typeFilter = $request->query('type');
+        $query = $student->coinTransactions()->latest('id');
+        if (in_array($typeFilter, ['earn', 'use'], true)) {
+            $query->where('type', $typeFilter);
+        }
+
+        $transactions = $query->paginate(15)->withQueryString();
+        $totalEarned = (int) $student->coinTransactions()->where('type', 'earn')->sum('coins');
+        $totalUsed = (int) $student->coinTransactions()->where('type', 'use')->sum('coins');
+
+        return view('student.coins', compact(
+            'student',
+            'admission',
+            'coinRate',
+            'coinBalance',
+            'coinValue',
+            'totalDues',
+            'totalEarned',
+            'totalUsed',
+            'transactions',
+            'typeFilter'
+        ));
+    }
+
+    /**
+     * Redeem Student Skill Coins toward pending course fee (1 Coin = ₹1).
+     */
+    public function redeemCoins(Request $request)
+    {
+        $student = $this->getStudent();
+        $admission = $this->getActiveAdmission($student);
+
+        if (!$admission) {
+            return redirect()->route('student.coins')->with('error', 'No active course admission found to redeem Coins against.');
+        }
+
+        $validated = $request->validate([
+            'coins' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $res = CoinService::redeemStudentCoinsForFee(
+            $student,
+            $admission,
+            (int) $validated['coins'],
+            'Redeemed Skill Coins toward Course Fee',
+            Auth::id()
+        );
+
+        return redirect()->route('student.coins')
+            ->with('success', "Successfully redeemed {$validated['coins']} Coins (₹" . number_format($res['payment']->amount, 2) . ") toward your Course Fee! Receipt: {$res['payment']->receipt_no}");
+    }
 }

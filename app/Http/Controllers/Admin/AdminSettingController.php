@@ -203,6 +203,7 @@ class AdminSettingController extends Controller
 
             // Group 5: Integrations & Razorpay
             Setting::set('online_payments_enabled', $request->boolean('online_payments_enabled') ? '1' : '0', 'integrations');
+            Setting::set('online_payment_enabled', $request->boolean('online_payments_enabled') ? '1' : '0', 'integrations');
             Setting::set('payment_gateway_mode', $validated['payment_gateway_mode'], 'integrations');
             Setting::set('sms_alerts_enabled', $request->boolean('sms_alerts_enabled') ? '1' : '0', 'integrations');
             Setting::set('whatsapp_alerts_enabled', $request->boolean('whatsapp_alerts_enabled') ? '1' : '0', 'integrations');
@@ -218,9 +219,18 @@ class AdminSettingController extends Controller
             if (isset($validated['admin_upi_name'])) {
                 Setting::set('admin_upi_name', trim($validated['admin_upi_name']), 'payment');
             }
-            if ($request->hasFile('admin_qr_code')) {
-                $qrPath = FileUploadService::uploadImage($request->file('admin_qr_code'), 'uploads/settings');
-                Setting::set('admin_qr_code', $qrPath, 'payment');
+            if ($request->hasFile('admin_qr_code') || $request->boolean('remove_admin_qr_code')) {
+                if (!auth()->user()?->isSuperAdmin()) {
+                    abort(403, 'Only Super Admin can add, change, or remove the official Payment QR Code.');
+                }
+                if ($request->boolean('remove_admin_qr_code')) {
+                    Setting::set('admin_qr_code', '', 'payment');
+                    AuditLog::record('payment_qr_removed', null, null, ['removed_by' => auth()->id()]);
+                } elseif ($request->hasFile('admin_qr_code')) {
+                    $qrPath = FileUploadService::uploadImage($request->file('admin_qr_code'), 'uploads/settings');
+                    Setting::set('admin_qr_code', $qrPath, 'payment');
+                    AuditLog::record('payment_qr_updated', null, null, ['updated_by' => auth()->id(), 'path' => $qrPath]);
+                }
             }
             if (isset($validated['admin_bank_name'])) {
                 Setting::set('admin_bank_name', trim($validated['admin_bank_name']), 'payment');

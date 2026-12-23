@@ -25,12 +25,15 @@ class StudyMaterial extends Model
         'description',
         'uploaded_by',
         'status',
+        'is_free',
+        'category',
     ];
 
     protected function casts(): array
     {
         return [
             'status'   => 'boolean',
+            'is_free'  => 'boolean',
             'due_date' => 'date',
         ];
     }

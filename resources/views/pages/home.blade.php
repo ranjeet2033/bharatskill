@@ -67,8 +67,104 @@
         </div>
     </section>
 
+    <!-- 1B. Study & Mock Test Portal Highlight Banner (Updated Developer Instructions) -->
+    <section class="py-3 py-lg-4 position-relative" style="z-index: 3;">
+        <div class="container">
+            <div class="rounded-4 p-3 p-md-4 text-white position-relative overflow-hidden"
+                 style="background: linear-gradient(100deg, #062152 0%, #0B3D91 42%, #0C756D 74%, #0F9D58 100%); box-shadow: 0 14px 32px rgba(11, 61, 145, 0.22); border: 1px solid rgba(255,255,255,0.14);">
+                <!-- Subtle Decorative Glow -->
+                <div class="position-absolute top-0 start-50 translate-middle-x rounded-circle pointer-events-none"
+                     style="width: 340px; height: 220px; background: radial-gradient(circle, rgba(255,138,0,0.22) 0%, rgba(255,138,0,0) 70%); pointer-events: none;"></div>
+
+                <div class="row align-items-center g-3 g-lg-4 position-relative" style="z-index: 2;">
+                    <!-- Left Side: Icon + Heading + Subheading -->
+                    <div class="col-12 col-lg-5">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width: 64px; height: 64px; background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08)); border: 1.5px solid rgba(255,255,255,0.38); box-shadow: 0 6px 16px rgba(0,0,0,0.15);">
+                                <i class="fa-solid fa-clipboard-list fs-2 text-white"></i>
+                            </div>
+                            <div>
+                                <h2 class="h4 fw-bold mb-1 lh-sm text-white">
+                                    Study &amp; Mock Test Portal<br>
+                                    <span style="color:#FF8A00;">For All Students</span>
+                                </h2>
+                                <p class="mb-0 text-white-50" style="font-size: 0.78rem; line-height: 1.35;">
+                                    India's Trusted Study Platform for Govt. &amp; Skill Exams &mdash; <strong class="text-white">Study Smarter with us</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Content: 4 Features with Icons (2x2 on Mobile, 4-col on Desktop) -->
+                    <div class="col-12 col-lg-5">
+                        <div class="row row-cols-2 row-cols-sm-4 g-2 text-center">
+                            <div class="col">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-1"
+                                         style="width: 38px; height: 38px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);">
+                                        <i class="fa-solid fa-clipboard-check text-white" style="font-size: 0.95rem;"></i>
+                                    </div>
+                                    <div class="fw-bold text-white" style="font-size: 0.78rem;">Mock Tests</div>
+                                    <div class="text-white-50" style="font-size: 0.66rem;">Practice Tests</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-1"
+                                         style="width: 38px; height: 38px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);">
+                                        <i class="fa-solid fa-file-lines text-white" style="font-size: 0.95rem;"></i>
+                                    </div>
+                                    <div class="fw-bold text-white" style="font-size: 0.78rem;">Free Notes</div>
+                                    <div class="text-white-50" style="font-size: 0.66rem;">Study Material</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-1"
+                                         style="width: 38px; height: 38px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);">
+                                        <i class="fa-solid fa-landmark text-white" style="font-size: 0.95rem;"></i>
+                                    </div>
+                                    <div class="fw-bold text-white" style="font-size: 0.78rem;">Govt. Exams</div>
+                                    <div class="text-white-50" style="font-size: 0.66rem;">SSC &bull; Banking &bull; Railways</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-1"
+                                         style="width: 38px; height: 38px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);">
+                                        <i class="fa-solid fa-user-plus text-white" style="font-size: 0.95rem;"></i>
+                                    </div>
+                                    <div class="fw-bold text-white" style="font-size: 0.78rem;">Free Guest Access</div>
+                                    <div class="text-white-50" style="font-size: 0.66rem;">Start Instantly</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Big Orange Click Now Button + No Login Needed -->
+                    <div class="col-12 col-lg-2 text-center">
+                        <a href="{{ config('bharatskillnova.destinations.study', route('mock-tests.index')) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn w-100 fw-bold rounded-pill py-2.5 px-3 d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none shadow"
+                           style="background: linear-gradient(180deg, #FFB32C 0%, #FF8A00 100%); color: #07214A; border: 2px solid rgba(255,255,255,0.35); font-size: 0.98rem;">
+                            <span>Click Now</span>
+                            <span class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px; color: #07214A;">
+                                <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+                            </span>
+                        </a>
+                        <div class="mt-2 fw-medium" style="font-size: 0.73rem; color: #e2e8f0;">
+                            &rarr; No Login Needed
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- 2. Four Core Platform Cards (Reference 2) -->
-    <section class="py-4" style="margin-top: -1.25rem; position: relative; z-index: 3;">
+    <section class="pt-2 pb-4" style="position: relative; z-index: 3;">
         <div class="container">
             <div class="row g-3">
                 <div class="col-6 col-lg-3">
@@ -82,7 +178,7 @@
                     </a>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <a href="{{ route('student.login') }}" class="bsn-feature-card">
+                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer" class="bsn-feature-card">
                         <span class="bsn-circle-icon green"><i class="fa-solid fa-user-graduate"></i></span>
                         <div>
                             <h2 class="h6 fw-bold mb-1">Student Portal</h2>
@@ -92,7 +188,7 @@
                     </a>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <a href="{{ route('mock-tests.index') }}" class="bsn-feature-card">
+                    <a href="{{ config('bharatskillnova.destinations.mocktest', route('mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="bsn-feature-card">
                         <span class="bsn-circle-icon orange"><i class="fa-solid fa-file-pen"></i></span>
                         <div>
                             <h2 class="h6 fw-bold mb-1">Online Exams &amp; Results</h2>
@@ -300,9 +396,9 @@
                     </div>
                     <div class="col-lg-9">
                         <div class="d-flex flex-wrap gap-2 justify-content-lg-end bsn-quick-access-grid">
-                            <a href="{{ route('student.login') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
+                            <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
                             <a href="{{ route('verify.admission') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-id-card text-success me-1"></i> Admit Card &rarr;</a>
-                            <a href="{{ route('mock-tests.index') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-laptop-code text-warning me-1"></i> Exam Portal &rarr;</a>
+                            <a href="{{ config('bharatskillnova.destinations.mocktest', route('mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-laptop-code text-warning me-1"></i> Exam Portal &rarr;</a>
                             <a href="{{ route('admission.status') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-chart-column text-purple me-1"></i> Results &amp; Status &rarr;</a>
                             <a href="{{ route('verify.certificate') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
                         </div>

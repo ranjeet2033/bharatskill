@@ -2,13 +2,18 @@
 
 namespace App\Services;
 
+use App\Models\Admission;
 use App\Models\AuditLog;
 use App\Models\Centre;
 use App\Models\CentreWallet;
 use App\Models\CentreWalletTransaction;
+use App\Models\FeePayment;
+use App\Models\PaymentReceipt;
 use App\Models\Setting;
 use App\Models\Student;
+use App\Models\StudentCoinTransaction;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CoinService
@@ -144,22 +149,163 @@ class CoinService
         });
     }
 
-    public static function awardStudentCoins(Student $student, int $coins, string $reason): int
-    {
+    public static function awardStudentCoins(
+        Student $student,
+        int $coins,
+        string $reason,
+        ?string $referenceNo = null,
+        ?int $actorId = null
+    ): int {
         if ($coins <= 0) {
             return (int) ($student->coin_balance ?? 0);
         }
 
-        $student->increment('coin_balance', $coins);
-        $student->refresh();
+        return DB::transaction(function () use ($student, $coins, $reason, $referenceNo, $actorId) {
+            $lockedStudent = Student::withoutGlobalScope('centre_isolation')
+                ->where('id', $student->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        AuditLog::record('student_coins_awarded', $student, null, [
-            'student_id' => $student->id,
-            'coins'      => $coins,
-            'reason'     => $reason,
-            'balance'    => $student->coin_balance,
-        ]);
+            $newBalance = (int) ($lockedStudent->coin_balance ?? 0) + $coins;
+            $lockedStudent->update(['coin_balance' => $newBalance]);
+            $student->coin_balance = $newBalance;
 
-        return (int) $student->coin_balance;
+            $rate = self::coinRateInr();
+            $ref = $referenceNo ?: ('COIN-EARN-' . strtoupper(Str::random(8)));
+
+            StudentCoinTransaction::create([
+                'student_id'    => $lockedStudent->id,
+                'centre_id'     => $lockedStudent->centre_id,
+                'type'          => 'earn',
+                'coins'         => $coins,
+                'rupee_value'   => round($coins * $rate, 2),
+                'balance_after' => $newBalance,
+                'reference_no'  => $ref,
+                'reason'        => $reason,
+                'created_by'    => $actorId,
+            ]);
+
+            AuditLog::record('student_coins_awarded', $lockedStudent, null, [
+                'student_id' => $lockedStudent->id,
+                'coins'      => $coins,
+                'reason'     => $reason,
+                'balance'    => $newBalance,
+            ]);
+
+            return $newBalance;
+        });
+    }
+
+    /**
+     * Redeem student Skill Coins toward an active admission's pending course fee at 1 Coin = ₹1 (100% value).
+     */
+    public static function redeemStudentCoinsForFee(
+        Student $student,
+        Admission $admission,
+        int $coins,
+        string $reason = 'Skill Coins redeemed toward Course Fee',
+        ?int $actorId = null
+    ): array {
+        if ($coins <= 0) {
+            throw ValidationException::withMessages([
+                'coins' => 'Please enter at least 1 Coin to redeem.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($student, $admission, $coins, $reason, $actorId) {
+            $lockedStudent = Student::withoutGlobalScope('centre_isolation')
+                ->where('id', $student->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedAdmission = Admission::where('id', $admission->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $availableCoins = (int) ($lockedStudent->coin_balance ?? 0);
+            if ($availableCoins < $coins) {
+                throw ValidationException::withMessages([
+                    'coins' => "Insufficient Skill Coins. Available: {$availableCoins} Coins, Requested: {$coins} Coins.",
+                ]);
+            }
+
+            $rate = self::coinRateInr();
+            $redeemAmount = round($coins * $rate, 2);
+            $netFee = (float) ($lockedAdmission->net_fee ?: $lockedAdmission->course_fee ?: 0);
+            $paidSoFar = (float) ($lockedAdmission->total_paid ?? 0);
+            $outstanding = max(0.0, round($netFee - $paidSoFar, 2));
+
+            if ($outstanding <= 0) {
+                throw ValidationException::withMessages([
+                    'coins' => 'Your course fee is already 100% paid. No pending balance to redeem Coins against.',
+                ]);
+            }
+
+            if ($redeemAmount > $outstanding) {
+                throw ValidationException::withMessages([
+                    'coins' => "Redemption value (₹" . number_format($redeemAmount, 2) . ") exceeds pending fee due (₹" . number_format($outstanding, 2) . ").",
+                ]);
+            }
+
+            $newBalance = $availableCoins - $coins;
+            $lockedStudent->update(['coin_balance' => $newBalance]);
+            $student->coin_balance = $newBalance;
+
+            $refNo = 'COIN-USE-' . strtoupper(Str::random(8));
+            $coinTxn = StudentCoinTransaction::create([
+                'student_id'    => $lockedStudent->id,
+                'centre_id'     => $lockedStudent->centre_id,
+                'type'          => 'use',
+                'coins'         => $coins,
+                'rupee_value'   => $redeemAmount,
+                'balance_after' => $newBalance,
+                'reference_no'  => $refNo,
+                'reason'        => $reason,
+                'created_by'    => $actorId,
+            ]);
+
+            $receiptNo = 'RCP-COIN-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+            $payment = FeePayment::create([
+                'receipt_no'      => $receiptNo,
+                'student_id'      => $lockedStudent->id,
+                'admission_id'    => $lockedAdmission->id,
+                'centre_id'       => $lockedAdmission->centre_id ?? $lockedStudent->centre_id,
+                'amount'          => $redeemAmount,
+                'payment_mode'    => 'coins',
+                'payment_date'    => now()->toDateString(),
+                'transaction_ref' => $refNo,
+                'remarks'         => $reason . " ({$coins} Coins @ ₹" . number_format($rate, 2) . ")",
+                'collected_by'    => $actorId,
+            ]);
+
+            PaymentReceipt::create([
+                'fee_payment_id' => $payment->id,
+                'receipt_no'     => $receiptNo,
+                'student_id'     => $lockedStudent->id,
+                'admission_id'   => $lockedAdmission->id,
+                'centre_id'      => $lockedAdmission->centre_id ?? $lockedStudent->centre_id,
+                'amount'         => $redeemAmount,
+                'payment_mode'   => 'coins',
+                'receipt_date'   => now()->toDateString(),
+                'qr_token'       => Str::random(32),
+            ]);
+
+            $lockedAdmission->increment('total_paid', $redeemAmount);
+
+            AuditLog::record('student_coins_redeemed', $coinTxn, null, [
+                'student_id'   => $lockedStudent->id,
+                'admission_id' => $lockedAdmission->id,
+                'coins_used'   => $coins,
+                'rupee_value'  => $redeemAmount,
+                'receipt_no'   => $receiptNo,
+                'balance'      => $newBalance,
+            ]);
+
+            return [
+                'transaction' => $coinTxn,
+                'payment'     => $payment,
+                'new_balance' => $newBalance,
+            ];
+        });
     }
 }

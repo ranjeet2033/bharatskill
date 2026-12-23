@@ -1135,8 +1135,18 @@
                 </a>
             </div>
 
-            <!-- Right Controls: Theme Toggle, Notifications & Student Profile -->
+            <!-- Right Controls: Skill Coins, Theme Toggle, Notifications & Student Profile -->
             <div class="d-flex align-items-center gap-2 gap-sm-3 justify-content-end flex-shrink-0">
+                @php
+                    $stuCoins = (int) ($authStudent?->coin_balance ?? 0);
+                    $stuCoinVal = round($stuCoins * \App\Services\CoinService::coinRateInr(), 0);
+                @endphp
+                <a href="{{ route('student.coins') }}" class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill text-decoration-none fw-bold small" style="background: rgba(255, 193, 7, 0.16); border: 1px solid rgba(255, 193, 7, 0.45); color: #fde68a;" title="Skill Coins (1 Coin = ₹1)">
+                    <i class="fa-solid fa-coins text-warning"></i>
+                    <span>{{ number_format($stuCoins) }}</span>
+                    <span class="d-none d-md-inline opacity-75">Coins (₹{{ number_format($stuCoinVal) }})</span>
+                </a>
+
                 <!-- Light/Dark Theme Toggle -->
                 <button type="button" class="student-action-btn border-0 bg-transparent text-white" id="studentModeToggle" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode">
                     <i class="fa-solid fa-circle-half-stroke fs-5"></i>
@@ -1272,7 +1282,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('student.mock-tests.index') }}" class="student-drawer-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+                    <a href="{{ config('bharatskillnova.destinations.mocktest', route('student.mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
                         <div class="student-drawer-icon bg-warning-subtle text-warning-emphasis">
                             <i class="fa-solid fa-stopwatch-20"></i>
                         </div>
@@ -1311,7 +1321,7 @@
                 <div class="collapse show ps-3 border-start border-2 border-warning ms-3 mt-1" id="drawerStoreCollapse">
                     <ul class="list-unstyled mb-1">
                         <li>
-                            <a href="{{ route('student.mock-tests.index') }}" class="student-drawer-link py-2 {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+                            <a href="{{ config('bharatskillnova.destinations.mocktest', route('student.mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link py-2 {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
                                 <i class="fa-solid fa-stopwatch-20 text-warning me-2"></i>
                                 <span>Online Mock Tests</span>
                             </a>
@@ -1368,6 +1378,14 @@
                             <i class="fa-solid fa-receipt"></i>
                         </div>
                         <span>Fee Ledger & Receipts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('student.coins') }}" class="student-drawer-link {{ request()->routeIs('student.coins*') ? 'active' : '' }}">
+                        <div class="student-drawer-icon bg-warning-subtle text-warning">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                        <span>Skill Coins &amp; History</span>
                     </a>
                 </li>
                 <li>
@@ -1457,13 +1475,18 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}" href="{{ route('student.mock-tests.index') }}">
+                        <a class="nav-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}" href="{{ config('bharatskillnova.destinations.mocktest', route('student.mock-tests.index')) }}" target="_blank" rel="noopener noreferrer">
                             <i class="fa-solid fa-stopwatch-20 me-1.5 text-warning"></i> Mock Tests
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('student.fees*') ? 'active' : '' }}" href="{{ route('student.fees') }}">
                             <i class="fa-solid fa-receipt me-1.5"></i> Fees & Payments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('student.coins*') ? 'active' : '' }}" href="{{ route('student.coins') }}">
+                            <i class="fa-solid fa-coins me-1.5 text-warning"></i> Skill Coins
                         </a>
                     </li>
                     <!-- Learning & Mock Tests Dropdown with Submenu -->
@@ -1479,7 +1502,7 @@
                         </a>
                         <ul class="dropdown-menu shadow border-0" aria-labelledby="studentStoreDropdown">
                             <li>
-                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.mock-tests.index') }}">
+                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ config('bharatskillnova.destinations.mocktest', route('student.mock-tests.index')) }}" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-stopwatch-20 text-primary me-3 fs-6"></i>
                                     <div>
                                         <div class="fw-bold">Online Mock Tests</div>
@@ -1589,7 +1612,7 @@
         </a>
 
         <!-- 3. Mock Tests -->
-        <a href="{{ route('student.mock-tests.index') }}" class="mobile-nav-item {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+        <a href="{{ config('bharatskillnova.destinations.mocktest', route('student.mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="mobile-nav-item {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
             <i class="fa-solid fa-stopwatch-20"></i>
             <span>Mock Tests</span>
         </a>
