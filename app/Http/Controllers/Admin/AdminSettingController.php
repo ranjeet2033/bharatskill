@@ -254,4 +254,26 @@ class AdminSettingController extends Controller
                 ->with('success', 'System settings and institutional configuration updated successfully.');
         });
     }
+
+    /**
+     * One-click Hostinger subdomain linker (no Terminal/SSH required).
+     */
+    public function setupSubdomains(Request $request)
+    {
+        if (!auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admin can configure server subdomains.');
+        }
+
+        \Illuminate\Support\Facades\Artisan::call('bsn:setup-subdomains');
+        $output = trim(\Illuminate\Support\Facades\Artisan::output());
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+        AuditLog::record('hostinger_subdomains_linked', null, null, [
+            'triggered_by' => auth()->id(),
+            'output'       => $output,
+        ]);
+
+        return redirect()->route('admin.settings.index')
+            ->with('success', 'Subdomains linked without duplicating code! ' . str_replace("\n", ' | ', $output));
+    }
 }

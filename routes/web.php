@@ -209,6 +209,16 @@ if (config('bharatskillnova.study_host')) {
         Route::get('/login', [StudentAuthController::class, 'showMockTestLoginForm']);
     });
 }
+if (config('bharatskillnova.portal_host')) {
+    Route::domain(config('bharatskillnova.portal_host'))->group(function () {
+        Route::get('/', [LoginController::class, 'showLoginForm']);
+    });
+}
+if (config('bharatskillnova.verify_host')) {
+    Route::domain(config('bharatskillnova.verify_host'))->group(function () {
+        Route::get('/', [VerificationController::class, 'certificateIndex']);
+    });
+}
 
 // Separate Study & Mock Test Portal Login + Guest Entry + Free Notes Download
 Route::get('/mocktest/login', [StudentAuthController::class, 'showMockTestLoginForm'])->name('mocktest.login');
@@ -507,6 +517,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     // Module 19: System Settings
     Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    Route::post('/settings/setup-subdomains', [AdminSettingController::class, 'setupSubdomains'])->name('settings.setup-subdomains');
 
     // Student ID Card Design & Management Approval Gate
     Route::get('/id-card-design', [AdminIdCardDesignController::class, 'index'])->name('id-card-design.index');

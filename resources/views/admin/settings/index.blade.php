@@ -579,6 +579,44 @@
             </button>
         </div>
     </form>
+
+    @if(auth()->user()?->isSuperAdmin())
+    <!-- One-Click Hostinger Subdomain Setup (No Terminal Needed) -->
+    <div class="card border-0 shadow-sm rounded-4 mb-5">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h6 class="fw-bold mb-0 text-dark">
+                    <i class="fa-solid fa-globe text-primary me-2"></i>Hostinger Subdomain Linker (No Terminal Needed)
+                </h6>
+                <small class="text-muted">Connects <code>student</code>, <code>study</code>, <code>mocktest</code>, <code>portal</code>, and <code>verify</code> folders to the single Laravel app without duplicating any code.</small>
+            </div>
+            <form method="POST" action="{{ route('admin.settings.setup-subdomains') }}" onsubmit="return confirm('Link all 5 subdomain folders (student, study, mocktest, portal, verify) to public/ and clear cache?');">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary fw-semibold rounded-pill px-4">
+                    <i class="fa-solid fa-link me-1"></i> Setup &amp; Link All Subdomains
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                @foreach(['student', 'study', 'mocktest', 'portal', 'verify'] as $sub)
+                    @php
+                        $subPath = base_path($sub);
+                        $isLinked = is_link($subPath) || file_exists($subPath . DIRECTORY_SEPARATOR . 'index.php');
+                    @endphp
+                    <div class="col-6 col-md-4 col-lg">
+                        <div class="p-2 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold font-monospace">{{ $sub }}</span>
+                            <span class="badge {{ $isLinked ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}" style="font-size:10px;">
+                                {{ $isLinked ? 'Linked' : 'Not Linked' }}
+                            </span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
 </div>
 @endsection
 

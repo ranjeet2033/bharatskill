@@ -15,6 +15,8 @@ return [
     'student_host'  => env('BSN_STUDENT_HOST'),
     'mocktest_host' => env('BSN_MOCKTEST_HOST'),
     'study_host'    => env('BSN_STUDY_HOST'),
+    'portal_host'   => env('BSN_PORTAL_HOST'),
+    'verify_host'   => env('BSN_VERIFY_HOST'),
 
     'destinations' => [
         'public'            => env('BSN_PUBLIC_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/')),

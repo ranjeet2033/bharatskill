@@ -245,4 +245,27 @@ class PublicMenuAndComplianceTest extends TestCase
             ->assertOk()
             ->assertSee('Please Register / Login to Access This Content');
     }
+
+    public function test_hostinger_subdomain_setup_command_links_without_duplicating_code(): void
+    {
+        $tempBase = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bsn_sub_test_' . uniqid();
+        mkdir($tempBase . DIRECTORY_SEPARATOR . 'public', 0777, true);
+        mkdir($tempBase . DIRECTORY_SEPARATOR . 'student', 0777, true);
+        mkdir($tempBase . DIRECTORY_SEPARATOR . 'study', 0777, true);
+
+        try {
+            $this->artisan('bsn:setup-subdomains', [
+                '--base'       => $tempBase,
+                '--subdomains' => 'student,study',
+                '--bridge'     => true,
+            ])->assertExitCode(0);
+
+            $this->assertFileExists($tempBase . DIRECTORY_SEPARATOR . 'student' . DIRECTORY_SEPARATOR . 'index.php');
+            $this->assertFileExists($tempBase . DIRECTORY_SEPARATOR . 'student' . DIRECTORY_SEPARATOR . '.htaccess');
+            $this->assertFileExists($tempBase . DIRECTORY_SEPARATOR . 'study' . DIRECTORY_SEPARATOR . 'index.php');
+            $this->assertFileExists($tempBase . DIRECTORY_SEPARATOR . 'study' . DIRECTORY_SEPARATOR . '.htaccess');
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($tempBase);
+        }
+    }
 }

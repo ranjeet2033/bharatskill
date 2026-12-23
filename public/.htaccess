@@ -1,6 +1,8 @@
 # ----------------------------------------------------------------------
-# TECH ERA COMPUTER - Public Directory Front Controller & Performance
+# BHARAT SKILLNOVA - Public Directory Front Controller & Performance
 # ----------------------------------------------------------------------
+
+Options +FollowSymLinks -Indexes
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
@@ -28,8 +30,7 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Disable Directory Browsing
-Options -Indexes
+# Directory browsing already disabled via Options +FollowSymLinks -Indexes above
 
 # Block direct access to hidden files (.env, .git, etc.)
 <FilesMatch "^\.">
