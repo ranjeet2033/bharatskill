@@ -20,8 +20,8 @@ class SuperAdminSeeder extends Seeder
                 'mobile' => '9162384660',
             ],
             [
-                'name' => 'BHARAT SKILLNOVA Computer Admin',
-                'email' => 'admin@drishticomputer.com',
+                'name' => 'BHARAT SKILLNOVA Head Office Admin',
+                'email' => 'headoffice@bharatskillnova.com',
                 'password' => 'Admin@12345',
                 'mobile' => '9942434239',
             ],

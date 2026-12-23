@@ -91,6 +91,10 @@
                             </a>
                         </div>
                     </form>
+                    <div class="mt-3 pt-3 border-top text-center small">
+                        <span class="text-muted">Academy, Faculty or Admin?</span>
+                        <a href="{{ route('login') }}" class="fw-semibold text-decoration-none ms-1" style="color:#0B3D91;">ERP Portal Login &rarr;</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -116,13 +120,13 @@
                     ['Results', 'Check your exam results and performance', 'fa-chart-column', 'purple'],
                     ['Fee Details', 'View fee status, receipts and payment history', 'fa-indian-rupee-sign', 'orange'],
                     ['Certificate Download', 'Download your certificates directly', 'fa-certificate', 'blue'],
-                    ['Certificate Verification', 'Verify your certificate using unique ID', 'fa-shield-check', 'green'],
+                    ['Certificate Verification', 'Verify your certificate using unique ID', 'fa-shield-halved', 'green'],
                     ['Support & Helpdesk', 'Get help for any queries or issues', 'fa-headset', 'blue'],
                     ['Notifications', 'Stay updated with latest news and announcements', 'fa-bell', 'purple'],
                 ];
             @endphp
             @foreach($studentFeatures as [$title, $desc, $icon, $color])
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <div class="bsn-feature-card">
                         <span class="bsn-circle-icon {{ $color }}"><i class="fa-solid {{ $icon }}"></i></span>
                         <div>

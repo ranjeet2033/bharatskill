@@ -23,18 +23,18 @@
     <section class="py-4 py-lg-5" style="background:#F8FAFC;">
         <div class="container">
             <!-- Quick Submenu Navigation -->
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <a href="{{ route('verify.certificate') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-certificate me-1 text-primary"></i> Certificate &amp; Marksheet Verification
+            <div class="bsn-subnav-bar">
+                <a href="{{ route('verify.certificate') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-certificate text-primary"></i><span>Certificate &amp; Marksheet</span>
                 </a>
-                <a href="{{ route('verify.student.search') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-id-card me-1 text-success"></i> Student ID Verification
+                <a href="{{ route('verify.student.search') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-id-card text-success"></i><span>Student ID Lookup</span>
                 </a>
-                <a href="{{ route('exam.guidelines') }}" class="btn btn-sm bsn-btn-primary-pill px-3 py-2">
-                    <i class="fa-solid fa-book-open-reader me-1"></i> Exam &amp; Certificate Guidelines
+                <a href="{{ route('exam.guidelines') }}" class="bsn-subnav-link active">
+                    <i class="fa-solid fa-book-open-reader"></i><span>Exam Guidelines</span>
                 </a>
-                <a href="{{ route('exam.schedule') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-calendar-days me-1 text-warning"></i> Exam Schedule
+                <a href="{{ route('exam.schedule') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-calendar-days text-warning"></i><span>Exam Schedule</span>
                 </a>
             </div>
 

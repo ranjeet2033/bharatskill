@@ -29,7 +29,7 @@
                         <label for="courseSearchInput" class="visually-hidden">Search courses</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-                            <input type="search" id="courseSearchInput" name="search" class="form-control border-start-0" placeholder="Search course name, code or keyword..." value="{{ request('search') }}">
+                            <input type="search" id="courseSearchInput" name="search" class="form-control border-start-0" placeholder="Search course name or code..." value="{{ request('search') }}">
                         </div>
                     </div>
                     <div class="col-12 col-sm-7 col-md-4">
@@ -94,7 +94,7 @@
                                 ? \Illuminate\Support\Str::limit($rawSyllabus, 92)
                                 : 'Structured theory, hands-on practical lab training, and QR-verified certification.';
                         @endphp
-                        <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="col-6 col-lg-4">
                             <article class="bsn-course-card">
                                 <!-- Soft-Tinted Executive Card Header -->
                                 <div class="bsn-course-card-header">
@@ -134,7 +134,7 @@
 
                                     <!-- Footer Action -->
                                     <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
-                                        <div class="d-flex align-items-center gap-1.5 small fw-semibold" style="color:#0F9D58;">
+                                        <div class="d-flex align-items-center gap-2 small fw-semibold" style="color:#0F9D58;">
                                             <i class="fa-solid fa-circle-check"></i>
                                             <span>QR-Verified</span>
                                         </div>

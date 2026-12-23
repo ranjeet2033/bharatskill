@@ -36,7 +36,7 @@
                         <i class="fa-solid fa-user-graduate me-2"></i>Student Login
                         <span class="d-block fw-normal" style="font-size:11px;opacity:0.9;">For registered students</span>
                     </a>
-                    <a href="#freeMockTestsSection" class="btn btn-light px-4 py-2.5 rounded-pill fw-bold text-decoration-none" style="border:2px solid #0F9D58;color:#0F9D58;">
+                    <a href="#freeMockTestsSection" class="btn btn-light px-4 py-2.5 fw-bold text-decoration-none" style="border-radius:6px;border:2px solid #0F9D58;color:#0F9D58;">
                         <i class="fa-solid fa-circle-play me-2"></i>Continue as Guest Login
                         <span class="d-block fw-normal text-muted" style="font-size:11px;">No registration needed &bull; Access free tests</span>
                     </a>

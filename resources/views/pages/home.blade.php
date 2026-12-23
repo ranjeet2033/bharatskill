@@ -7,19 +7,20 @@
     <section class="bsn-hero position-relative py-4 py-lg-5" style="background: linear-gradient(105deg, #f3f7ff 0%, #f8fbff 48%, #eaf2ff 100%); overflow: hidden;">
         <div class="container position-relative" style="z-index: 2;">
             <div class="row align-items-center g-4">
-                <div class="col-lg-6 py-lg-3">
-                    <div class="small fw-semibold mb-2" style="color:#0B3D91;">
-                        Skill Development &nbsp;|&nbsp; Education &nbsp;|&nbsp; Digital Platform
-                    </div>
-                    <h1 class="display-5 fw-bold mb-3" style="line-height: 1.14;">
+                <div class="col-lg-6 py-lg-3 text-center text-lg-start">
+                    <span class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 mb-md-3 fw-semibold rounded-2"
+                          style="background: rgba(11,61,145,0.08); color:#0B3D91; font-size: 0.76rem; border: 1px solid rgba(11,61,145,0.14);">
+                        <i class="fa-solid fa-sparkles text-warning"></i> Skill Development &bull; Education &bull; Digital Platform
+                    </span>
+                    <h1 class="display-5 fw-bold mb-2 mb-md-3 bsn-hero-headline" style="line-height: 1.15;">
                         <span style="color:#0B3D91;">Empowering Academies.</span><br>
                         <span style="color:#FF8A00;">Connecting Students.</span><br>
                         <span style="color:#0F9D58;">Building Skills.</span>
                     </h1>
-                    <p class="lead text-muted mb-4" style="font-size: 1.05rem; max-width: 500px;">
+                    <p class="lead text-muted mb-3 mb-md-4 mx-auto mx-lg-0" style="font-size: 1.02rem; max-width: 500px;">
                         One smart platform for academy management, student learning and certificate records.
                     </p>
-                    <div class="d-flex flex-wrap gap-3 mb-3">
+                    <div class="d-grid d-sm-flex justify-content-lg-start justify-content-center flex-wrap gap-2 gap-sm-3 mb-3">
                         <a href="{{ route('courses.index') }}" class="btn bsn-btn-primary-pill px-4 py-2.5 text-decoration-none">
                             Explore Courses <i class="fa-solid fa-arrow-right ms-1"></i>
                         </a>
@@ -27,12 +28,25 @@
                             <i class="fa-solid fa-store me-1"></i> Become a Franchise Partner
                         </a>
                     </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 small text-muted pt-1">
-                        <span class="text-nowrap"><strong style="color:#0B3D91;">{{ number_format($stats['franchises'] ?? 0) }}</strong> Active Academies</span>
-                        <span class="text-muted opacity-50" aria-hidden="true">|</span>
-                        <span class="text-nowrap"><strong style="color:#0F9D58;">{{ number_format($stats['students'] ?? 0) }}</strong> Enrolled Students</span>
-                        <span class="text-muted opacity-50" aria-hidden="true">|</span>
-                        <span class="text-nowrap"><strong style="color:#FF8A00;">{{ number_format($stats['courses'] ?? 0) }}</strong> Courses</span>
+                    <div class="row g-2 text-center text-lg-start pt-1 mx-auto mx-lg-0" style="max-width: 460px;">
+                        <div class="col-4">
+                            <div class="bg-white border rounded-2 px-2 py-2 shadow-sm h-100">
+                                <div class="fw-bold lh-1 mb-1" style="color:#0B3D91; font-size: 1.05rem;">{{ number_format($stats['franchises'] ?? 0) }}</div>
+                                <div class="text-muted fw-medium" style="font-size: 0.7rem; line-height: 1.2;">Active Academies</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="bg-white border rounded-2 px-2 py-2 shadow-sm h-100">
+                                <div class="fw-bold lh-1 mb-1" style="color:#0F9D58; font-size: 1.05rem;">{{ number_format($stats['students'] ?? 0) }}</div>
+                                <div class="text-muted fw-medium" style="font-size: 0.7rem; line-height: 1.2;">Enrolled Students</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="bg-white border rounded-2 px-2 py-2 shadow-sm h-100">
+                                <div class="fw-bold lh-1 mb-1" style="color:#FF8A00; font-size: 1.05rem;">{{ number_format($stats['courses'] ?? 0) }}</div>
+                                <div class="text-muted fw-medium" style="font-size: 0.7rem; line-height: 1.2;">Certified Courses</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -40,7 +54,7 @@
                     <div class="position-relative rounded-4 overflow-hidden shadow-sm bg-white" style="border: 1px solid #e2e8f0;">
                         <img src="{{ asset('images/bsn/hero-home.webp') }}"
                              alt="Bharat SkillNova Student"
-                             class="w-100 d-block"
+                             class="w-100 d-block bsn-hero-img"
                              style="height: 360px; object-fit: cover; object-position: 70% top;">
                         <!-- Handwritten Tagline Overlay (HTML/CSS, not baked into photo) -->
                         <div class="position-absolute top-0 end-0 m-3 px-3 py-1.5 rounded-3 bg-white bg-opacity-90 shadow-sm d-none d-sm-block">
@@ -57,7 +71,7 @@
     <section class="py-4" style="margin-top: -1.25rem; position: relative; z-index: 3;">
         <div class="container">
             <div class="row g-3">
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('login') }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon blue"><i class="fa-solid fa-building-columns"></i></span>
                         <div>
@@ -67,7 +81,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('student.login') }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon green"><i class="fa-solid fa-user-graduate"></i></span>
                         <div>
@@ -77,7 +91,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('mock-tests.index') }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon orange"><i class="fa-solid fa-file-pen"></i></span>
                         <div>
@@ -87,7 +101,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('verify.certificate') }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon purple"><i class="fa-solid fa-award"></i></span>
                         <div>
@@ -116,7 +130,7 @@
             </div>
 
             <div class="row g-3 mb-4">
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('courses.index', ['category' => 'Computer & IT']) }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon blue"><i class="fa-solid fa-laptop-code"></i></span>
                         <div>
@@ -125,7 +139,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('courses.index', ['category' => 'Accounting']) }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon green"><i class="fa-solid fa-chart-line"></i></span>
                         <div>
@@ -134,7 +148,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('courses.index', ['category' => 'Digital']) }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon orange"><i class="fa-solid fa-bullhorn"></i></span>
                         <div>
@@ -143,7 +157,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
                     <a href="{{ route('courses.index', ['category' => 'Vocational']) }}" class="bsn-feature-card">
                         <span class="bsn-circle-icon purple"><i class="fa-solid fa-screwdriver-wrench"></i></span>
                         <div>
@@ -156,19 +170,49 @@
 
             @if(isset($featuredCourses) && $featuredCourses->isNotEmpty())
                 <div class="row g-3">
-                    @foreach($featuredCourses as $course)
-                        <div class="col-md-6 col-lg-3">
+                    @foreach($featuredCourses as $idx => $course)
+                        @php
+                            $hcIcons = [
+                                ['fa-laptop-code', '#0B3D91'],
+                                ['fa-award', '#0F9D58'],
+                                ['fa-chart-line', '#FF8A00'],
+                                ['fa-layer-group', '#6746b8'],
+                            ];
+                            [$hcIcon, $hcColor] = $hcIcons[$idx % count($hcIcons)];
+                            $hcSyllabus = strip_tags((string) ($course->syllabus ?? ''));
+                            $hcSyllabus = preg_replace('/Semester\s*\d+\s*:\s*/i', '', $hcSyllabus);
+                            $hcSyllabus = trim(preg_replace('/\s*[-–]+\s*/', ' • ', $hcSyllabus), " \t\n\r\0\x0B•-");
+                            $hcDesc = $hcSyllabus !== ''
+                                ? \Illuminate\Support\Str::limit($hcSyllabus, 72)
+                                : 'Structured theory, practical lab training & certification.';
+                        @endphp
+                        <div class="col-6 col-lg-3">
                             <article class="bsn-course-card">
-                                <div class="bsn-course-card-header py-2.5 px-3">
-                                    <span class="bsn-course-code-badge">{{ $course->short_name ?? $course->course_code ?? 'Course' }}</span>
-                                    <span class="small fw-semibold text-muted"><i class="fa-regular fa-clock text-primary me-1"></i>{{ $course->duration ?? '6 Months' }}</span>
+                                <div class="bsn-course-card-header">
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                        <span class="bsn-course-icon-box" style="color: {{ $hcColor }}; width: 34px; height: 34px; font-size: 0.9rem;">
+                                            <i class="fa-solid {{ $hcIcon }}"></i>
+                                        </span>
+                                        <span class="bsn-course-code-badge">{{ $course->short_name ?? $course->course_code ?? 'Course' }}</span>
+                                    </div>
+                                    <span class="small fw-semibold text-muted text-nowrap" style="font-size: 0.75rem;">
+                                        <i class="fa-regular fa-clock text-primary me-1"></i>{{ $course->duration ?? '6 Months' }}
+                                    </span>
                                 </div>
                                 <div class="p-3 d-flex flex-column flex-grow-1">
-                                    <h4 class="fw-bold mb-2" style="font-size: 0.96rem; line-height: 1.38;">{{ \Illuminate\Support\Str::title(strtolower($course->course_name)) }}</h4>
-                                    <p class="small text-muted mb-3 flex-grow-1">{{ \Illuminate\Support\Str::limit($course->description ?? 'Industry-ready skill certification program.', 75) }}</p>
-                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                        <span class="small fw-semibold" style="color:#0F9D58;"><i class="fa-solid fa-circle-check me-1"></i>QR-Verified</span>
-                                        <a href="{{ route('courses.show', $course->slug) }}" class="btn btn-sm btn-outline-primary py-1 px-2.5">Details &rarr;</a>
+                                    <h4 class="fw-bold mb-2" style="font-size: 0.95rem; line-height: 1.38;">
+                                        <a href="{{ route('courses.show', $course->slug) }}" class="text-dark text-decoration-none">
+                                            {{ \Illuminate\Support\Str::title(strtolower($course->course_name)) }}
+                                        </a>
+                                    </h4>
+                                    <p class="small text-muted mb-3 flex-grow-1" style="line-height: 1.5;">{{ $hcDesc }}</p>
+                                    <div class="mt-auto pt-2 border-top d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
+                                        <span class="small fw-semibold text-nowrap" style="color:#0F9D58; font-size: 0.76rem;">
+                                            <i class="fa-solid fa-circle-check me-1"></i>QR-Verified
+                                        </span>
+                                        <a href="{{ route('courses.show', $course->slug) }}" class="btn btn-sm btn-primary py-1 px-2.5 text-nowrap">
+                                            Details <i class="fa-solid fa-arrow-right ms-1"></i>
+                                        </a>
                                     </div>
                                 </div>
                             </article>
@@ -200,31 +244,37 @@
                         <p class="small text-white-50 mb-0">Join Bharat SkillNova and get complete digital tools, training and support to manage your academy successfully.</p>
                     </div>
                     <div class="col-lg-4">
-                        <div class="row g-2">
-                            <div class="col-4">
-                                <div class="d-flex flex-column gap-1">
-                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid" style="width:26px;height:26px;place-items:center;">1</span>
-                                    <div class="fw-bold small">Apply</div>
-                                    <div class="text-white-50" style="font-size:11px;">Submit interest &amp; basic details.</div>
+                        <div class="row g-2.5 g-sm-2">
+                            <div class="col-12 col-sm-4">
+                                <div class="d-flex flex-row flex-sm-column align-items-center align-items-sm-start gap-2 gap-sm-1">
+                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid flex-shrink-0" style="width:26px;height:26px;place-items:center;">1</span>
+                                    <div>
+                                        <div class="fw-bold small">Apply</div>
+                                        <div class="text-white-50" style="font-size:11px;">Submit interest &amp; basic details.</div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-4">
-                                <div class="d-flex flex-column gap-1">
-                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid" style="width:26px;height:26px;place-items:center;">2</span>
-                                    <div class="fw-bold small">Approval &amp; Setup</div>
-                                    <div class="text-white-50" style="font-size:11px;">Verification &amp; platform setup.</div>
+                            <div class="col-12 col-sm-4">
+                                <div class="d-flex flex-row flex-sm-column align-items-center align-items-sm-start gap-2 gap-sm-1">
+                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid flex-shrink-0" style="width:26px;height:26px;place-items:center;">2</span>
+                                    <div>
+                                        <div class="fw-bold small">Approval &amp; Setup</div>
+                                        <div class="text-white-50" style="font-size:11px;">Verification &amp; platform setup.</div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-4">
-                                <div class="d-flex flex-column gap-1">
-                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid" style="width:26px;height:26px;place-items:center;">3</span>
-                                    <div class="fw-bold small">Start Managing</div>
-                                    <div class="text-white-50" style="font-size:11px;">Full panel &amp; operations.</div>
+                            <div class="col-12 col-sm-4">
+                                <div class="d-flex flex-row flex-sm-column align-items-center align-items-sm-start gap-2 gap-sm-1">
+                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid flex-shrink-0" style="width:26px;height:26px;place-items:center;">3</span>
+                                    <div>
+                                        <div class="fw-bold small">Start Managing</div>
+                                        <div class="text-white-50" style="font-size:11px;">Full panel &amp; operations.</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-2 text-lg-end">
+                    <div class="col-lg-2 text-lg-end d-grid d-lg-block">
                         <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill text-decoration-none">
                             Explore Franchise &rarr;
                         </a>
@@ -249,11 +299,11 @@
                         </div>
                     </div>
                     <div class="col-lg-9">
-                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end bsn-quick-access-grid">
                             <a href="{{ route('student.login') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
                             <a href="{{ route('verify.admission') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-id-card text-success me-1"></i> Admit Card &rarr;</a>
                             <a href="{{ route('mock-tests.index') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-laptop-code text-warning me-1"></i> Exam Portal &rarr;</a>
-                            <a href="{{ route('admission.status') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-chart-column text-purple me-1"></i> Results / Status &rarr;</a>
+                            <a href="{{ route('admission.status') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-chart-column text-purple me-1"></i> Results &amp; Status &rarr;</a>
                             <a href="{{ route('verify.certificate') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
                         </div>
                     </div>

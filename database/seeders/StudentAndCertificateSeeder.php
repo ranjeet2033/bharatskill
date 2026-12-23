@@ -25,7 +25,7 @@ class StudentAndCertificateSeeder extends Seeder
 
         // 1. Create a Super Admin account
         User::firstOrCreate(
-            ['email' => 'admin@drishticomputer.com'],
+            ['email' => 'headoffice@bharatskillnova.com'],
             [
                 'name' => 'BHARAT SKILLNOVA Head Office Board Admin',
                 'mobile' => '9942434239',

@@ -82,7 +82,7 @@
                     <i class="fa-solid fa-headset c-blue"></i> <span>Tickets &amp; Complaints</span>
                 </a>
                 <a class="nav-link" href="{{ route('verify.certificate') }}" target="_blank">
-                    <i class="fa-solid fa-shield-check c-green"></i> <span>Certificate Verifier</span>
+                    <i class="fa-solid fa-shield-halved c-green"></i> <span>Certificate Verifier</span>
                 </a>
             </div>
             @elseif($navUser?->isFranchiseOwner() && !$navUser->isAdmin())

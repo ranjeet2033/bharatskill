@@ -1,62 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academy Panel Login | BHARAT SKILLNOVA</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/bsn-logo.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/bsn-public.css') }}?v={{ file_exists(public_path('css/bsn-public.css')) ? filemtime(public_path('css/bsn-public.css')) : time() }}">
-</head>
-<body class="bg-light">
-    <!-- Compact Logo & Help Header (Reference 5) -->
-    <header class="bg-white border-bottom py-2.5">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div class="d-flex align-items-center gap-3">
-                <a href="{{ route('home') }}" class="d-flex align-items-center gap-2 text-decoration-none">
-                    <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: 42px;">
-                    <div class="lh-1">
-                        <div class="font-poppins fw-bold" style="font-size: 1rem;">
-                            <span style="color:#0B3D91;">BHARAT</span> <span style="color:#FF8A00;">SKILL</span><span style="color:#0F9D58;">NOVA</span>
-                        </div>
-                        <div class="text-muted fw-semibold" style="font-size: 0.6rem; letter-spacing: 0.1em;">DEVELOPMENT MISSION</div>
-                    </div>
-                </a>
-                <span class="vr d-none d-md-inline-block"></span>
-                <span class="bsn-accent-script d-none d-md-inline" style="font-size: 0.95rem;">Learn Skills. Build Bharat.</span>
-            </div>
+@extends('layouts.app')
 
-            <div class="d-flex align-items-center gap-3 small">
-                <div class="d-none d-sm-flex align-items-center gap-2">
-                    <span class="bsn-circle-icon blue" style="width:32px;height:32px;font-size:0.85rem;"><i class="fa-solid fa-headset"></i></span>
-                    <div><span class="text-muted d-block" style="font-size:11px;">Need Help?</span> <strong class="text-dark">{{ $instituteSettings['contact_phone'] ?? '+91 98765 43210' }}</strong></div>
-                </div>
-                <span class="badge bg-light text-dark border rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center gap-1">
-                    <i class="fa-solid fa-shield-check text-success"></i> Trusted Across India
-                </span>
-            </div>
-        </div>
-    </header>
+@section('title', 'ERP & Academy Panel Login | ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
+@section('meta_description', 'Login to Bharat SkillNova ERP Portal for Academy Admin, Faculty, Franchise Owner, Exam Controller, Support Desk, and Super Admin.')
 
-    <main class="py-4">
+@section('content')
+    <section class="py-4 py-lg-5" style="background: #F8FAFC;">
         <div class="container">
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-3" role="alert">
-                    <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-3" role="alert">
-                    <i class="fa-solid fa-circle-check me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
             <div class="row g-4 align-items-start">
                 <!-- Left Column on Desktop, Second on Mobile: Navy Classroom Hero + 4x3 Feature Grid -->
                 <div class="col-lg-8 order-2 order-lg-1">
@@ -69,7 +18,7 @@
                         <div class="position-absolute top-0 start-0 w-100 h-100 p-4 p-md-5 d-flex flex-column justify-content-center"
                              style="background: linear-gradient(95deg, rgba(11,61,145,0.96) 0%, rgba(11,61,145,0.84) 48%, rgba(11,61,145,0.12) 100%);">
                             <span class="badge align-self-start rounded-pill px-3 py-1.5 mb-2" style="background:rgba(255,255,255,0.16);">
-                                <i class="fa-solid fa-building-columns me-1"></i> Academy Panel
+                                <i class="fa-solid fa-building-columns me-1"></i> Central ERP &amp; Academy Panel
                             </span>
                             <h1 class="h2 fw-bold mb-2" style="max-width: 430px;">
                                 Manage Your Academy Smarter with <span style="color:#FF8A00;">Bharat</span> <span style="color:#34d399;">SkillNova</span>
@@ -91,7 +40,7 @@
                         </svg>
                     </div>
 
-                    <!-- 4 Columns x 3 Rows Feature Cards (Reference 5) -->
+                    <!-- 4 Columns x 3 Rows Feature Cards (2 cards per row on mobile) -->
                     <div class="mb-2">
                         <h2 class="h5 fw-bold mb-1" style="color:#0B3D91;">Key Features for Academy Panel</h2>
                         <p class="text-muted small mb-3">Everything you need to run your academy efficiently</p>
@@ -127,15 +76,38 @@
                     </div>
                 </div>
 
-                <!-- Right Column on Desktop, FIRST on Mobile: Tall Login + Help Card -->
+                <!-- Right Column on Desktop, FIRST on Mobile: Tall Login + Role Switcher Card -->
                 <div class="col-lg-4 order-1 order-lg-2">
+                    @php
+                        $roleKey = request('role', 'academy');
+                        $roleMeta = [
+                            'academy'     => ['Academy Panel Login', 'Access your academy dashboard and manage admissions, batches, fees, and exams.', 'fa-building-columns'],
+                            'faculty'     => ['Faculty / Teacher Login', 'Mark attendance, upload study materials, grade assignments, and enter marks.', 'fa-chalkboard-user'],
+                            'franchise'   => ['Franchise Owner Login', 'Monitor your assigned centres, affiliation status, payments, and branch reports.', 'fa-store'],
+                            'exam'        => ['Exam Controller Login', 'Manage exam schedules, question banks, evaluation, results, and rechecking.', 'fa-file-pen'],
+                            'support'     => ['Support & Verification Login', 'Resolve academy queries, student tickets, and verification requests.', 'fa-headset'],
+                            'super_admin' => ['Super Admin Login', 'Head Office control over franchises, academies, finance, CMS, and audit logs.', 'fa-shield-halved'],
+                        ];
+                        [$loginHeading, $loginSub, $loginIcon] = $roleMeta[$roleKey] ?? $roleMeta['academy'];
+                    @endphp
                     <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
+                        <!-- Role Selector Pills -->
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            @foreach(['academy' => 'Academy', 'faculty' => 'Faculty', 'franchise' => 'Franchise', 'exam' => 'Exam', 'support' => 'Support', 'super_admin' => 'Super Admin'] as $rk => $rLabel)
+                                <a href="{{ route('login', ['role' => $rk]) }}"
+                                   class="btn btn-sm fw-semibold {{ $roleKey === $rk ? 'bsn-btn-primary-pill' : 'btn-light border text-secondary' }}"
+                                   style="border-radius:6px; font-size:0.72rem; padding:4px 8px;">
+                                    {{ $rLabel }}
+                                </a>
+                            @endforeach
+                        </div>
+
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div>
-                                <h2 class="h4 fw-bold mb-1" style="color:#0B3D91;">Academy Panel Login</h2>
-                                <p class="small text-muted mb-0">Access your academy dashboard and manage all operations in one place.</p>
+                                <h2 class="h4 fw-bold mb-1" style="color:#0B3D91;">{{ $loginHeading }}</h2>
+                                <p class="small text-muted mb-0">{{ $loginSub }}</p>
                             </div>
-                            <i class="fa-solid fa-building-columns fs-3" style="color:#0B3D91;"></i>
+                            <i class="fa-solid {{ $loginIcon }} fs-3" style="color:#0B3D91;"></i>
                         </div>
                         <div class="bsn-tricolour-wave rounded-pill mb-3" style="height:4px;"></div>
 
@@ -166,9 +138,12 @@
                                 <a href="{{ route('password.request') }}" class="text-decoration-none fw-semibold" style="color:#0B3D91;">Forgot Password?</a>
                             </div>
                             <div class="d-grid gap-2">
-                                <button type="submit" class="btn bsn-btn-primary-pill py-2.5">Login to Academy Panel &rarr;</button>
+                                <button type="submit" class="btn bsn-btn-primary-pill py-2.5">Login to Portal &rarr;</button>
                                 <div class="text-center text-muted small my-1">OR</div>
                                 <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-login-pill py-2 text-center">Register New Academy &rarr;</a>
+                                <a href="{{ route('student.login') }}" class="btn btn-sm btn-light border fw-semibold py-2 text-center" style="border-radius:6px;">
+                                    <i class="fa-solid fa-user-graduate me-1 text-primary"></i> Looking for Student Login?
+                                </a>
                             </div>
                         </form>
 
@@ -182,41 +157,27 @@
                             </div>
                         </div>
                         <div class="text-center small text-muted mt-3">
-                            <i class="fa-solid fa-shield-check text-success me-1"></i> Secure Login &bull; Your data is safe with us.
+                            <i class="fa-solid fa-shield-halved text-success me-1"></i> Secure Login &bull; Your data is safe with us.
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
+    </section>
+@endsection
 
-    <!-- Compact Dark-Blue Footer (Reference 5) -->
-    <footer class="bsn-footer-dark py-3 mt-4">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-            <span>&copy; {{ date('Y') }} Bharat SkillNova Development Mission. All rights reserved.</span>
-            <div class="d-flex gap-3">
-                <a href="{{ route('home') }}">Home</a>
-                <a href="{{ route('about') }}">About Us</a>
-                <a href="{{ route('courses.index') }}">Courses</a>
-                <a href="{{ route('verify.certificate') }}">Certificate Verification</a>
-                <a href="{{ route('contact') }}">Contact Us</a>
-            </div>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-    document.getElementById('toggleCentrePassword')?.addEventListener('click', function () {
-        const input = document.getElementById('centrePasswordInput');
-        const icon = document.getElementById('toggleCentreIcon');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.replace('fa-eye', 'fa-eye-slash');
-        } else {
-            input.type = 'password';
-            icon.classList.replace('fa-eye-slash', 'fa-eye');
-        }
-    });
-    </script>
-</body>
-</html>
+@push('scripts')
+<script>
+document.getElementById('toggleCentrePassword')?.addEventListener('click', function () {
+    const input = document.getElementById('centrePasswordInput');
+    const icon = document.getElementById('toggleCentreIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+});
+</script>
+@endpush

@@ -57,6 +57,16 @@ html[data-mode="dark"] .bsn-card {
     appearance: none !important;
 }
 
+@media (max-width: 767.98px) {
+    .table-responsive > .table {
+        min-width: 680px;
+    }
+    .table-responsive > .table th,
+    .table-responsive > .table td {
+        white-space: nowrap;
+    }
+}
+
 h1, h2, h3, h4, h5, h6, .fw-heading {
     font-family: 'Poppins', 'Inter', sans-serif;
 }

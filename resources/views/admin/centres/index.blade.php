@@ -19,7 +19,7 @@
             <p class="text-muted small mb-0">Oversee affiliated institute centres, track infrastructure capacity, and manage franchise partnerships.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.centres.applications') }}" class="btn btn-outline-warning position-relative shadow-sm">
+            <a href="{{ route('admin.centres.applications') }}" class="btn btn-warning text-dark fw-semibold position-relative shadow-sm">
                 <i class="fa-solid fa-file-signature me-1"></i> Franchise Applications
                 @if($stats['pending_applications'] > 0)
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">

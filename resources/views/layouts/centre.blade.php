@@ -720,6 +720,9 @@
 
         /* Responsive Media Queries */
         @media (max-width: 991.98px) {
+            .centre-sidebar-backdrop {
+                z-index: 1050 !important;
+            }
             .centre-sidebar {
                 position: fixed;
                 top: 0;
@@ -727,7 +730,7 @@
                 left: calc(-1 * var(--centre-sidebar-width));
                 height: 100vh;
                 box-shadow: 6px 0 25px rgba(0, 0, 0, 0.35);
-                z-index: 1045;
+                z-index: 1055 !important;
             }
 
             .centre-sidebar.show {
@@ -985,12 +988,14 @@
 
             <!-- Right: Wallet Quick Top-up, User Menu & Shortcuts -->
             <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+                @if(!auth()->user()?->isStaff())
                 <!-- Quick Wallet Pill with Direct Top-up Shortcut -->
                 <a href="{{ route('centre.wallet.index') }}" class="wallet-pill" title="Franchise Available Wallet Balance">
                     <i class="fa-solid fa-wallet text-warning"></i>
                     <span class="d-none d-sm-inline fw-semibold text-white-50">Wallet:</span>
                     <span class="fw-bold text-white">₹{{ number_format($walletBalance, 0) }}</span>
                 </a>
+                @endif
 
                 <!-- Quick Action Button (Desktop) -->
                 <div class="d-none d-xl-flex align-items-center gap-2">
@@ -1425,7 +1430,8 @@
             function checkCentreTableScrollHints() {
                 if (window.innerWidth < 992) {
                     document.querySelectorAll('.table-responsive').forEach(function (el) {
-                        if (el.scrollWidth > el.clientWidth && !el.previousElementSibling?.classList.contains('table-scroll-hint')) {
+                        const prevText = el.previousElementSibling?.textContent || '';
+                        if (el.scrollWidth > el.clientWidth && !el.previousElementSibling?.classList.contains('table-scroll-hint') && !prevText.includes('Scroll horizontally') && !prevText.includes('Swipe table')) {
                             const hint = document.createElement('div');
                             hint.className = 'table-scroll-hint d-lg-none';
                             hint.innerHTML = '<i class="fa-solid fa-arrows-left-right me-1 text-primary"></i> Swipe table horizontally';

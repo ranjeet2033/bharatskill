@@ -264,8 +264,8 @@
         .student-subnav .nav-link {
             color: #475569;
             font-weight: 600;
-            font-size: 0.82rem;
-            padding: 0.45rem 0.85rem;
+            font-size: 0.78rem;
+            padding: 0.4rem 0.62rem;
             border-radius: 6px;
             transition: all 0.2s ease;
             white-space: nowrap;
@@ -1020,7 +1020,7 @@
         <!-- Student Quick Profile Banner -->
         <div class="p-3 border-bottom bg-light">
             <div class="d-flex align-items-center gap-3">
-                <div class="student-avatar" style="width: 44px; height: 44px; font-size: 1.1rem;">
+                <div class="student-avatar" style="width: 44px; height: 44px; font-size: 1.1rem; background: #0B3D91; color: #ffffff; border-color: rgba(11, 61, 145, 0.25);">
                     @if($authStudent && $authStudent->photo_url)
                         <img src="{{ $authStudent->photo_url }}" alt="{{ $authStudent->full_name }}" class="w-100 h-100 rounded-circle object-fit-cover" onerror="this.onerror=null;this.style.display='none';">
                     @else

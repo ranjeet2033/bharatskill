@@ -100,10 +100,10 @@
     <!-- Total Fee Collected -->
     <div class="col-6 col-md-6 col-xl">
         <div class="stat-card p-2.5 p-sm-3 h-100 border-start border-4 border-success">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
+            <div class="d-flex justify-content-between align-items-center gap-2">
+                <div class="min-w-0">
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Fee Collections</div>
-                    <h3 class="fw-bold text-success my-1 fs-6 fs-sm-5 fs-md-4">₹{{ number_format($stats['fee_collected'], 2) }}</h3>
+                    <h3 class="fw-bold text-success my-1 text-truncate" style="font-size: clamp(0.95rem, 3.6vw, 1.35rem);">₹{{ number_format($stats['fee_collected'], 2) }}</h3>
                     <a href="{{ route('centre.fees.index') }}" class="text-decoration-none small text-success fw-semibold" style="font-size: 0.72rem;">
                         Receipts <i class="fa-solid fa-arrow-right ms-0.5"></i>
                     </a>

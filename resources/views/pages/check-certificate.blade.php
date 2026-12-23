@@ -22,18 +22,18 @@
     <section class="py-4 py-lg-5" style="background:#F8FAFC;">
         <div class="container">
             <!-- Quick Submenu Navigation -->
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <a href="{{ route('verify.certificate') }}" class="btn btn-sm bsn-btn-primary-pill px-3 py-2">
-                    <i class="fa-solid fa-certificate me-1"></i> Certificate &amp; Marksheet Verification
+            <div class="bsn-subnav-bar">
+                <a href="{{ route('verify.certificate') }}" class="bsn-subnav-link active">
+                    <i class="fa-solid fa-certificate"></i><span>Certificate &amp; Marksheet</span>
                 </a>
-                <a href="{{ route('verify.student.search') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-id-card me-1 text-success"></i> Student ID Verification
+                <a href="{{ route('verify.student.search') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-id-card text-success"></i><span>Student ID Lookup</span>
                 </a>
-                <a href="{{ route('exam.guidelines') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-book-open-reader me-1 text-info"></i> Exam &amp; Certificate Guidelines
+                <a href="{{ route('exam.guidelines') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-book-open-reader text-info"></i><span>Exam Guidelines</span>
                 </a>
-                <a href="{{ route('exam.schedule') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-calendar-days me-1 text-warning"></i> Exam Schedule
+                <a href="{{ route('exam.schedule') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-calendar-days text-warning"></i><span>Exam Schedule</span>
                 </a>
             </div>
 
@@ -288,8 +288,7 @@
                                 <h2 class="h4 fw-bold text-danger mb-2">No Genuine Record Found</h2>
                                 <p class="text-muted small mb-3 mx-auto" style="max-width:520px;">
                                     No verified certificate or marksheet was found in the central registry matching:
-                                    <code class="bg-light px-2 py-1 rounded text-danger fw-bold">{{ $queryRegistration }}</code>
-                                    @if(!empty($queryFather)) with Father's Name: <code class="bg-light px-2 py-1 rounded">{{ $queryFather }}</code> @endif.
+                                    <code class="bg-light px-2 py-1 rounded text-danger fw-bold">{{ $queryRegistration }}</code>@if(!empty($queryFather)) with Father's Name: <code class="bg-light px-2 py-1 rounded">{{ $queryFather }}</code>@endif.
                                 </p>
                                 <div class="alert alert-warning d-inline-block small text-start mb-3" style="border-radius:8px; max-width:560px;">
                                     <i class="fa-solid fa-triangle-exclamation me-1"></i>

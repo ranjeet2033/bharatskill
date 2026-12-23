@@ -32,7 +32,7 @@
         <span class="small fw-semibold">New Queries</span>
     </div>
     <div class="bsn-card bsn-stat-card">
-        <span class="bsn-tile-icon violet"><i class="fa-solid fa-shield-check"></i></span>
+        <span class="bsn-tile-icon violet"><i class="fa-solid fa-shield-halved"></i></span>
         <strong>{{ number_format($verificationsCount) }}</strong>
         <span class="small fw-semibold">Verification Checks</span>
     </div>

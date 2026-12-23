@@ -23,18 +23,18 @@
     <section class="py-4 py-lg-5" style="background:#F8FAFC;">
         <div class="container">
             <!-- Quick Submenu Navigation -->
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <a href="{{ route('verify.certificate') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-certificate me-1 text-primary"></i> Certificate &amp; Marksheet Verification
+            <div class="bsn-subnav-bar">
+                <a href="{{ route('verify.certificate') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-certificate text-primary"></i><span>Certificate &amp; Marksheet</span>
                 </a>
-                <a href="{{ route('verify.student.search') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-id-card me-1 text-success"></i> Student ID Verification
+                <a href="{{ route('verify.student.search') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-id-card text-success"></i><span>Student ID Lookup</span>
                 </a>
-                <a href="{{ route('exam.guidelines') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold px-3 py-2" style="border-radius:6px;">
-                    <i class="fa-solid fa-book-open-reader me-1 text-info"></i> Exam &amp; Certificate Guidelines
+                <a href="{{ route('exam.guidelines') }}" class="bsn-subnav-link">
+                    <i class="fa-solid fa-book-open-reader text-info"></i><span>Exam Guidelines</span>
                 </a>
-                <a href="{{ route('exam.schedule') }}" class="btn btn-sm bsn-btn-primary-pill px-3 py-2">
-                    <i class="fa-solid fa-calendar-days me-1"></i> Exam Schedule
+                <a href="{{ route('exam.schedule') }}" class="bsn-subnav-link active">
+                    <i class="fa-solid fa-calendar-days"></i><span>Exam Schedule</span>
                 </a>
             </div>
 
@@ -57,7 +57,8 @@
                         <a href="{{ route('student.login') }}" class="btn bsn-btn-primary-pill px-4 py-2">Go to Student Portal</a>
                     </div>
                 @else
-                    <div class="table-responsive">
+                    <!-- Desktop Table -->
+                    <div class="table-responsive d-none d-md-block">
                         <table class="table table-hover align-middle mb-0">
                             <thead style="background:#f1f5f9;">
                                 <tr class="small text-uppercase text-muted" style="letter-spacing:0.04em;">
@@ -109,6 +110,43 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Mobile Stacked Cards (No Horizontal Scroll) -->
+                    <div class="d-md-none divide-y">
+                        @foreach($exams as $exam)
+                            @php
+                                $statusKey = strtolower((string) ($exam->status ?? 'scheduled'));
+                                $badgeStyle = match($statusKey) {
+                                    'published', 'completed' => 'background:#dcfce7; color:#15803d;',
+                                    'ongoing', 'active'      => 'background:#fff7ed; color:#c2410c;',
+                                    default                  => 'background:#eff6ff; color:#0B3D91;',
+                                };
+                            @endphp
+                            <div class="p-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ $exam->exam_title }}</div>
+                                        <div class="small text-secondary mt-0.5">
+                                            <span class="badge bg-light text-dark border font-monospace me-1">{{ $exam->course->course_code ?? 'COURSE' }}</span>
+                                            {{ \Illuminate\Support\Str::title(strtolower($exam->course->course_name ?? 'Skill Program')) }}
+                                        </div>
+                                    </div>
+                                    <span class="badge px-2 py-1 fw-semibold text-uppercase flex-shrink-0" style="border-radius:6px; font-size:0.7rem; {{ $badgeStyle }}">
+                                        {{ strtoupper($exam->status ?? 'Scheduled') }}
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top small">
+                                    <div class="text-muted">
+                                        <span class="me-3"><i class="fa-regular fa-calendar me-1 text-primary"></i>{{ $exam->exam_date ? $exam->exam_date->format('d M, Y') : 'TBA' }}</span>
+                                        <span><i class="fa-solid fa-award me-1 text-warning"></i>{{ $exam->total_marks ?? '100' }} Marks</span>
+                                    </div>
+                                    <a href="{{ route('student.login') }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:6px;">
+                                        Admit Card / Portal &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 @endif
             </div>

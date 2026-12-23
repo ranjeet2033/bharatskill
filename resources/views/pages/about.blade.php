@@ -42,7 +42,7 @@
                     </p>
 
                     <div class="row g-3 pt-2">
-                        <div class="col-sm-6">
+                        <div class="col-6">
                             <div class="dce-modern-feature-card h-100">
                                 <div class="dce-feature-badge" style="background: rgba(11,61,145,0.1); color: #0B3D91;">
                                     <i class="fa-solid fa-building-columns"></i>
@@ -51,7 +51,7 @@
                                 <p class="dce-feature-desc">Complete franchise onboarding, student admissions, batch schedules, fee receipts, and role-based dashboards.</p>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-6">
                             <div class="dce-modern-feature-card h-100">
                                 <div class="dce-feature-badge" style="background: rgba(15,157,88,0.12); color: #0F9D58;">
                                     <i class="fa-solid fa-user-graduate"></i>
@@ -60,7 +60,7 @@
                                 <p class="dce-feature-desc">Academy-wise and course-wise notes, PDFs, video lessons, and assignment grading tailored to each batch.</p>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-6">
                             <div class="dce-modern-feature-card h-100">
                                 <div class="dce-feature-badge" style="background: rgba(255,138,0,0.14); color: #FF8A00;">
                                     <i class="fa-solid fa-laptop-code"></i>
@@ -69,7 +69,7 @@
                                 <p class="dce-feature-desc">Zero-registration guest mock tests alongside formal academy exams, admit cards, and published marksheets.</p>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-6">
                             <div class="dce-modern-feature-card h-100">
                                 <div class="dce-feature-badge" style="background: rgba(103,70,184,0.12); color: #6746b8;">
                                     <i class="fa-solid fa-qrcode"></i>
