@@ -52,7 +52,7 @@ class SetupHostingerSubdomains extends Command
                 @unlink($target);
             }
 
-            if (!$forceBridge && @symlink($publicDir, $target)) {
+            if (!$forceBridge && function_exists('symlink') && @symlink($publicDir, $target)) {
                 $this->info("[SYMLINK] {$sub} -> public/");
                 continue;
             }
@@ -62,12 +62,14 @@ class SetupHostingerSubdomains extends Command
             File::put($target . DIRECTORY_SEPARATOR . '.htaccess', $this->htaccessStub());
             File::put($target . DIRECTORY_SEPARATOR . 'index.php', $this->indexStub());
 
-            // Link asset folders inside bridge so /css, /images, /uploads, /storage resolve
-            foreach (['css', 'js', 'images', 'uploads', 'storage', 'favicon.ico', 'bsn-logo.png'] as $asset) {
-                $assetSrc = $publicDir . DIRECTORY_SEPARATOR . $asset;
-                $assetDst = $target . DIRECTORY_SEPARATOR . $asset;
-                if (file_exists($assetSrc) && !file_exists($assetDst)) {
-                    @symlink($assetSrc, $assetDst);
+            // Link asset folders inside bridge if symlink() is enabled
+            if (function_exists('symlink')) {
+                foreach (['css', 'js', 'images', 'uploads', 'storage', 'favicon.ico', 'bsn-logo.png'] as $asset) {
+                    $assetSrc = $publicDir . DIRECTORY_SEPARATOR . $asset;
+                    $assetDst = $target . DIRECTORY_SEPARATOR . $asset;
+                    if (file_exists($assetSrc) && !file_exists($assetDst)) {
+                        @symlink($assetSrc, $assetDst);
+                    }
                 }
             }
 
