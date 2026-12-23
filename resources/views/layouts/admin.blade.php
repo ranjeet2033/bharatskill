@@ -91,17 +91,17 @@
                 <a class="nav-link {{ request()->routeIs('franchise-owner.dashboard') ? 'active' : '' }}" href="{{ route('franchise-owner.dashboard') }}">
                     <i class="fa-solid fa-gauge-high c-amber"></i> <span>Owner Dashboard</span>
                 </a>
-                <a class="nav-link {{ request()->routeIs('centre.dashboard') ? 'active' : '' }}" href="{{ route('centre.dashboard') }}">
-                    <i class="fa-solid fa-building-columns c-blue"></i> <span>Academy Operations</span>
+                <a class="nav-link {{ request()->routeIs('franchise-owner.branches*') ? 'active' : '' }}" href="{{ route('franchise-owner.branches') }}">
+                    <i class="fa-solid fa-building-columns c-blue"></i> <span>Assigned Branches</span>
                 </a>
-                <a class="nav-link" href="{{ route('centre.students.index') }}">
+                <a class="nav-link {{ request()->routeIs('franchise-owner.students*') ? 'active' : '' }}" href="{{ route('franchise-owner.students') }}">
                     <i class="fa-solid fa-user-graduate c-green"></i> <span>Branch Students</span>
                 </a>
-                <a class="nav-link" href="{{ route('centre.fees.index') }}">
+                <a class="nav-link {{ request()->routeIs('franchise-owner.fees*') ? 'active' : '' }}" href="{{ route('franchise-owner.fees') }}">
                     <i class="fa-solid fa-indian-rupee-sign c-amber"></i> <span>Fees &amp; Receipts</span>
                 </a>
-                <a class="nav-link" href="{{ route('centre.wallet.index') }}">
-                    <i class="fa-solid fa-wallet c-violet"></i> <span>Franchise Wallet</span>
+                <a class="nav-link {{ request()->routeIs('franchise-owner.wallet*') ? 'active' : '' }}" href="{{ route('franchise-owner.wallet') }}">
+                    <i class="fa-solid fa-coins c-violet"></i> <span>Franchise Coins</span>
                 </a>
             </div>
             @elseif($navUser?->isStaff() && !$navUser->isAdmin())
@@ -110,13 +110,13 @@
                 <a class="nav-link {{ request()->routeIs('faculty.dashboard') ? 'active' : '' }}" href="{{ route('faculty.dashboard') }}">
                     <i class="fa-solid fa-chalkboard-user c-amber"></i> <span>Faculty Dashboard</span>
                 </a>
-                <a class="nav-link" href="{{ route('centre.batches.index') }}">
+                <a class="nav-link {{ request()->routeIs('faculty.batches*') ? 'active' : '' }}" href="{{ route('faculty.batches') }}">
                     <i class="fa-solid fa-layer-group c-blue"></i> <span>Assigned Batches</span>
                 </a>
-                <a class="nav-link" href="{{ route('centre.attendance.index') }}">
+                <a class="nav-link {{ request()->routeIs('faculty.attendance*') ? 'active' : '' }}" href="{{ route('faculty.attendance') }}">
                     <i class="fa-solid fa-calendar-check c-green"></i> <span>Attendance</span>
                 </a>
-                <a class="nav-link" href="{{ route('centre.exams.marks.index') }}">
+                <a class="nav-link {{ request()->routeIs('faculty.marks*') ? 'active' : '' }}" href="{{ route('faculty.marks') }}">
                     <i class="fa-solid fa-pen-nib c-rose"></i> <span>Marks Entry</span>
                 </a>
             </div>

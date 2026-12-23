@@ -21,13 +21,10 @@ class LoginController extends Controller
             if ($user->isSupport()) {
                 return redirect()->intended('/support-desk/dashboard');
             }
-            if ($user->isFranchiseOwner()) {
-                return redirect()->intended('/franchise-owner/dashboard');
-            }
             if ($user->isStaff()) {
                 return redirect()->intended('/faculty/dashboard');
             }
-            if ($user->isCentre()) {
+            if ($user->isFranchiseOwner() || $user->isCentre()) {
                 return redirect()->intended('/centre/dashboard');
             }
             if ($user->isStudent()) {
@@ -59,14 +56,11 @@ class LoginController extends Controller
             if ($user->isSupport()) {
                 return redirect()->intended('/support-desk/dashboard')->with('success', "Welcome to Support & Verification Panel!");
             }
-            if ($user->isFranchiseOwner()) {
-                return redirect()->intended('/franchise-owner/dashboard')->with('success', "Welcome to Franchise Owner Panel!");
-            }
             if ($user->isStaff()) {
                 return redirect()->intended('/faculty/dashboard')->with('success', "Welcome to Faculty Panel!");
             }
-            if ($user->isCentre()) {
-                return redirect()->intended('/centre/dashboard')->with('success', "Welcome to your Academy Dashboard!");
+            if ($user->isFranchiseOwner() || $user->isCentre()) {
+                return redirect()->intended('/centre/dashboard')->with('success', "Welcome to your Franchise & Academy Portal!");
             }
             if ($user->isStudent()) {
                 return redirect()->intended('/student/dashboard')->with('success', "Welcome to your Student Portal!");

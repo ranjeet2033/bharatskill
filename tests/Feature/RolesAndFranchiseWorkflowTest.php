@@ -41,7 +41,7 @@ class RolesAndFranchiseWorkflowTest extends TestCase
         $password = 'Secret@123';
         $roles = [
             'super_admin'     => '/admin/dashboard',
-            'franchise_owner' => '/franchise-owner/dashboard',
+            'franchise_owner' => '/centre/dashboard',
             'centre'          => '/centre/dashboard',
             'staff'           => '/faculty/dashboard',
             'exam_controller' => '/exam-controller/dashboard',

@@ -27,8 +27,8 @@
                 </select>
             </form>
         @endif
-        <a href="{{ route('centre.dashboard') }}" class="btn btn-primary btn-sm">Open Academy Operations &rarr;</a>
-        <a href="{{ route('centre.wallet.index') }}" class="btn btn-outline-primary btn-sm">Franchise Wallet</a>
+        <a href="{{ route('franchise-owner.branches') }}" class="btn btn-primary btn-sm">Assigned Branches &rarr;</a>
+        <a href="{{ route('franchise-owner.wallet', ['centre_id' => $centre?->id]) }}" class="btn btn-outline-primary btn-sm">Franchise Coins</a>
     </div>
 </div>
 
@@ -49,9 +49,9 @@
         <span class="small fw-semibold">Fee Collections</span>
     </div>
     <div class="bsn-card bsn-stat-card">
-        <span class="bsn-tile-icon orange"><i class="fa-solid fa-wallet"></i></span>
-        <strong>₹{{ number_format($walletCredits, 0) }}</strong>
-        <span class="small fw-semibold">Franchise Credits</span>
+        <span class="bsn-tile-icon orange"><i class="fa-solid fa-coins"></i></span>
+        <strong>{{ number_format($walletCredits, 0) }} Coins</strong>
+        <span class="small fw-semibold">Franchise Coin Credits</span>
     </div>
     <div class="bsn-card bsn-stat-card">
         <span class="bsn-tile-icon violet"><i class="fa-solid fa-users"></i></span>

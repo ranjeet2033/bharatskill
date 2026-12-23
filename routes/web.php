@@ -200,10 +200,19 @@ Route::post('/password/reset', [ResetPasswordController::class, 'reset'])->middl
 // 8. Protected Portals (Strict Role-Gated)
 Route::middleware(['role:super_admin,franchise_owner'])->prefix('franchise-owner')->name('franchise-owner.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\PanelDashboardController::class, 'franchiseOwner'])->name('dashboard');
+    Route::get('/branches', [\App\Http\Controllers\PanelDashboardController::class, 'franchiseBranches'])->name('branches');
+    Route::get('/students', [\App\Http\Controllers\PanelDashboardController::class, 'franchiseStudents'])->name('students');
+    Route::get('/fees', [\App\Http\Controllers\PanelDashboardController::class, 'franchiseFees'])->name('fees');
+    Route::get('/wallet', [\App\Http\Controllers\PanelDashboardController::class, 'franchiseWallet'])->name('wallet');
 });
 
-Route::middleware(['role:super_admin,franchise_owner,centre,staff', 'centre.active'])->prefix('faculty')->name('faculty.')->group(function () {
+Route::middleware(['role:super_admin,staff', 'centre.active'])->prefix('faculty')->name('faculty.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\PanelDashboardController::class, 'faculty'])->name('dashboard');
+    Route::get('/batches', [\App\Http\Controllers\PanelDashboardController::class, 'facultyBatches'])->name('batches');
+    Route::get('/attendance', [\App\Http\Controllers\PanelDashboardController::class, 'facultyAttendance'])->name('attendance');
+    Route::post('/attendance/{batch}', [\App\Http\Controllers\PanelDashboardController::class, 'facultyMarkAttendance'])->name('attendance.mark');
+    Route::get('/marks', [\App\Http\Controllers\PanelDashboardController::class, 'facultyMarks'])->name('marks');
+    Route::post('/marks/{exam}', [\App\Http\Controllers\PanelDashboardController::class, 'facultyStoreMarks'])->name('marks.store');
     Route::post('/materials', [\App\Http\Controllers\PanelDashboardController::class, 'storeFacultyMaterial'])->name('materials.store');
     Route::post('/assignments/{submission}/grade', [\App\Http\Controllers\PanelDashboardController::class, 'gradeSubmission'])->name('assignments.grade');
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Admission;
+use App\Models\Attendance;
 use App\Models\Batch;
 use App\Models\Centre;
 use App\Models\CentreWalletTransaction;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Auth;
 
 class PanelDashboardController extends Controller
 {
-    public function franchiseOwner(Request $request)
+    protected function getFranchiseOwnerBranchContext(Request $request): array
     {
         $user = Auth::user();
         $centres = $user->isSuperAdmin()
@@ -37,6 +38,13 @@ class PanelDashboardController extends Controller
         $centre = $selectedCentreId
             ? ($centres->firstWhere('id', (int) $selectedCentreId) ?? $centres->first())
             : ($user->centre ?? $centres->first());
+
+        return [$user, $centres, $centre];
+    }
+
+    public function franchiseOwner(Request $request)
+    {
+        [, $centres, $centre] = $this->getFranchiseOwnerBranchContext($request);
 
         $staffCount = $centre ? User::where('centre_id', $centre->id)->where('role', 'staff')->count() : 0;
         $studentCount = $centre ? Student::where('centre_id', $centre->id)->count() : 0;
@@ -52,6 +60,57 @@ class PanelDashboardController extends Controller
             'centres', 'centre', 'staffCount', 'studentCount', 'admissionCount',
             'feeCollected', 'walletCredits', 'recentAdmissions', 'staffList', 'renewalDaysLeft'
         ));
+    }
+
+    public function franchiseBranches(Request $request)
+    {
+        [, $centres, $centre] = $this->getFranchiseOwnerBranchContext($request);
+        $centres->loadCount(['students', 'admissions']);
+
+        return view('panels.franchise.branches', compact('centres', 'centre'));
+    }
+
+    public function franchiseStudents(Request $request)
+    {
+        [, $centres, $centre] = $this->getFranchiseOwnerBranchContext($request);
+        $students = $centre
+            ? Student::with(['admissions.course'])
+                ->where('centre_id', $centre->id)
+                ->latest('id')
+                ->paginate(20)
+                ->withQueryString()
+            : collect();
+
+        return view('panels.franchise.students', compact('centres', 'centre', 'students'));
+    }
+
+    public function franchiseFees(Request $request)
+    {
+        [, $centres, $centre] = $this->getFranchiseOwnerBranchContext($request);
+        $payments = $centre
+            ? FeePayment::with(['student', 'admission.course'])
+                ->where('centre_id', $centre->id)
+                ->latest('id')
+                ->paginate(20)
+                ->withQueryString()
+            : collect();
+        $totalCollected = $centre ? (float) FeePayment::where('centre_id', $centre->id)->sum('amount') : 0.0;
+
+        return view('panels.franchise.fees', compact('centres', 'centre', 'payments', 'totalCollected'));
+    }
+
+    public function franchiseWallet(Request $request)
+    {
+        [, $centres, $centre] = $this->getFranchiseOwnerBranchContext($request);
+        $wallet = $centre?->wallet;
+        $transactions = $centre
+            ? CentreWalletTransaction::where('centre_id', $centre->id)
+                ->latest('id')
+                ->paginate(20)
+                ->withQueryString()
+            : collect();
+
+        return view('panels.franchise.wallet', compact('centres', 'centre', 'wallet', 'transactions'));
     }
 
     public function faculty()
@@ -239,6 +298,180 @@ class PanelDashboardController extends Controller
 
         $result->update($validated);
         return back()->with('success', 'Rechecking request updated.');
+    }
+
+    protected function getScopedFacultyContext()
+    {
+        $user = Auth::user();
+        $centre = $user->centre ?? ($user->isSuperAdmin() ? Centre::first() : null);
+        $centreId = $centre?->id;
+        $isScopedFaculty = $user->isStaff() && !$user->isSuperAdmin() && !$user->isCentre() && !$user->isFranchiseOwner();
+
+        $batchesQuery = Batch::with(['course', 'admissions.student'])
+            ->when($centreId, fn ($q) => $q->where('centre_id', $centreId));
+        if ($isScopedFaculty) {
+            $batchesQuery->where(function ($q) use ($user) {
+                $q->where('faculty_user_id', $user->id)->orWhereNull('faculty_user_id');
+            });
+        }
+        $batches = $centreId ? $batchesQuery->latest()->get() : collect();
+
+        return [$user, $centre, $isScopedFaculty, $batches];
+    }
+
+    public function facultyBatches()
+    {
+        [, $centre, , $batches] = $this->getScopedFacultyContext();
+
+        return view('panels.faculty.batches', compact('centre', 'batches'));
+    }
+
+    public function facultyAttendance(Request $request)
+    {
+        [, $centre, , $batches] = $this->getScopedFacultyContext();
+        $selectedBatchId = (int) ($request->query('batch_id') ?: ($batches->first()?->id ?? 0));
+        $selectedBatch = $batches->firstWhere('id', $selectedBatchId);
+        $date = $request->query('date', now()->toDateString());
+
+        $students = collect();
+        $existingAttendance = collect();
+        if ($selectedBatch) {
+            $students = Admission::with('student')
+                ->where('batch_id', $selectedBatch->id)
+                ->where('status', 'active')
+                ->get()
+                ->pluck('student')
+                ->filter()
+                ->values();
+
+            $existingAttendance = Attendance::where('batch_id', $selectedBatch->id)
+                ->whereDate('attendance_date', $date)
+                ->pluck('status', 'student_id');
+        }
+
+        return view('panels.faculty.attendance', compact(
+            'centre', 'batches', 'selectedBatch', 'date', 'students', 'existingAttendance'
+        ));
+    }
+
+    public function facultyMarkAttendance(Request $request, Batch $batch)
+    {
+        [$user, $centre, $isScopedFaculty] = $this->getScopedFacultyContext();
+        if (!$centre || (int) $batch->centre_id !== (int) $centre->id) {
+            abort(403, 'Unauthorized batch access.');
+        }
+        if ($isScopedFaculty && $batch->faculty_user_id !== null && (int) $batch->faculty_user_id !== (int) $user->id) {
+            abort(403, 'You can only mark attendance for your assigned batches.');
+        }
+
+        $validated = $request->validate([
+            'attendance_date' => 'required|date',
+            'statuses'        => 'required|array',
+            'statuses.*'      => 'required|in:present,absent,late,half_day',
+        ]);
+
+        foreach ($validated['statuses'] as $studentId => $status) {
+            Attendance::updateOrCreate(
+                [
+                    'student_id'      => (int) $studentId,
+                    'batch_id'        => $batch->id,
+                    'attendance_date' => $validated['attendance_date'],
+                ],
+                [
+                    'centre_id' => $centre->id,
+                    'status'    => $status,
+                    'marked_by' => $user->id,
+                ]
+            );
+        }
+
+        return redirect()->route('faculty.attendance', [
+            'batch_id' => $batch->id,
+            'date'     => $validated['attendance_date'],
+        ])->with('success', 'Attendance saved for ' . $batch->batch_name . '.');
+    }
+
+    public function facultyMarks(Request $request)
+    {
+        [, $centre, , $batches] = $this->getScopedFacultyContext();
+        $assignedCourseIds = $batches->pluck('course_id')->filter()->unique()->values()->all();
+        $exams = Exam::with('course')
+            ->where('status', '!=', 'cancelled')
+            ->when(!empty($assignedCourseIds), fn ($q) => $q->whereIn('course_id', $assignedCourseIds))
+            ->latest()
+            ->get();
+
+        $selectedExamId = (int) ($request->query('exam_id') ?: ($exams->first()?->id ?? 0));
+        $selectedExam = $exams->firstWhere('id', $selectedExamId);
+
+        $students = collect();
+        $existingResults = collect();
+        if ($selectedExam && $centre) {
+            $batchIds = $batches->pluck('id')->all();
+            $students = Admission::with('student')
+                ->where('centre_id', $centre->id)
+                ->where('course_id', $selectedExam->course_id)
+                ->when(!empty($batchIds), fn ($q) => $q->whereIn('batch_id', $batchIds))
+                ->get()
+                ->pluck('student')
+                ->filter()
+                ->unique('id')
+                ->values();
+
+            $existingResults = ExamResult::where('exam_id', $selectedExam->id)
+                ->where('centre_id', $centre->id)
+                ->get()
+                ->keyBy('student_id');
+        }
+
+        return view('panels.faculty.marks', compact(
+            'centre', 'exams', 'selectedExam', 'students', 'existingResults'
+        ));
+    }
+
+    public function facultyStoreMarks(Request $request, Exam $exam)
+    {
+        [$user, $centre] = $this->getScopedFacultyContext();
+        if (!$centre) {
+            abort(403, 'No academy linked to your faculty account.');
+        }
+
+        $validated = $request->validate([
+            'marks'   => 'required|array',
+            'marks.*' => 'nullable|numeric|min:0|max:1000',
+        ]);
+
+        $maxMarks = (float) ($exam->total_marks ?: 100);
+        $passingMarks = (float) ($exam->passing_marks ?: ($maxMarks * 0.4));
+
+        foreach ($validated['marks'] as $studentId => $obtained) {
+            if ($obtained === null || $obtained === '') {
+                continue;
+            }
+            $score = (float) $obtained;
+            $pct = $maxMarks > 0 ? round(($score / $maxMarks) * 100, 2) : 0;
+            $passed = $score >= $passingMarks;
+
+            ExamResult::updateOrCreate(
+                [
+                    'exam_id'    => $exam->id,
+                    'student_id' => (int) $studentId,
+                ],
+                [
+                    'centre_id'      => $centre->id,
+                    'course_id'      => $exam->course_id,
+                    'marks_obtained' => $score,
+                    'max_marks'      => $maxMarks,
+                    'percentage'     => $pct,
+                    'grade'          => $pct >= 85 ? 'A+' : ($pct >= 70 ? 'A' : ($pct >= 55 ? 'B' : ($passed ? 'C' : 'F'))),
+                    'result_status'  => $passed ? 'passed' : 'failed',
+                    'evaluated_by'   => $user->id,
+                ]
+            );
+        }
+
+        return redirect()->route('faculty.marks', ['exam_id' => $exam->id])
+            ->with('success', 'Marks saved for ' . $exam->exam_title . '.');
     }
 
     public function supportDesk()

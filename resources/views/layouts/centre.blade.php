@@ -1220,7 +1220,7 @@
                         <div class="centre-brand-title text-white text-truncate">
                             {{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}
                         </div>
-                        <div class="centre-brand-sub text-warning fw-semibold text-truncate mt-0.5">AUTHORIZED STUDY CENTRE PORTAL</div>
+                        <div class="centre-brand-sub text-warning fw-semibold text-truncate mt-0.5">FRANCHISE &amp; STUDY CENTRE PORTAL</div>
                     </div>
                 </a>
 

@@ -10,8 +10,8 @@
         <p class="text-muted small mb-0">Academy: <strong>{{ $centre->centre_name ?? 'Assigned Academy' }}</strong> &bull; Academy + Course Scoped Content</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('centre.attendance.index') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-calendar-check me-1"></i> Mark Attendance</a>
-        <a href="{{ route('centre.exams.marks.index') }}" class="btn btn-success btn-sm" style="background:#0F9D58;border-color:#0F9D58;">Enter Marks</a>
+        <a href="{{ route('faculty.attendance') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-calendar-check me-1"></i> Mark Attendance</a>
+        <a href="{{ route('faculty.marks') }}" class="btn btn-success btn-sm" style="background:#0F9D58;border-color:#0F9D58;">Enter Marks</a>
     </div>
 </div>
 
