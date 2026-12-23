@@ -1,4 +1,4 @@
-@extends('layouts.student')
+﻿@extends('layouts.student')
 
 @section('title', 'Student Dashboard - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
@@ -159,7 +159,7 @@
                     <i class="fa-solid fa-file-contract fs-5"></i>
                 </div>
                 <div class="fw-bold text-dark small">Admission Form</div>
-                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">Verified dossier</div>
+                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">Verified Record</div>
             </a>
         </div>
         <div class="col-6 col-sm-4 col-md-3">

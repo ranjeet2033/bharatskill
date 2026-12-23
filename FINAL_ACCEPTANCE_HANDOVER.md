@@ -130,3 +130,17 @@ Per PRD §13 & PDF §9, separate commercial line items are structured below; all
 | 9 | Maintenance & Support | Post-launch bug fixes, security updates, SLA support | `[OWNER CONFIRMATION REQUIRED]` | `[OWNER CONFIRMATION REQUIRED]` |
 
 - **Exclusions, Payment Schedule, Source-Code Ownership, Warranty Period & Recurring Costs:** `[OWNER CONFIRMATION REQUIRED]`
+
+
+---
+
+## 9. Final Start-to-End Audit & Regression Run (2026-12-23)
+
+- **PHPUnit Baseline (`bharatskill_test`, before test-DB seed & fixture alignment):** `223 failed, 1 risky, 137 passed` (primarily caused by unseeded `bharatskill_test`, hardcoded `district_id => 1` / `State::create` duplicate keys, retired `admin.downloads.orders*` routes, disabled Razorpay online payment in Cash-Only/Coin mode, and legacy `TECH ERA COMPUTER` / `Dossier` test assertions).
+- **PHPUnit Final Regression (`bharatskill_test`, after fixes):** **`357 passed (2230 assertions), 0 failed, 0 risky`** (`php artisan test`).
+- **Additional Fixes Verified in This Pass:**
+  1. **Factories & Test Fixtures:** Updated `CentreFactory`, `CourseFactory`, `StudentFactory`, `AdmissionApplicationFactory`, and 10+ Feature test files (`State::firstOrCreate`) so tests run cleanly and repeatably on `bharatskill_test`.
+  2. **Course Category Partial Filter (`CoursePublicController@index`):** Updated partial category lookup to match all matching categories via `whereIn('category_id', $matchedCategoryIds)` instead of only `first()`.
+  3. **Report Exports (`AdminReportController` + `admin/reports/print.blade.php`):** Added `?format=excel` (`.xls`) and `?format=pdf` (printable A4 report view) alongside default CSV on student report exports.
+  4. **Theme Toggle & Dark Mode Contrast (`admin.blade.php`, `centre.blade.php`, `student.blade.php`, `bsn-admin.css`):** Synced `#centreModeToggle` / `#studentModeToggle` / `#bsnModeToggle` (`bsn_admin_mode`) and fixed dark-mode contrast on `.table-custom`, `.card-header`, `.btn-outline-dark`, `.btn-outline-secondary`, `.btn-warning`, and subtle status badges.
+  5. **Centre Module & Coin/Cash Mode:** Verified all 14+ core `/centre/*` routes (`200 OK`), updated `centre/dashboard.blade.php` and `centre/wallet/index.blade.php` to Coins + Cash mode, and verified `CoinAndCashSystemTest`, `CentrePortalModuleTest`, and `AcademyDailyOperationsTest`.

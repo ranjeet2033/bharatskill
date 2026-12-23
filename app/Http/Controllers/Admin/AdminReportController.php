@@ -107,7 +107,7 @@ class AdminReportController extends Controller
         return view('admin.reports.students', compact('students', 'stats', 'centres', 'courses'));
     }
 
-    public function exportStudents(Request $request): StreamedResponse
+    public function exportStudents(Request $request)
     {
         $query = Student::with(['admissions.course', 'admissions.centre']);
 
@@ -123,6 +123,28 @@ class AdminReportController extends Controller
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('format') && in_array($request->input('format'), ['excel', 'pdf'], true)) {
+            $headers = ['Roll No', 'Registration No', 'Student Name', 'Mobile', 'Email', 'Gender', 'Centre', 'Course', 'Admission Date', 'Status'];
+            $rows = [];
+            foreach ($query->take(1000)->get() as $s) {
+                $latestAdm = $s->admissions->first();
+                $rows[] = [
+                    $s->roll_no ?? '-',
+                    $s->registration_no ?? '-',
+                    $s->full_name,
+                    $s->mobile,
+                    $s->email ?? '-',
+                    ucfirst($s->gender ?? '-'),
+                    $latestAdm && $latestAdm->centre ? $latestAdm->centre->centre_name : '-',
+                    $latestAdm && $latestAdm->course ? $latestAdm->course->course_name : '-',
+                    ($latestAdm && $latestAdm->admission_date) ? \Carbon\Carbon::parse($latestAdm->admission_date)->toDateString() : ($s->created_at ? $s->created_at->toDateString() : '-'),
+                    ucfirst($s->status),
+                ];
+            }
+
+            return $this->streamFormattedReport($request, 'students_report', 'Student Enrolment Report', $headers, $rows);
         }
 
         $filename = 'students_report_' . date('Y-m-d_His') . '.csv';
@@ -677,5 +699,39 @@ class AdminReportController extends Controller
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * Render Excel (.xls) or Printable PDF view when ?format=excel or ?format=pdf is requested.
+     */
+    protected function streamFormattedReport(Request $request, string $baseName, string $title, array $headers, array $rows)
+    {
+        if ($request->input('format') === 'pdf') {
+            return view('admin.reports.print', compact('title', 'headers', 'rows'));
+        }
+
+        $filename = $baseName . '_' . date('Y-m-d_His') . '.xls';
+
+        return response()->streamDownload(function () use ($title, $headers, $rows) {
+            echo "\xEF\xBB\xBF";
+            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
+            echo '<table border="1"><thead>';
+            echo '<tr><th colspan="' . count($headers) . '" style="background:#0B3D91;color:#ffffff;font-weight:bold;">' . e($title) . '</th></tr>';
+            echo '<tr>';
+            foreach ($headers as $h) {
+                echo '<th style="background:#e2e8f0;font-weight:bold;">' . e($h) . '</th>';
+            }
+            echo '</tr></thead><tbody>';
+            foreach ($rows as $row) {
+                echo '<tr>';
+                foreach ($row as $cell) {
+                    echo '<td>' . e((string) $cell) . '</td>';
+                }
+                echo '</tr>';
+            }
+            echo '</tbody></table></body></html>';
+        }, $filename, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+        ]);
     }
 }

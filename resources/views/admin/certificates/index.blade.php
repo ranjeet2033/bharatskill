@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Certificates & Marksheets Management')
 
@@ -193,7 +193,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('admin.certificates.show', $cert) }}" class="btn btn-outline-info" title="View Certificate Dossier">
+                                    <a href="{{ route('admin.certificates.show', $cert) }}" class="btn btn-outline-info" title="View Certificate Record">
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
                                     <a href="{{ route('admin.certificates.print', $cert) }}" target="_blank" class="btn btn-outline-primary" title="Print Certificate">

@@ -928,6 +928,16 @@ class StudentPortalModuleTest extends TestCase
      */
     public function test_student_portal_payment_requires_actual_gateway_verification_and_rejects_fake_credit(): void
     {
+        // 0. When Cash-Only / Coin mode is active (default), online initiation is blocked with 422
+        \App\Models\Setting::set('online_payment_enabled', '0');
+        $disabledResp = $this->actingAs($this->studentUser)->postJson(route('student.fees.pay.initiate'), [
+            'amount'       => 1500.00,
+            'payment_mode' => 'upi',
+        ]);
+        $disabledResp->assertStatus(422);
+
+        // Enable online payment for gateway signature verification check
+        \App\Models\Setting::set('online_payment_enabled', '1');
         $initialPaid = (float) $this->admission->total_paid;
 
         // 1. Order initiation creates pending transaction without modifying total_paid

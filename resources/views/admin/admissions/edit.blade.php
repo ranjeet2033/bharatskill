@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Edit Admission - BHARAT SKILLNOVA ERP')
 
@@ -30,7 +30,7 @@
         <div class="col-lg-8">
             <div class="card dce-table-card">
                 <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                    <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-graduation-cap me-2"></i>Admission Dossier</h6>
+                    <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-graduation-cap me-2"></i>Admission Record</h6>
                     <span class="badge bg-secondary font-monospace">{{ $admission->student?->roll_no }}</span>
                 </div>
                 <div class="card-body">

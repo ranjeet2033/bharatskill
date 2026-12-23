@@ -13,15 +13,18 @@ class CentreFactory extends Factory
 
     public function definition(): array
     {
-        $code = 'DCE-' . fake()->unique()->numberBetween(2000, 9999);
+        $state = State::first() ?? State::create(['name' => 'Bihar', 'code' => 'BR']);
+        $district = District::where('state_id', $state->id)->first()
+            ?? District::create(['state_id' => $state->id, 'name' => 'Patna']);
+        $code = 'BSN-' . fake()->unique()->numberBetween(2000, 9999);
         return [
             'centre_code' => $code,
-            'centre_name' => fake()->company() . ' Computer Academy',
+            'centre_name' => fake()->company() . ' Skill Academy',
             'director_name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'mobile' => fake()->unique()->numerify('98########'),
-            'state_id' => 1,
-            'district_id' => 1,
+            'state_id' => $state->id,
+            'district_id' => $district->id,
             'city' => fake()->city(),
             'address' => fake()->address(),
             'pincode' => '201301',

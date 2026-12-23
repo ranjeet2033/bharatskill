@@ -179,7 +179,7 @@
                     <i class="fa-solid fa-indian-rupee-sign c-green"></i> <span>Fees &amp; Receipts</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.wallet*') ? 'active' : '' }}" href="{{ Route::has('admin.wallet.index') ? route('admin.wallet.index') : '#' }}">
-                    <i class="fa-solid fa-wallet c-blue"></i> <span>Wallet Ledger</span>
+                    <i class="fa-solid fa-coins c-blue"></i> <span>Coin Wallet &amp; Cash</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.expenses*') ? 'active' : '' }}" href="{{ Route::has('admin.expenses.index') ? route('admin.expenses.index') : '#' }}">
                     <i class="fa-solid fa-calculator c-amber"></i> <span>Expenses</span>

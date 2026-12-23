@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Students Management - BHARAT SKILLNOVA ERP')
 
@@ -12,7 +12,7 @@
             </ol>
         </nav>
         <h3 class="fw-bold mb-0 text-dark">Student Directory</h3>
-        <p class="text-muted small mb-0">Search, manage enrollments, profile status, and academic dossiers.</p>
+        <p class="text-muted small mb-0">Search, manage enrollments, profile status, and academic Records.</p>
     </div>
     <div class="d-flex gap-2 mt-3 mt-md-0">
         <a href="{{ route('admin.students.export', request()->query()) }}" class="btn btn-outline-secondary btn-sm px-3 shadow-sm">

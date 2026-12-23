@@ -231,13 +231,22 @@
             top: 100% !important;
             left: 0 !important;
             z-index: 1060 !important;
-            min-width: 240px !important;
-            margin-top: 6px !important;
+            min-width: 260px !important;
+            margin-top: 0 !important;
             border-radius: 8px !important;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15) !important;
             border: 1px solid #e2e8f0 !important;
             background: #ffffff !important;
-            padding: 6px 0 !important;
+            padding: 8px 0 !important;
+        }
+
+        .student-subnav .dropdown-menu::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 12px;
         }
 
         .student-subnav .dropdown-item {
@@ -256,7 +265,8 @@
         }
 
         @media (min-width: 768px) {
-            .student-subnav .nav-item.dropdown:hover > .dropdown-menu {
+            .student-subnav .nav-item.dropdown:hover > .dropdown-menu,
+            .student-subnav .nav-item.dropdown:focus-within > .dropdown-menu {
                 display: block !important;
             }
         }
@@ -299,10 +309,207 @@
             transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
         }
 
+        /* ==============================================================
+           DARK MODE SUPPORT (html[data-mode="dark"])
+           ============================================================== */
+        html[data-mode="dark"] body {
+            background-color: #0b1120 !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .student-subnav {
+            background-color: #0f172a !important;
+            border-bottom-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .student-subnav .nav-link {
+            color: #cbd5e1 !important;
+        }
+        html[data-mode="dark"] .student-subnav .nav-link:hover,
+        html[data-mode="dark"] .student-subnav .nav-link.active {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #38bdf8 !important;
+        }
+        html[data-mode="dark"] .student-subnav .dropdown-menu,
+        html[data-mode="dark"] .dropdown-menu {
+            background-color: #111c32 !important;
+            border-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .student-subnav .dropdown-item,
+        html[data-mode="dark"] .dropdown-item {
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .student-subnav .dropdown-item:hover,
+        html[data-mode="dark"] .dropdown-item:hover {
+            background-color: #1e293b !important;
+            color: #38bdf8 !important;
+        }
+        html[data-mode="dark"] .card,
+        html[data-mode="dark"] .card.border-0,
+        html[data-mode="dark"] .stat-card,
+        html[data-mode="dark"] .dce-stat-card,
+        html[data-mode="dark"] .card > .card-header,
+        html[data-mode="dark"] .card-header,
+        html[data-mode="dark"] .card-header.bg-white,
+        html[data-mode="dark"] .card-header.bg-light,
+        html[data-mode="dark"] .card-footer,
+        html[data-mode="dark"] .list-group-item,
+        html[data-mode="dark"] .modal-content {
+            background: #111c32 !important;
+            background-color: #111c32 !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .card > .card-header,
+        html[data-mode="dark"] .card-header {
+            background: #16223b !important;
+            background-color: #16223b !important;
+        }
+        html[data-mode="dark"] .bg-white,
+        html[data-mode="dark"] .bg-light,
+        html[data-mode="dark"] .bg-light-subtle,
+        html[data-mode="dark"] .bg-body,
+        html[data-mode="dark"] [style*="background: #fff"],
+        html[data-mode="dark"] [style*="background:#fff"],
+        html[data-mode="dark"] [style*="background-color: #fff"],
+        html[data-mode="dark"] [style*="background-color: #f8fafc"] {
+            background: #16223b !important;
+            background-color: #16223b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .text-dark:not(.btn-warning):not(.btn-info):not(.bg-warning),
+        html[data-mode="dark"] .text-black,
+        html[data-mode="dark"] .text-black-50,
+        html[data-mode="dark"] .text-body,
+        html[data-mode="dark"] main label,
+        html[data-mode="dark"] main .form-label,
+        html[data-mode="dark"] main h1,
+        html[data-mode="dark"] main h2,
+        html[data-mode="dark"] main h3,
+        html[data-mode="dark"] main h4,
+        html[data-mode="dark"] main h5,
+        html[data-mode="dark"] main h6 {
+            color: #f1f5f9 !important;
+        }
+        html[data-mode="dark"] main .btn-outline-dark,
+        html[data-mode="dark"] main .btn-outline-secondary,
+        html[data-mode="dark"] main .btn-light {
+            background-color: #16223b !important;
+            color: #e2e8f0 !important;
+            border-color: #475569 !important;
+        }
+        html[data-mode="dark"] .btn-warning,
+        html[data-mode="dark"] .btn-warning.text-dark {
+            color: #0f172a !important;
+        }
+        html[data-mode="dark"] .text-muted,
+        html[data-mode="dark"] .text-secondary {
+            color: #94a3b8 !important;
+        }
+        html[data-mode="dark"] .table,
+        html[data-mode="dark"] .table > :not(caption) > * > *,
+        html[data-mode="dark"] .table td,
+        html[data-mode="dark"] .table tbody tr {
+            background-color: #111c32 !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .badge.bg-warning {
+            color: #0f172a !important;
+        }
+        html[data-mode="dark"] .badge.bg-light,
+        html[data-mode="dark"] .badge.bg-white,
+        html[data-mode="dark"] .badge.text-dark:not(.bg-warning):not(.bg-info) {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+            border-color: #334155 !important;
+        }
+        html[data-mode="dark"] .table thead th,
+        html[data-mode="dark"] .table-light th {
+            background-color: #16223b !important;
+            color: #93c5fd !important;
+            border-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .form-control,
+        html[data-mode="dark"] .form-select,
+        html[data-mode="dark"] .input-group-text {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        html[data-mode="dark"] .mobile-bottom-nav {
+            background-color: #0f172a !important;
+            border-top-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .mobile-bottom-nav .mobile-nav-item {
+            color: #94a3b8 !important;
+        }
+        html[data-mode="dark"] .mobile-bottom-nav .mobile-nav-item.active {
+            color: #38bdf8 !important;
+        }
+
         .card:hover,
         .stat-card:hover,
         .dce-stat-card:hover {
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        /* Unified Executive Buttons, Page Header, Tables & Breadcrumbs */
+        main .container-fluid > .d-flex:first-child {
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-left: 4px solid #0B3D91;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 18px !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+        }
+        main .card-header {
+            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            font-family: 'Poppins', 'Inter', sans-serif;
+            color: #0B3D91;
+        }
+        main .table thead th,
+        main .table-custom thead th {
+            background: #f1f5ff !important;
+            color: #0B3D91 !important;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 2px solid #dbe3ef !important;
+        }
+        main .table-hover tbody tr:hover {
+            background-color: #f8fbff;
+        }
+        main .btn:not(.btn-close) {
+            border-radius: 6px !important;
+            font-weight: 600;
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.38rem;
+            transition: all 0.18s ease;
+        }
+        main .btn-primary {
+            background: linear-gradient(180deg, #0e4ab0 0%, #0B3D91 100%);
+            border-color: #0B3D91;
+            box-shadow: 0 3px 10px rgba(11, 61, 145, 0.2);
+        }
+        main .breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 0.76rem;
+        }
+        main .breadcrumb a {
+            text-decoration: none;
+            font-weight: 600;
+            color: #0B3D91;
         }
 
         /* KPI Card Colored Left Borders */
@@ -910,7 +1117,7 @@
                     <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" 
                          alt="{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}" 
                          class="rounded-2 bg-white p-1 shadow-sm flex-shrink-0" 
-                         style="height: 34px; width: auto; object-fit: contain;">
+                         style="height: 44px; width: auto; object-fit: contain;">
                     <div class="text-start overflow-hidden lh-1">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="fw-bold text-white text-uppercase text-truncate" style="font-size: 0.9rem; letter-spacing: 0.4px; max-width: 160px;">
@@ -928,8 +1135,13 @@
                 </a>
             </div>
 
-            <!-- Right Controls: Notifications & Student Profile -->
+            <!-- Right Controls: Theme Toggle, Notifications & Student Profile -->
             <div class="d-flex align-items-center gap-2 gap-sm-3 justify-content-end flex-shrink-0">
+                <!-- Light/Dark Theme Toggle -->
+                <button type="button" class="student-action-btn border-0 bg-transparent text-white" id="studentModeToggle" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-circle-half-stroke fs-5"></i>
+                </button>
+
                 <!-- Notification Bell Icon -->
                 <a href="{{ route('student.notifications') }}" class="student-action-btn position-relative text-white text-decoration-none" title="Notifications">
                     <i class="fa-regular fa-bell fs-5"></i>
@@ -1006,7 +1218,7 @@
                 <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" 
                      alt="{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}" 
                      class="rounded-2 bg-white p-1" 
-                     style="height: 32px; width: auto; object-fit: contain;">
+                     style="height: 40px; width: auto; object-fit: contain;">
                 <div>
                     <div class="fw-bold small text-white text-uppercase lh-1" style="letter-spacing: 0.5px;">{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}</div>
                     <span class="badge rounded-1 px-1.5 py-0.5 fw-bold text-uppercase mt-1" style="background: rgba(2, 132, 199, 0.3); border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.65rem; color: #38bdf8;">
@@ -1265,10 +1477,10 @@
                            aria-expanded="false">
                             <i class="fa-solid fa-book-open me-1.5 text-warning"></i> Learning &amp; Tests
                         </a>
-                        <ul class="dropdown-menu shadow border-0 mt-1" aria-labelledby="studentStoreDropdown">
+                        <ul class="dropdown-menu shadow border-0" aria-labelledby="studentStoreDropdown">
                             <li>
                                 <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.mock-tests.index') }}">
-                                    <i class="fa-solid fa-stopwatch-20 text-primary me-2.5 fs-6"></i>
+                                    <i class="fa-solid fa-stopwatch-20 text-primary me-3 fs-6"></i>
                                     <div>
                                         <div class="fw-bold">Online Mock Tests</div>
                                         <div class="text-muted" style="font-size: 0.70rem;">Exam practice tests &amp; instant results</div>
@@ -1278,7 +1490,7 @@
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
                                 <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.study-materials') }}">
-                                    <i class="fa-solid fa-folder-open text-info me-2.5 fs-6"></i>
+                                    <i class="fa-solid fa-folder-open text-info me-3 fs-6"></i>
                                     <div>
                                         <div class="fw-bold">Study Materials &amp; Notes</div>
                                         <div class="text-muted" style="font-size: 0.70rem;">Syllabus notes, PDFs &amp; assignments</div>
@@ -1441,6 +1653,18 @@
                     });
                 }
             });
+
+            // Light / Dark Mode Toggle (synced across all panels)
+            const savedMode = localStorage.getItem('bsn_admin_mode') || 'light';
+            document.documentElement.setAttribute('data-mode', savedMode);
+            const studentModeToggle = document.getElementById('studentModeToggle');
+            if (studentModeToggle) {
+                studentModeToggle.addEventListener('click', function () {
+                    const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-mode', next);
+                    localStorage.setItem('bsn_admin_mode', next);
+                });
+            }
 
             // Auto-dismiss alert banners after 5 seconds
             setTimeout(function () {

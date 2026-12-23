@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Certificate Dossier - ' . $certificate->certificate_no)
+@section('title', 'Certificate Record - ' . $certificate->certificate_no)
 
 @section('content')
 <div class="container-fluid p-0">
@@ -61,7 +61,7 @@
     </div>
 
     <div class="row g-4">
-        <!-- Main Certificate Dossier Card -->
+        <!-- Main Certificate Record Card -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-3 mb-4">
                 <div class="card-header bg-white py-3 border-0">

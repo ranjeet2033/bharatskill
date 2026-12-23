@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'User & Access Management - BHARAT SKILLNOVA')
 
@@ -184,7 +184,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('admin.users.show', $u) }}" class="btn btn-outline-secondary" title="View Dossier">
+                                    <a href="{{ route('admin.users.show', $u) }}" class="btn btn-outline-secondary" title="View Record">
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
                                     <a href="{{ route('admin.users.edit', $u) }}" class="btn btn-outline-primary" title="Edit User">

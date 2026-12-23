@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Edit User - ' . $user->name . ' - BHARAT SKILLNOVA')
 
@@ -12,7 +12,7 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.users.show', $user) }}" class="btn btn-outline-secondary shadow-sm">
-                <i class="fa-solid fa-eye me-1"></i> View Dossier
+                <i class="fa-solid fa-eye me-1"></i> View Record
             </a>
             <a href="{{ route('admin.users.index') }}" class="btn btn-light border shadow-sm">
                 <i class="fa-solid fa-arrow-left me-1"></i> All Users

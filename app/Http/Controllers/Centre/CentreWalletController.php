@@ -9,6 +9,7 @@ use App\Models\CentreWallet;
 use App\Models\CentreWalletTransaction;
 use App\Models\OnlineTransaction;
 use App\Models\Setting;
+use App\Services\CoinService;
 use App\Services\FileUploadService;
 use App\Services\PaymentGatewayService;
 use App\Services\QrCodeService;
@@ -92,8 +93,10 @@ class CentreWalletController extends Controller
         $qrSvg = QrCodeService::generateSvg($upiUri, 220);
 
         $razorpayKeyId = PaymentGatewayService::getPublicKey();
-        $razorpayEnabled = Setting::get('razorpay_wallet_recharge_enabled', '1') == '1';
+        $razorpayEnabled = CoinService::isOnlinePaymentEnabled();
         $isSandbox = PaymentGatewayService::isSandbox();
+        $coinRate = CoinService::coinRateInr();
+        $coinBalance = (float) ($wallet?->balance ?? 0);
 
         return view('centre.wallet.topup', compact(
             'centre',
@@ -107,7 +110,9 @@ class CentreWalletController extends Controller
             'qrSvg',
             'razorpayKeyId',
             'razorpayEnabled',
-            'isSandbox'
+            'isSandbox',
+            'coinRate',
+            'coinBalance'
         ));
     }
 
@@ -144,13 +149,13 @@ class CentreWalletController extends Controller
 
         $validated = $request->validate([
             'amount' => 'required|numeric|min:100',
-            'payment_mode' => 'nullable|string|in:upi,bank_transfer,neft,rtgs,imps,cheque',
+            'payment_mode' => 'nullable|string|in:cash,cheque,bank_transfer,neft,rtgs,imps,upi',
             'reference_no' => 'required|string|max:100',
             'notes' => 'nullable|string|max:255',
             'payment_slip' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,gif|max:5120',
         ]);
 
-        $mode = $validated['payment_mode'] ?? 'upi';
+        $mode = $validated['payment_mode'] ?? 'cash';
 
         try {
             $slipPath = $request->hasFile('payment_slip')
@@ -160,7 +165,9 @@ class CentreWalletController extends Controller
             return back()->withInput()->withErrors(['payment_slip' => $e->getMessage()]);
         }
 
-        $desc = "Recharge request via " . strtoupper($mode) . " (Ref: " . strtoupper(trim($validated['reference_no'])) . ")";
+        $coinRate = CoinService::coinRateInr();
+        $coins = round((float) $validated['amount'] / $coinRate, 2);
+        $desc = "Cash Coin Request: {$coins} Coins (₹" . number_format((float) $validated['amount'], 2) . ") via " . strtoupper($mode) . " (Ref: " . strtoupper(trim($validated['reference_no'])) . ")";
         if (!empty($validated['notes'])) {
             $desc .= " - " . $validated['notes'];
         }
@@ -168,7 +175,7 @@ class CentreWalletController extends Controller
         $txn = CentreWalletTransaction::create([
             'centre_id'     => $centre->id,
             'type'          => 'credit',
-            'amount'        => (float) $validated['amount'],
+            'amount'        => $coins,
             'balance_after' => (float) ($centre->wallet?->balance ?? 0.00),
             'reference_no'  => strtoupper(trim($validated['reference_no'])),
             'payment_mode'  => $mode,
@@ -186,7 +193,7 @@ class CentreWalletController extends Controller
         ]);
 
         return redirect()->route('centre.wallet.index')
-            ->with('success', "Top-up request for ₹" . number_format($txn->amount, 2) . " (Ref #{$txn->reference_no}) submitted successfully! It is now pending Admin approval. Your wallet balance will be credited as soon as verified.");
+            ->with('success', "Cash Coin Request for " . number_format($txn->amount, 0) . " Coins (₹" . number_format((float) $validated['amount'], 2) . ", Ref #{$txn->reference_no}) submitted! Coins will be credited after Head Office Cash verification.");
     }
 
     /**
@@ -194,6 +201,14 @@ class CentreWalletController extends Controller
      */
     public function initiateOnlineRecharge(Request $request)
     {
+        if (!CoinService::isOnlinePaymentEnabled()) {
+            $msg = 'Online payment is disabled. Please submit a Cash Coin Request instead.';
+            if ($request->wantsJson()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return redirect()->route('centre.wallet.topup')->with('error', $msg);
+        }
+
         $centre = $this->getAuthCentre();
 
         $validated = $request->validate([
@@ -226,6 +241,10 @@ class CentreWalletController extends Controller
      */
     public function verifyOnlineRecharge(Request $request)
     {
+        if (!CoinService::isOnlinePaymentEnabled()) {
+            return redirect()->route('centre.wallet.topup')->with('error', 'Online payment is disabled. Please submit a Cash Coin Request instead.');
+        }
+
         $centre = $this->getAuthCentre();
 
         $validated = $request->validate([

@@ -1,4 +1,4 @@
-@extends('layouts.student')
+﻿@extends('layouts.student')
 
 @section('title', 'My Admission Form - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
@@ -9,7 +9,7 @@
             <h4 class="fw-bold mb-1 text-dark fs-5 fs-md-4">
                 <i class="fa-solid fa-file-contract text-primary me-2"></i> Official Admission Form
             </h4>
-            <div class="text-muted small">STUDENT ADMISSION ENROLMENT FORM &bull; Verified enrolment dossier</div>
+            <div class="text-muted small">STUDENT ADMISSION ENROLMENT FORM &bull; Verified enrolment Record</div>
         </div>
         <div class="d-flex gap-2 align-self-start align-self-sm-auto">
             <button onclick="window.print()" class="btn btn-primary rounded-2 px-3 py-2 btn-sm fw-bold">

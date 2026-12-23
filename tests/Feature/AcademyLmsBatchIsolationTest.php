@@ -28,7 +28,7 @@ class AcademyLmsBatchIsolationTest extends TestCase
     {
         Storage::fake('public');
 
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
 
         $academyA = Centre::create([

@@ -44,7 +44,7 @@ class FinalAcceptanceTest extends TestCase
     {
         Storage::fake('public');
 
-        $state = State::create(['name' => 'Karnataka', 'code' => 'KA', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Karnataka'], ['name' => 'Karnataka', 'code' => 'KA', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'Bengaluru', 'status' => true]);
         $superAdmin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
 

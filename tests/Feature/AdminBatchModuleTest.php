@@ -146,7 +146,7 @@ class AdminBatchModuleTest extends TestCase
         $response = $this->actingAs($this->superAdmin)->get(route('admin.batches.show', $this->batch->id));
         $response->assertStatus(200);
         $response->assertSee($this->batch->batch_name);
-        $response->assertSee('Batch Dossier & Schedule', false);
+        $response->assertSee('Batch Details & Schedule', false);
     }
 
     public function test_admin_can_update_batch(): void

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Franchise & Centre Management')
 
@@ -246,7 +246,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('admin.centres.show', $centre) }}" class="btn btn-light border text-primary" title="View Dossier">
+                                    <a href="{{ route('admin.centres.show', $centre) }}" class="btn btn-light border text-primary" title="View Record">
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
                                     <a href="{{ route('admin.centres.certificate', $centre) }}" target="_blank" class="btn btn-light border text-warning" title="Franchise Certificate">

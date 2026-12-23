@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Edit Centre: ' . $centre->centre_code)
 
@@ -22,7 +22,7 @@
         </div>
         <div>
             <a href="{{ route('admin.centres.show', $centre) }}" class="btn btn-outline-secondary shadow-sm">
-                <i class="fa-solid fa-arrow-left me-1"></i> Back to Dossier
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Record
             </a>
         </div>
     </div>

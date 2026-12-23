@@ -4,6 +4,8 @@ namespace Database\Factories;
 
 use App\Models\Student;
 use App\Models\Centre;
+use App\Models\State;
+use App\Models\District;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class StudentFactory extends Factory
@@ -12,11 +14,18 @@ class StudentFactory extends Factory
 
     public function definition(): array
     {
-        $regNo = 'DCE/2026/101/' . fake()->unique()->numberBetween(1000, 9999);
-        $rollNo = 'DCE260' . fake()->unique()->numberBetween(1000, 9999);
+        $state = State::first() ?? State::create(['name' => 'Bihar', 'code' => 'BR']);
+        $district = District::where('state_id', $state->id)->first()
+            ?? District::create(['state_id' => $state->id, 'name' => 'Patna']);
+        $centre = Centre::first() ?? Centre::factory()->create([
+            'state_id' => $state->id,
+            'district_id' => $district->id,
+        ]);
+        $regNo = 'BSN/2026/101/' . fake()->unique()->numberBetween(1000, 9999);
+        $rollNo = 'BSN260' . fake()->unique()->numberBetween(1000, 9999);
 
         return [
-            'centre_id' => Centre::first()?->id ?? 1,
+            'centre_id' => $centre->id,
             'registration_no' => $regNo,
             'roll_no' => $rollNo,
             'full_name' => fake()->name(),
@@ -26,8 +35,8 @@ class StudentFactory extends Factory
             'gender' => fake()->randomElement(['male', 'female']),
             'mobile' => fake()->unique()->numerify('97########'),
             'email' => fake()->unique()->safeEmail(),
-            'state_id' => 1,
-            'district_id' => 1,
+            'state_id' => $state->id,
+            'district_id' => $district->id,
             'city' => fake()->city(),
             'address' => fake()->streetAddress(),
             'pincode' => '110001',

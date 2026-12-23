@@ -69,6 +69,26 @@
                         </div>
                     @endif
 
+                    @if(empty($onlinePaymentEnabled))
+                        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
+                            <div class="bsn-circle-icon green mx-auto mb-3"><i class="fa-solid fa-money-bill-wave"></i></div>
+                            <h3 class="h5 fw-bold mb-2" style="color:#0B3D91;">Cash Payment &amp; Academy Coin Mode</h3>
+                            <p class="text-muted small mx-auto mb-4" style="max-width: 540px;">
+                                Online payment is disabled on Bharat SkillNova. All student fees are collected in <strong>Cash at your Authorized Academy</strong>, and Academy Coin Wallets are credited via Cash verification at Head Office.
+                            </p>
+                            @if(isset($student) && $student)
+                                <div class="p-3 bg-light border rounded-3 mb-4 small text-start mx-auto" style="max-width:460px;">
+                                    <div><strong>Student:</strong> {{ $student->full_name }} ({{ $student->roll_no ?? $student->registration_no }})</div>
+                                    <div><strong>Pending Dues:</strong> <span class="text-danger fw-bold">₹{{ number_format($pendingFee ?? 0, 2) }}</span></div>
+                                    <div><strong>Skill Coins:</strong> <span class="text-warning fw-bold">{{ number_format($student->coin_balance ?? 0) }} Coins</span></div>
+                                </div>
+                            @endif
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <a href="{{ route('student.login') }}" class="btn bsn-btn-primary-pill px-4 py-2">Student Portal Login &rarr;</a>
+                                <a href="{{ route('contact') }}" class="btn btn-outline-secondary px-4 py-2" style="border-radius:6px;">Contact Support</a>
+                            </div>
+                        </div>
+                    @else
                     <!-- Step 2: Payment Checkout Form -->
                     <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
                         <div class="d-flex align-items-center gap-3 mb-4 border-bottom pb-3">
@@ -142,6 +162,7 @@
                             </div>
                         </form>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

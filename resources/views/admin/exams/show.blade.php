@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', $exam->exam_title . ' - Examination Dossier')
+@section('title', $exam->exam_title . ' - Examination Details')
 
 @section('content')
 <div class="container-fluid p-0">
@@ -171,7 +171,7 @@
                                         @endif
                                     </td>
                                     <td class="text-end pe-3">
-                                        <a href="{{ route('admin.exams.results.show', $result) }}" class="btn btn-sm btn-outline-info" title="View Result Dossier">
+                                        <a href="{{ route('admin.exams.results.show', $result) }}" class="btn btn-sm btn-outline-info" title="View Result Details">
                                             <i class="fa-solid fa-eye me-1"></i> View
                                         </a>
                                     </td>

@@ -29,7 +29,7 @@
             <div class="container flex-nowrap gap-2">
                 <!-- Logo Top-Left -->
                 <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none me-auto min-w-0" href="{{ route('home') }}">
-                    <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: 40px; width: auto; flex-shrink: 0;">
+                    <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: clamp(42px, 5vw, 52px); width: auto; flex-shrink: 0;">
                     <div class="lh-1 text-truncate">
                         <div class="font-poppins fw-bold" style="font-size: clamp(0.85rem, 2.5vw, 1.05rem); letter-spacing: -0.3px;">
                             <span style="color:#0B3D91;">BHARAT</span> <span style="color:#FF8A00;">SKILL</span><span style="color:#0F9D58;">NOVA</span>
@@ -139,7 +139,7 @@
     <div class="offcanvas offcanvas-end bsn-mobile-drawer" tabindex="-1" id="bsnMobileNav" aria-labelledby="bsnMobileNavLabel">
         <div class="offcanvas-header border-bottom py-3">
             <div class="d-flex align-items-center gap-2">
-                <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: 32px;">
+                <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: 40px;">
                 <div class="lh-1">
                     <div class="offcanvas-title font-poppins fw-bold" id="bsnMobileNavLabel" style="font-size:0.95rem; color:#0B3D91;">BHARAT SKILLNOVA</div>
                     <small class="text-muted fw-semibold" style="font-size:0.58rem; letter-spacing:0.08em;">DEVELOPMENT MISSION</small>

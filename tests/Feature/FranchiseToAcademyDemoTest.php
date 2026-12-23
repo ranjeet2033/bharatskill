@@ -30,7 +30,7 @@ class FranchiseToAcademyDemoTest extends TestCase
     {
         Storage::fake('public');
 
-        $state = State::create(['name' => 'Uttar Pradesh', 'code' => 'UP', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Uttar Pradesh'], ['name' => 'Uttar Pradesh', 'code' => 'UP', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'Lucknow', 'status' => true]);
 
         $cat = CourseCategory::create(['name' => 'Computer & IT', 'slug' => 'it-demo-e2e', 'status' => true]);

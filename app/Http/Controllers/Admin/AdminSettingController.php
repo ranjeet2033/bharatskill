@@ -27,6 +27,9 @@ class AdminSettingController extends Controller
             'institute_logo'               => 'images/bsn-logo.png',
             'institute_favicon'            => null,
             'institute_seal'               => null,
+            'authorized_signature'         => null,
+            'exam_controller_signature'    => null,
+            'authorized_signatory_name'    => 'Authorised Signatory',
 
             // Communication & Corporate Location
             'contact_email'                => 'info@bharatskillnova.com',
@@ -89,6 +92,9 @@ class AdminSettingController extends Controller
             'institute_logo'              => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
             'institute_favicon'           => ['nullable', 'image', 'mimes:jpeg,png,webp,gif,ico', 'max:1024'],
             'institute_seal'              => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+            'authorized_signature'        => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+            'exam_controller_signature'   => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+            'authorized_signatory_name'   => ['nullable', 'string', 'max:120'],
 
             // Contact
             'contact_email'               => ['required', 'email', 'max:191'],
@@ -149,9 +155,29 @@ class AdminSettingController extends Controller
                 Setting::set('institute_favicon', $favPath, 'branding');
             }
 
-            if ($request->hasFile('institute_seal')) {
+            if ($request->boolean('remove_institute_seal')) {
+                Setting::set('institute_seal', '', 'branding');
+            } elseif ($request->hasFile('institute_seal')) {
                 $sealPath = FileUploadService::uploadImage($request->file('institute_seal'), 'uploads/settings');
                 Setting::set('institute_seal', $sealPath, 'branding');
+            }
+
+            if ($request->boolean('remove_authorized_signature')) {
+                Setting::set('authorized_signature', '', 'branding');
+            } elseif ($request->hasFile('authorized_signature')) {
+                $sigPath = FileUploadService::uploadImage($request->file('authorized_signature'), 'uploads/settings');
+                Setting::set('authorized_signature', $sigPath, 'branding');
+            }
+
+            if ($request->boolean('remove_exam_controller_signature')) {
+                Setting::set('exam_controller_signature', '', 'branding');
+            } elseif ($request->hasFile('exam_controller_signature')) {
+                $examSigPath = FileUploadService::uploadImage($request->file('exam_controller_signature'), 'uploads/settings');
+                Setting::set('exam_controller_signature', $examSigPath, 'branding');
+            }
+
+            if (array_key_exists('authorized_signatory_name', $validated)) {
+                Setting::set('authorized_signatory_name', trim($validated['authorized_signatory_name'] ?? 'Authorised Signatory'), 'branding');
             }
 
             // Group 2: Contact

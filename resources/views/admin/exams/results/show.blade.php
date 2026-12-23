@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Exam Result Dossier - ' . ($result->student->full_name ?? 'Student'))
+@section('title', 'Exam Result - ' . ($result->student->full_name ?? 'Student'))
 
 @section('content')
 <div class="container-fluid p-0">
@@ -8,7 +8,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 d-print-none">
         <div>
             <div class="d-flex align-items-center gap-2">
-                <h4 class="fw-bold mb-0" style="color: #0f172a;">Computerized Marksheet & Result Dossier</h4>
+                <h4 class="fw-bold mb-0" style="color: #0f172a;">Computerized Marksheet & Result Details</h4>
                 @if($result->result_status === 'passed')
                     <span class="badge bg-success fs-6"><i class="fa-solid fa-circle-check me-1"></i> Passed</span>
                 @elseif($result->result_status === 'failed')

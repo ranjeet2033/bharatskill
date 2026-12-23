@@ -175,7 +175,7 @@ class AdminCentreModuleTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'email' => 'manish.approv@test.com',
-            'role'  => 'centre',
+            'role'  => 'franchise_owner',
         ]);
     }
 
@@ -302,8 +302,8 @@ class AdminCentreModuleTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get(route('admin.centres.certificate', $this->centre));
         $response->assertStatus(200);
-        $response->assertSee('Certificate of Affiliation', false);
-        $response->assertSee($this->centre->centre_name);
+        $response->assertSee('CERTIFICATE OF AUTHORIZED STUDY CENTRE', false);
+        $response->assertSee(strtoupper($this->centre->centre_name));
         $response->assertSee($this->centre->centre_code);
     }
 

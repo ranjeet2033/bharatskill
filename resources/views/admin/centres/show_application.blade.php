@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Review Franchise Application #' . $application->application_no)
 
@@ -48,7 +48,7 @@
     @endif
 
     <div class="row g-4">
-        <!-- Main Application Dossier -->
+        <!-- Main Application Details -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
                 <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">

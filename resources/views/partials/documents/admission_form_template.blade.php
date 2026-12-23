@@ -21,8 +21,10 @@
     $franchiseAddress = $cnt?->address ?? (($cnt?->city ?? 'Sasbahana, Sheikhpura') . ', ' . ($cnt?->state?->name ?? 'Bihar'));
     $franchiseLogo = $cnt?->centre_logo_url ?? asset('images/bsn-logo.png');
     $techEraLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
-    $masterSeal = asset('images/bsn-logo.png');
-    $masterSignature = asset('images/deepak-kumar-signature.png');
+    $_sealSetting = \App\Models\Setting::get('institute_seal');
+    $_sigSetting = \App\Models\Setting::get('authorized_signature');
+    $masterSeal = !empty($_sealSetting) ? asset('storage/' . $_sealSetting) : asset('images/bsn-logo.png');
+    $masterSignature = !empty($_sigSetting) ? asset('storage/' . $_sigSetting) : asset('images/deepak-kumar-signature.png');
     $parentFoundation = 'BHARAT SKILLNOVA DEVELOPMENT MISSION';
     $cinNumber = 'U85499BR2026OPC090202';
     $regOffice = $instituteSettings['corporate_address'] ?? 'New Delhi, India';
@@ -96,7 +98,7 @@
                 <!-- 2. TITLE BANNER -->
                 <div class="adm-title-banner-wrap">
                     <div class="adm-title-badge">
-                        OFFICIAL STUDENT ADMISSION DOSSIER &amp; ENROLMENT FORM
+                        OFFICIAL STUDENT ADMISSION RECORD &amp; ENROLMENT FORM
                     </div>
                 </div>
 

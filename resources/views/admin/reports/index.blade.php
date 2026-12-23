@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Reports & Analytics Hub')
 
@@ -233,7 +233,7 @@
             </div>
         </div>
 
-        <!-- 7. Franchise Network Dossier -->
+        <!-- 7. Franchise Network Summary -->
         <div class="col-md-6 col-xl-4">
             <div class="card border-0 shadow-sm rounded-3 h-100 bg-white">
                 <div class="card-body p-4 d-flex flex-column justify-content-between">

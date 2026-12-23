@@ -44,7 +44,7 @@ class CommercialRetirementTest extends TestCase
 
     public function test_guest_mock_test_student_material_and_academy_fee_receipt_still_work(): void
     {
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
 
         $cat = CourseCategory::create(['name' => 'Computer & IT', 'slug' => 'computer-it-ret', 'status' => true]);

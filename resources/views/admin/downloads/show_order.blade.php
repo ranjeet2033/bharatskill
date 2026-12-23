@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Order Dossier: ' . $order->order_no)
+@section('title', 'Order Details: ' . $order->order_no)
 
 @section('content')
 <div class="container-fluid px-0">
@@ -111,7 +111,7 @@
                         <div class="small text-muted"><i class="fa-solid fa-location-dot me-1"></i>{{ $order->centre->city }}, {{ $order->centre->state?->name }}</div>
                         <div class="mt-3">
                             <a href="{{ route('admin.centres.show', $order->centre) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="fa-solid fa-eye me-1"></i> Centre Dossier
+                                <i class="fa-solid fa-eye me-1"></i> Centre Profile
                             </a>
                         </div>
                     @elseif($order->user)

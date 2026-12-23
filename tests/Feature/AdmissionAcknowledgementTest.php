@@ -95,7 +95,7 @@ class AdmissionAcknowledgementTest extends TestCase
         $response = $this->get(route('admission.acknowledgement', $application->application_no));
 
         $response->assertStatus(200);
-        $response->assertSee('TECH ERA COMPUTER');
+        $response->assertSee('BHARAT SKILLNOVA');
         $response->assertSee('ONLINE ADMISSION APPLICATION ACKNOWLEDGEMENT SLIP');
         $response->assertSee('APP-2026-TESTACK1');
         $response->assertSee('Aarav Singhania');

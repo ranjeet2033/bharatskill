@@ -170,7 +170,7 @@ class AdminUserModuleTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.users.show', $testUser));
 
         $response->assertStatus(200);
-        $response->assertSee('User Dossier');
+        $response->assertSee('User Profile');
         $response->assertSee('Pooja Reddy');
         $response->assertSee($testUser->email);
         $response->assertSee('Account Particulars');

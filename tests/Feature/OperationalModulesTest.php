@@ -245,7 +245,7 @@ class OperationalModulesTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'email' => $app->email,
-            'role'  => 'centre',
+            'role'  => 'franchise_owner',
         ]);
     }
 
@@ -299,7 +299,7 @@ class OperationalModulesTest extends TestCase
             'registration' => $cert->certificate_no,
         ]);
         $verifyResp->assertStatus(200);
-        $verifyResp->assertSee('OFFICIALLY VERIFIED CERTIFICATE RECORD');
+        $verifyResp->assertSee('OFFICIALLY VERIFIED RECORD');
         $verifyResp->assertSee('Amit Sharma');
         $verifyResp->assertSee($cert->certificate_no);
 

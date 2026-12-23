@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Admission;
 use App\Models\OnlineTransaction;
 use App\Models\Student;
+use App\Services\CoinService;
 use App\Services\PaymentGatewayService;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,11 @@ class PaymentPublicController extends Controller
             }
         }
 
-        return view('pages.online-payment', compact('student', 'pendingFee'));
+        return view('pages.online-payment', [
+            'student' => $student,
+            'pendingFee' => $pendingFee,
+            'onlinePaymentEnabled' => CoinService::isOnlinePaymentEnabled(),
+        ]);
     }
 
     /**
@@ -46,6 +51,13 @@ class PaymentPublicController extends Controller
      */
     public function initiateOrder(Request $request)
     {
+        if (!CoinService::isOnlinePaymentEnabled()) {
+            $msg = 'Online payment is disabled. Please pay course fees in Cash at your Authorized Academy.';
+            if ($request->wantsJson()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return redirect()->route('payment.index')->with('error', $msg);
+        }
         $validated = $request->validate([
             'payer_name'      => 'required|string|max:191',
             'payer_mobile'    => 'required|string|max:20',
@@ -103,6 +115,9 @@ class PaymentPublicController extends Controller
      */
     public function process(Request $request)
     {
+        if (!CoinService::isOnlinePaymentEnabled()) {
+            return redirect()->route('payment.index')->with('error', 'Online payment is disabled. Please pay course fees in Cash at your Authorized Academy.');
+        }
         $validated = $request->validate([
             'payer_name'         => 'required|string|max:191',
             'payer_mobile'       => 'required|string|max:20',

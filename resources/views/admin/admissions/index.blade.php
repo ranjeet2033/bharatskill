@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Admissions Management - BHARAT SKILLNOVA ERP')
 
@@ -277,7 +277,7 @@
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('admin.admissions.print', $adm->id) }}" target="_blank" class="btn btn-outline-primary" title="Print Official Admission Dossier">
+                                    <a href="{{ route('admin.admissions.print', $adm->id) }}" target="_blank" class="btn btn-outline-primary" title="Print Official Admission Record">
                                         <i class="fa-solid fa-print"></i>
                                     </a>
                                     <a href="{{ route('admin.admissions.edit', $adm->id) }}" class="btn btn-outline-secondary" title="Edit Admission">

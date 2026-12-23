@@ -10,9 +10,12 @@
 
     $techEraLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
     $centreLogo = $centre->centre_logo_url ?? null;
-    $masterSeal = asset('images/bsn-logo.png');
-    $masterSignature = asset('images/deepak-kumar-signature.png');
-    $examControllerSignature = asset('images/exam-controller-signature.png');
+    $_sealSetting = \App\Models\Setting::get('institute_seal');
+    $_sigSetting = \App\Models\Setting::get('authorized_signature');
+    $_examSigSetting = \App\Models\Setting::get('exam_controller_signature');
+    $masterSeal = !empty($_sealSetting) ? asset('storage/' . $_sealSetting) : asset('images/bsn-logo.png');
+    $masterSignature = !empty($_sigSetting) ? asset('storage/' . $_sigSetting) : asset('images/deepak-kumar-signature.png');
+    $examControllerSignature = !empty($_examSigSetting) ? asset('storage/' . $_examSigSetting) : asset('images/exam-controller-signature.png');
 
     $verifyUrl = route('franchise.search', ['centre_code' => $centre->centre_code]);
     $qrSvg = \App\Services\QrCodeService::generateSvg($verifyUrl, 120);

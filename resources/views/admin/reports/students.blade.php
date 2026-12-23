@@ -24,7 +24,13 @@
                 <i class="fa-solid fa-arrow-left me-1"></i> Reports Hub
             </a>
             <a href="{{ route('admin.reports.students.export', request()->query()) }}" class="btn btn-success shadow-sm">
-                <i class="fa-solid fa-file-csv me-1"></i> Export Filtered CSV
+                <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+            </a>
+            <a href="{{ route('admin.reports.students.export', array_merge(request()->query(), ['format' => 'excel'])) }}" class="btn btn-primary shadow-sm">
+                <i class="fa-solid fa-file-excel me-1"></i> Export Excel
+            </a>
+            <a href="{{ route('admin.reports.students.export', array_merge(request()->query(), ['format' => 'pdf'])) }}" target="_blank" class="btn btn-danger shadow-sm">
+                <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
             </a>
         </div>
     </div>

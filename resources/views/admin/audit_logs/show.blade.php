@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Audit Log Inspection - #LOG-' . $auditLog->id . ' - BHARAT SKILLNOVA')
 
@@ -96,7 +96,7 @@
                             </div>
                         </div>
                         <a href="{{ route('admin.users.show', $auditLog->user) }}" class="btn btn-sm btn-outline-primary w-100">
-                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Operator Dossier
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Operator Profile
                         </a>
                     @else
                         <div class="p-3 bg-light rounded border text-muted small">

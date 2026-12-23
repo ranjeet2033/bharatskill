@@ -95,7 +95,7 @@ class MockTestExamCertificateDemoTest extends TestCase
 
     public function test_demo_2_and_3_student_admit_card_marksheet_and_certificate_qr_revocation(): void
     {
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
 
         $centre = Centre::create([

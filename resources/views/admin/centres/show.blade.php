@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Centre Dossier: ' . $centre->centre_name)
+@section('title', 'Centre Profile: ' . $centre->centre_name)
 
 @section('content')
 <div class="container-fluid px-0">
@@ -93,7 +93,7 @@
         </div>
     </div>
 
-    <!-- Tabbed Dossier Sections -->
+    <!-- Tabbed Record Sections -->
     <div class="card border-0 shadow-sm rounded-3 bg-white">
         <div class="card-header bg-white border-bottom p-0">
             <ul class="nav nav-tabs card-header-tabs mx-3 mt-2" id="centreTabs" role="tablist">
@@ -261,7 +261,7 @@
                                         </td>
                                         <td class="text-end">
                                             <a href="{{ route('admin.students.show', $st) }}" class="btn btn-sm btn-light border text-primary">
-                                                <i class="fa-solid fa-eye"></i> Dossier
+                                                <i class="fa-solid fa-eye"></i> Record
                                             </a>
                                         </td>
                                     </tr>

@@ -206,7 +206,7 @@ class AdminCertificateModuleTest extends TestCase
         $printResponse = $this->actingAs($this->admin)->get(route('admin.certificates.print', $certificate));
         $printResponse->assertStatus(200);
         $printResponse->assertSee('Certificate of Proficiency');
-        $printResponse->assertSee('TECH ERA COMPUTER');
+        $printResponse->assertSee('BHARAT SKILLNOVA');
     }
 
     public function test_admin_can_view_marksheet(): void
@@ -324,7 +324,7 @@ class AdminCertificateModuleTest extends TestCase
         $verifyRes = $this->get('/verify/certificate/' . $certificate->verification_token);
         $verifyRes->assertStatus(200);
         $verifyRes->assertSee('Direct Certificate Candidate');
-        $verifyRes->assertSee('TECH ERA COMPUTER');
+        $verifyRes->assertSee('BHARAT SKILLNOVA');
     }
 
     public function test_franchise_can_access_student_marks_and_issue_certificate(): void
@@ -405,6 +405,6 @@ class AdminCertificateModuleTest extends TestCase
         $viewCertRes = $this->actingAs($franchiseUser)->get(route('centre.downloads.student-certificates.show', $cert->id));
         $viewCertRes->assertStatus(200);
         $viewCertRes->assertSee('Franchise Evaluated Student');
-        $viewCertRes->assertSee('AUTHORIZED BY: TECH ERA COMPUTER');
+        $viewCertRes->assertSee('AUTHORIZED BY: BHARAT SKILLNOVA');
     }
 }

@@ -48,6 +48,39 @@
                     </div>
                 @endif
 
+                @if(empty($onlinePaymentEnabled))
+                    <div class="text-center py-3">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success mb-3" style="width:64px; height:64px; border-radius:12px; font-size:1.8rem;">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-2">Cash Fee Payment at Authorized Academy</h4>
+                        <p class="text-muted small mx-auto mb-4" style="max-width:520px;">
+                            Online payment is disabled. Please deposit your fee instalment of <strong>₹{{ number_format(min($suggestedAmount, $totalDues), 2) }}</strong> (or full dues ₹{{ number_format($totalDues, 2) }}) in <strong>Cash</strong> at your study centre counter to receive an official Fee Receipt and earn <strong>Skill Coins</strong> (1 Coin per ₹100 paid).
+                        </p>
+                        <div class="row g-3 text-start mb-4">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light border rounded-3 h-100 small">
+                                    <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-building-columns text-primary me-1"></i> Your Authorized Academy</div>
+                                    <div class="fw-semibold">{{ $student->centre?->centre_name ?? 'Authorized Academy' }}</div>
+                                    <div class="text-muted">{{ $student->centre?->address ?? 'Contact your academy office' }}</div>
+                                    @if(!empty($student->centre?->mobile))
+                                        <div class="text-primary fw-semibold mt-1"><i class="fa-solid fa-phone me-1"></i> {{ $student->centre->mobile }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light border rounded-3 h-100 small">
+                                    <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-coins text-warning me-1"></i> Your Skill Coins Balance</div>
+                                    <div class="h4 fw-bold text-warning mb-1">{{ number_format($coinBalance ?? ($student->coin_balance ?? 0)) }} Coins</div>
+                                    <div class="text-muted">Earned automatically when your Cash fee receipts are issued.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{{ route('student.fees.history') }}" class="btn btn-primary px-4 py-2 fw-semibold">
+                            <i class="fa-solid fa-receipt me-1"></i> View Payment History &amp; Receipts
+                        </a>
+                    </div>
+                @else
                 @if(!empty($isSandbox))
                     <div class="alert alert-warning border-0 rounded-3 mb-4 d-flex align-items-center gap-3">
                         <i class="fa-solid fa-flask-vial fs-4 text-warning"></i>
@@ -144,6 +177,7 @@
                     <input type="hidden" name="gateway_signature" id="rzp_signature">
                     <input type="hidden" name="payment_mode" id="rzp_payment_mode" value="online">
                 </form>
+                @endif
             </div>
         </div>
     </div>

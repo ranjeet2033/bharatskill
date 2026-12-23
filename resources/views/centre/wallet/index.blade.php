@@ -1,19 +1,19 @@
 @extends('layouts.centre')
 
-@section('title', 'Franchise Wallet & Ledger - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
+@section('title', 'Academy Coins & Cash Ledger - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h3 class="fw-bold text-dark mb-1">
-            <i class="fa-solid fa-wallet text-warning me-2"></i>Franchise Wallet & Ledger
+            <i class="fa-solid fa-coins text-warning me-2"></i>Academy Coins & Cash Ledger
         </h3>
-        <p class="text-muted small mb-0">Study centre prepaid wallet for candidate admission fee, student kit deductions, and instant top-up recharges.</p>
+        <p class="text-muted small mb-0">Prepaid Coin ledger for candidate admissions, certificate deductions, and Cash-approved Coin requests.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('centre.wallet.topup') }}" class="btn btn-success btn-sm fw-bold rounded-3 px-3 shadow-sm d-flex align-items-center gap-2">
-            <i class="fa-solid fa-bolt"></i>
-            <span>Instant Recharge (Razorpay)</span>
+        <a href="{{ route('centre.wallet.topup') }}" class="btn btn-primary btn-sm fw-bold rounded-2 px-3 shadow-sm d-flex align-items-center gap-2">
+            <i class="fa-solid fa-coins"></i>
+            <span>Request Coins (Cash)</span>
         </a>
     </div>
 </div>
@@ -23,16 +23,16 @@
     <div class="col-lg-4">
         <div class="card border-0 rounded-3 shadow-sm text-white h-100 p-3 p-md-4" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="small text-white-50 text-uppercase fw-semibold" style="font-size: 0.7rem;">Current Balance</span>
+                <span class="small text-white-50 text-uppercase fw-semibold" style="font-size: 0.7rem;">Available Coin Balance</span>
                 <span class="badge {{ $wallet->status === 'active' ? 'bg-success' : 'bg-danger' }} rounded-2 font-monospace">
                     {{ ucfirst($wallet->status) }}
                 </span>
             </div>
-            <h2 class="fw-bolder text-warning my-1 font-monospace">₹{{ number_format($wallet->balance, 2) }}</h2>
-            <div class="small text-white-50 mb-3" style="font-size: 0.75rem;">Instant credit for student registration & kit allocations</div>
-            <a href="{{ route('centre.wallet.topup') }}" class="btn btn-success btn-sm fw-bold rounded-3 w-100 mt-auto shadow-sm py-2 d-flex align-items-center justify-content-center gap-2">
-                <i class="fa-solid fa-bolt"></i>
-                <span>Recharge via Razorpay / UPI</span>
+            <h2 class="fw-bolder text-warning my-1 font-monospace">{{ number_format($wallet->balance, 0) }} Coins</h2>
+            <div class="small text-white-50 mb-3" style="font-size: 0.75rem;">Used for student registration & certificate issuance</div>
+            <a href="{{ route('centre.wallet.topup') }}" class="btn btn-warning btn-sm fw-bold rounded-2 w-100 mt-auto shadow-sm py-2 d-flex align-items-center justify-content-center gap-2 text-dark">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>Request Coins (Cash Mode)</span>
             </a>
         </div>
     </div>
@@ -42,22 +42,22 @@
             <div class="col-6">
                 <div class="stat-card p-3 bg-white h-100 border-start border-4 border-success rounded-3 shadow-sm">
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Total Credited</div>
-                    <h4 class="fw-bold text-success my-1 font-monospace fs-5">₹{{ number_format($wallet->total_credited, 2) }}</h4>
-                    <span class="small text-muted d-none d-sm-inline" style="font-size: 0.72rem;">Approved top-up recharges</span>
+                    <h4 class="fw-bold text-success my-1 font-monospace fs-5">{{ number_format($wallet->total_credited, 0) }} Coins</h4>
+                    <span class="small text-muted d-none d-sm-inline" style="font-size: 0.72rem;">Approved cash coin requests</span>
                 </div>
             </div>
             <div class="col-6">
                 <div class="stat-card p-3 bg-white h-100 border-start border-4 border-primary rounded-3 shadow-sm">
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Total Debited</div>
-                    <h4 class="fw-bold text-dark my-1 font-monospace fs-5">₹{{ number_format($wallet->total_debited, 2) }}</h4>
-                    <span class="small text-muted d-none d-sm-inline" style="font-size: 0.72rem;">Admissions & exam fee settlements</span>
+                    <h4 class="fw-bold text-dark my-1 font-monospace fs-5">{{ number_format($wallet->total_debited, 0) }} Coins</h4>
+                    <span class="small text-muted d-none d-sm-inline" style="font-size: 0.72rem;">Admissions & certificate settlements</span>
                 </div>
             </div>
             <div class="col-6">
                 <div class="stat-card p-3 bg-white h-100 border-start border-4 border-warning rounded-3 shadow-sm">
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Pending Requests</div>
                     <h4 class="fw-bold text-warning-emphasis my-1 font-monospace fs-5">{{ $stats['pending_requests'] }}</h4>
-                    <span class="small text-muted d-none d-sm-inline" style="font-size: 0.72rem;">₹{{ number_format($stats['pending_amount'], 2) }}</span>
+                    <span class="small text-muted d-none d-sm-inline" style="font-size: 0.72rem;">{{ number_format($stats['pending_amount'], 0) }} Coins</span>
                 </div>
             </div>
             <div class="col-6">

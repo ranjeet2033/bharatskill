@@ -388,6 +388,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
 
     // Module 12: Wallet History & Ledger Adjustments
     Route::get('/wallet', [AdminWalletController::class, 'index'])->name('wallet.index');
+    Route::post('/wallet/coin-rules', [AdminWalletController::class, 'updateCoinRules'])->name('wallet.coin-rules');
     Route::get('/wallet/adjust', [AdminWalletController::class, 'adjust'])->name('wallet.adjust');
     Route::post('/wallet/adjust', [AdminWalletController::class, 'storeAdjustment'])->name('wallet.adjust.store');
     Route::post('/wallet/transactions/{transaction}/approve', [AdminWalletController::class, 'approveTransaction'])->name('wallet.transactions.approve');

@@ -286,7 +286,7 @@ class AdmissionsAndFeeWorkflowTest extends TestCase
 
         $response = $this->actingAs($this->admin)->get(route('admin.admissions.print', $admission->id));
         $response->assertStatus(200);
-        $response->assertSee('OFFICIAL STUDENT ADMISSION DOSSIER');
+        $response->assertSee('OFFICIAL STUDENT ADMISSION RECORD');
         $response->assertSee('Priya Singh');
         $response->assertSee('ROLL-WF-DOSSIER-01');
         $response->assertSee('11,000.00');

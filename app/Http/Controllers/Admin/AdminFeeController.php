@@ -12,6 +12,7 @@ use App\Models\FeeStructure;
 use App\Models\PaymentReceipt;
 use App\Models\Student;
 use App\Models\StudentFee;
+use App\Services\CoinService;
 use App\Services\FeeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -156,8 +157,13 @@ class AdminFeeController extends Controller
                 $validated['notes'] ?? null
             );
 
+            $coinsAwarded = (int) floor(((float) $validated['amount']) / 100);
+            if ($coinsAwarded > 0 && $admission->student) {
+                CoinService::awardStudentCoins($admission->student, $coinsAwarded, "Fee Payment Receipt #{$receipt->receipt_no}");
+            }
+
             return redirect()->route('admin.fees.receipt', $receipt)
-                ->with('success', "Payment of Rs. " . number_format($validated['amount'], 2) . " collected successfully. Receipt #{$receipt->receipt_no} generated.");
+                ->with('success', "Payment of Rs. " . number_format($validated['amount'], 2) . " collected successfully. Receipt #{$receipt->receipt_no} generated." . ($coinsAwarded > 0 ? " (+{$coinsAwarded} Skill Coins credited)" : ''));
         } catch (\Exception $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

@@ -30,7 +30,7 @@ class IdentityAndMultiTeacherIsolationTest extends TestCase
         $this->assertArrayHasKey('learn', $destinations);
         $this->assertArrayHasKey('verify', $destinations);
 
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
 
         $activeCentre = Centre::create([
@@ -155,7 +155,7 @@ class IdentityAndMultiTeacherIsolationTest extends TestCase
 
     public function test_two_teachers_in_same_academy_are_isolated_by_assigned_batch(): void
     {
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
 
         $academy = Centre::create([

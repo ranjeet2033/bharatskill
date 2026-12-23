@@ -87,18 +87,65 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label for="institute_seal" class="form-label small fw-bold">Official Seal / Stamp</label>
+                        <label for="institute_seal" class="form-label small fw-bold">Official Seal / Stamp (Mohar)</label>
                         <input type="file" name="institute_seal" id="institute_seal" class="form-control form-control-sm @error('institute_seal') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text small">Transparent PNG for certificates.</div>
+                        <div class="form-text small">Transparent PNG for certificates, marksheets &amp; admit cards.</div>
                         @error('institute_seal')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                         @if(!empty($settings['institute_seal']))
                             <div class="mt-2 p-2 border rounded bg-light text-center">
                                 <img src="{{ asset('storage/' . $settings['institute_seal']) }}" alt="Current Seal" class="img-fluid" style="max-height: 48px;">
-                                <div class="small text-muted mt-1 font-monospace" style="font-size: 0.7rem;">Active Stamp</div>
+                                <div class="small text-muted mt-1 font-monospace" style="font-size: 0.7rem;">Active Mohar / Stamp</div>
+                                <div class="form-check form-check-inline mt-1 mb-0">
+                                    <input class="form-check-input" type="checkbox" name="remove_institute_seal" value="1" id="remove_institute_seal">
+                                    <label class="form-check-label small text-danger" for="remove_institute_seal">Reset to default</label>
+                                </div>
                             </div>
                         @endif
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="authorized_signature" class="form-label small fw-bold">Authorized Signature (Director)</label>
+                        <input type="file" name="authorized_signature" id="authorized_signature" class="form-control form-control-sm @error('authorized_signature') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text small">PNG/JPG signature shown on certificates &amp; marksheets.</div>
+                        @error('authorized_signature')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @if(!empty($settings['authorized_signature']))
+                            <div class="mt-2 p-2 border rounded bg-light text-center">
+                                <img src="{{ asset('storage/' . $settings['authorized_signature']) }}" alt="Authorized Signature" class="img-fluid" style="max-height: 48px;">
+                                <div class="small text-muted mt-1 font-monospace" style="font-size: 0.7rem;">Active Director Signature</div>
+                                <div class="form-check form-check-inline mt-1 mb-0">
+                                    <input class="form-check-input" type="checkbox" name="remove_authorized_signature" value="1" id="remove_authorized_signature">
+                                    <label class="form-check-label small text-danger" for="remove_authorized_signature">Reset to default</label>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="exam_controller_signature" class="form-label small fw-bold">Exam Controller Signature</label>
+                        <input type="file" name="exam_controller_signature" id="exam_controller_signature" class="form-control form-control-sm @error('exam_controller_signature') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text small">PNG/JPG signature for marksheets &amp; affiliation certs.</div>
+                        @error('exam_controller_signature')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @if(!empty($settings['exam_controller_signature']))
+                            <div class="mt-2 p-2 border rounded bg-light text-center">
+                                <img src="{{ asset('storage/' . $settings['exam_controller_signature']) }}" alt="Exam Controller Signature" class="img-fluid" style="max-height: 48px;">
+                                <div class="small text-muted mt-1 font-monospace" style="font-size: 0.7rem;">Active Exam Controller Sign</div>
+                                <div class="form-check form-check-inline mt-1 mb-0">
+                                    <input class="form-check-input" type="checkbox" name="remove_exam_controller_signature" value="1" id="remove_exam_controller_signature">
+                                    <label class="form-check-label small text-danger" for="remove_exam_controller_signature">Reset to default</label>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="authorized_signatory_name" class="form-label small fw-bold">Authorized Signatory Title</label>
+                        <input type="text" name="authorized_signatory_name" id="authorized_signatory_name" class="form-control form-control-sm" value="{{ old('authorized_signatory_name', $settings['authorized_signatory_name'] ?? 'Authorised Signatory') }}" placeholder="e.g. Director / Authorised Signatory">
                     </div>
                 </div>
             </div>

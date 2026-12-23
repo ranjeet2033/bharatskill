@@ -19,26 +19,29 @@ class CoursePublicController extends Controller
             $rawCat = trim((string) $request->input('category'));
             $selectedCategory = CourseCategory::where('slug', $rawCat)->first();
 
-            if (!$selectedCategory) {
+            if ($selectedCategory) {
+                $query->where('category_id', $selectedCategory->id);
+            } else {
                 $slugLike = \Illuminate\Support\Str::slug($rawCat);
-                $selectedCategory = CourseCategory::where('status', true)
+                $matchedCategoryIds = CourseCategory::where('status', true)
                     ->where(function ($q) use ($rawCat, $slugLike) {
                         $q->where('name', 'like', "%{$rawCat}%")
                           ->orWhere('slug', 'like', "%{$slugLike}%");
                     })
-                    ->first();
-            }
+                    ->pluck('id');
 
-            if ($selectedCategory) {
-                $query->where('category_id', $selectedCategory->id);
-            } else {
-                // Fallback: match course/category text if header link uses a broad group label
-                $query->where(function ($q) use ($rawCat) {
-                    $q->where('course_name', 'like', "%{$rawCat}%")
-                      ->orWhere('course_code', 'like', "%{$rawCat}%")
-                      ->orWhere('syllabus', 'like', "%{$rawCat}%")
-                      ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$rawCat}%"));
-                });
+                if ($matchedCategoryIds->isNotEmpty()) {
+                    $selectedCategory = CourseCategory::find($matchedCategoryIds->first());
+                    $query->whereIn('category_id', $matchedCategoryIds);
+                } else {
+                    // Fallback: match course/category text if header link uses a broad group label
+                    $query->where(function ($q) use ($rawCat) {
+                        $q->where('course_name', 'like', "%{$rawCat}%")
+                          ->orWhere('course_code', 'like', "%{$rawCat}%")
+                          ->orWhere('syllabus', 'like', "%{$rawCat}%")
+                          ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$rawCat}%"));
+                    });
+                }
             }
         }
 

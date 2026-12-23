@@ -386,7 +386,7 @@ class InterconnectedPortalWorkflowTest extends TestCase
         // 1. Admin Portal Layout: contains turquoise topbar, table-responsive, pagination classes
         $resAdmin = $this->actingAs($this->superAdmin)->get(route('admin.dashboard'));
         $resAdmin->assertStatus(200);
-        $resAdmin->assertSee('dce-admin-topbar');
+        $resAdmin->assertSee('bsn-topbar');
 
         // 2. Centre Portal Layout: contains centre-header, mobile bottom bar, and wallet pill
         $resCentre = $this->actingAs($this->centreUser)->get(route('centre.dashboard'));

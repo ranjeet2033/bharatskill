@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'User Dossier - ' . $user->name . ' - BHARAT SKILLNOVA')
+@section('title', 'User Profile - ' . $user->name . ' - BHARAT SKILLNOVA')
 
 @section('content')
 <div class="container-fluid px-0">
@@ -134,7 +134,7 @@
                                 {{ $user->assignedCentre->city }}, {{ $user->assignedCentre->state ? $user->assignedCentre->state->name : 'India' }}
                             </div>
                             <a href="{{ route('admin.centres.show', $user->assignedCentre) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Centre Dossier
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Centre Profile
                             </a>
                         </div>
                     @elseif($user->role === 'super_admin' || $user->role === 'admin')
@@ -152,7 +152,7 @@
                 <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
                     <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
                         <h5 class="fw-bold text-dark mb-0">
-                            <i class="fa-solid fa-graduation-cap me-2 text-primary"></i> Linked Student Dossier
+                            <i class="fa-solid fa-graduation-cap me-2 text-primary"></i> Linked Student Profile
                         </h5>
                     </div>
                     <div class="card-body p-4">
@@ -161,7 +161,7 @@
                             <div class="small text-muted font-monospace mb-1">Roll No: {{ $user->student->roll_no }}</div>
                             <div class="small text-muted font-monospace mb-3">Reg No: {{ $user->student->registration_no }}</div>
                             <a href="{{ route('admin.students.show', $user->student) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open Student Dossier
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open Student Profile
                             </a>
                         </div>
                     </div>

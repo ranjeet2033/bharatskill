@@ -10,6 +10,7 @@ use App\Models\PaymentReceipt;
 use App\Models\Setting;
 use App\Models\StudentFee;
 use App\Models\SystemNotification;
+use App\Services\CoinService;
 use App\Services\PaymentGatewayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -70,18 +71,22 @@ class StudentFeeController extends Controller
         $gatewayMode = Setting::get('payment_gateway_mode', 'sandbox');
         $razorpayKeyId = PaymentGatewayService::getPublicKey();
         $isSandbox = PaymentGatewayService::isSandbox();
+        $onlinePaymentEnabled = CoinService::isOnlinePaymentEnabled();
+        $coinBalance = (int) ($student->coin_balance ?? 0);
 
         return view('student.fees.pay', compact(
-            'student', 
-            'admission', 
-            'totalFees', 
-            'totalPaid', 
-            'totalDues', 
-            'nextInstallment', 
-            'suggestedAmount', 
+            'student',
+            'admission',
+            'totalFees',
+            'totalPaid',
+            'totalDues',
+            'nextInstallment',
+            'suggestedAmount',
             'gatewayMode',
             'razorpayKeyId',
-            'isSandbox'
+            'isSandbox',
+            'onlinePaymentEnabled',
+            'coinBalance'
         ));
     }
 
@@ -91,6 +96,11 @@ class StudentFeeController extends Controller
      */
     public function initiatePayment(Request $request)
     {
+        if (!CoinService::isOnlinePaymentEnabled()) {
+            return response()->json([
+                'error' => 'Online payment is disabled. Please pay in Cash at your Authorized Academy counter to get an official receipt and earn Skill Coins.',
+            ], 422);
+        }
         $student = $this->getStudent();
         $admission = $this->getActiveAdmission($student);
 
@@ -129,6 +139,9 @@ class StudentFeeController extends Controller
      */
     public function verifyPayment(Request $request)
     {
+        if (!CoinService::isOnlinePaymentEnabled()) {
+            return redirect()->route('student.fees')->with('error', 'Online payment is disabled. Fees are collected in Cash at your Academy.');
+        }
         $student = $this->getStudent();
         $admission = $this->getActiveAdmission($student);
 

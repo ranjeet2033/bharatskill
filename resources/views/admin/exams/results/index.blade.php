@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Examination Results & Marksheets')
 
@@ -197,7 +197,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <a href="{{ route('admin.exams.results.show', $res) }}" class="btn btn-sm btn-outline-info" title="View Detailed Marksheet">
-                                    <i class="fa-solid fa-eye me-1"></i> Dossier
+                                    <i class="fa-solid fa-eye me-1"></i> Record
                                 </a>
                             </td>
                         </tr>

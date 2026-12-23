@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admission Dossier - {{ $admission->student?->roll_no ?? $admission->id }} - {{ $admission->student?->full_name ?? 'Candidate' }}</title>
+    <title>Admission Record - {{ $admission->student?->roll_no ?? $admission->id }} - {{ $admission->student?->full_name ?? 'Candidate' }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -46,7 +46,7 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Back to Admissions
         </a>
         <span class="badge bg-primary px-3 py-2 font-monospace fs-6">ADM: {{ $admission->id }}</span>
-        <span class="text-white small fw-bold">OFFICIAL STUDENT ADMISSION DOSSIER (A4 Portrait)</span>
+        <span class="text-white small fw-bold">OFFICIAL STUDENT Admission Record (A4 Portrait)</span>
     </div>
     <div class="d-flex gap-2">
         <button onclick="window.print()" class="btn btn-primary px-4 fw-bold shadow-sm" style="background-color: #2563eb; border-color: #2563eb;">

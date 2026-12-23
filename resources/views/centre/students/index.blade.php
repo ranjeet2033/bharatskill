@@ -1,4 +1,4 @@
-@extends('layouts.centre')
+﻿@extends('layouts.centre')
 
 @section('title', 'Students Directory - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
@@ -142,7 +142,7 @@
                                 <ul class="dropdown-menu dropdown-menu-end shadow" style="z-index: 1050;">
                                     <li>
                                         <a class="dropdown-item py-2" href="{{ route('centre.students.show', $student->id) }}">
-                                            <i class="fa-solid fa-eye text-primary me-2"></i>Full Profile Dossier
+                                            <i class="fa-solid fa-eye text-primary me-2"></i>Full Profile
                                         </a>
                                     </li>
                                     <li>

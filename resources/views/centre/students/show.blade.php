@@ -1,6 +1,6 @@
-@extends('layouts.centre')
+﻿@extends('layouts.centre')
 
-@section('title', 'Student Profile Dossier - ' . $student->full_name . ' | ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
+@section('title', 'Student Profile - ' . $student->full_name . ' | ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">

@@ -1,4 +1,4 @@
-@extends('layouts.centre')
+﻿@extends('layouts.centre')
 
 @section('title', 'Centre Profile & Settings - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))
 
@@ -29,9 +29,9 @@
 </div>
 
 <div class="row g-3 g-md-4">
-    <!-- Left Column: Read-Only Dossier & Change Password -->
+    <!-- Left Column: Read-Only Record & Change Password -->
     <div class="col-lg-8">
-        <!-- Centre Profile Dossier (Read-Only) -->
+        <!-- Centre Profile (Read-Only) -->
         <div class="card border-0 rounded-3 shadow-sm mb-3 mb-md-4">
             <div class="card-header bg-white py-2 py-md-3 border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold mb-0 text-dark">

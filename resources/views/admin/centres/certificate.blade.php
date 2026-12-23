@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -40,7 +40,7 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.centres.show', $centre) }}" class="btn btn-sm btn-outline-light">
-                <i class="fa-solid fa-arrow-left me-1"></i> Back to Dossier
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Record
             </a>
             <button onclick="window.print()" class="btn btn-sm btn-warning fw-bold text-dark px-3">
                 <i class="fa-solid fa-print me-1"></i> Print / Save A4 PDF

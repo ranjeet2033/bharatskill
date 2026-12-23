@@ -67,8 +67,8 @@ class AdminWalletModuleTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get(route('admin.wallet.index'));
         $response->assertStatus(200);
-        $response->assertSee('Franchise Wallet & Ledger History', false);
-        $response->assertSee('Circulating Balance', false);
+        $response->assertSee('SkillNova Coin Wallet', false);
+        $response->assertSee('Coins', false);
     }
 
     public function test_admin_can_view_adjust_page(): void

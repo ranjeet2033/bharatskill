@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Edit Student - ' . $student->full_name . ' - BHARAT SKILLNOVA')
 
@@ -12,7 +12,7 @@
                 <li class="breadcrumb-item active" aria-current="page">Edit Student</li>
             </ol>
         </nav>
-        <h3 class="fw-bold mb-0 text-dark">Edit Student Dossier</h3>
+        <h3 class="fw-bold mb-0 text-dark">Edit Student Profile</h3>
         <p class="text-muted small mb-0">Modify information for <strong class="text-primary">{{ $student->full_name }}</strong> (Roll: {{ $student->roll_no }})</p>
     </div>
     <div class="d-flex gap-2">

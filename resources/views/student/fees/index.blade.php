@@ -11,10 +11,13 @@
             </h4>
             <div class="text-muted small">Course fee ledger, installment dues and payment history</div>
         </div>
-        <div class="d-flex flex-wrap gap-2 align-self-start align-self-sm-auto">
+        <div class="d-flex flex-wrap gap-2 align-self-start align-self-sm-auto align-items-center">
+            <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fw-bold" style="border-radius:6px;">
+                <i class="fa-solid fa-coins text-warning me-1"></i> Skill Coins: {{ number_format($student->coin_balance ?? 0) }}
+            </span>
             @if($totalDues > 0)
                 <a href="{{ route('student.fees.pay') }}" class="btn btn-primary rounded-2 px-3 py-2 btn-sm shadow-sm fw-semibold">
-                    <i class="fa-solid fa-credit-card me-1"></i> Pay Dues
+                    <i class="fa-solid fa-money-bill-wave me-1"></i> Cash Payment Info
                 </a>
             @endif
             <a href="{{ route('student.fees.history') }}" class="btn btn-outline-secondary rounded-2 px-3 py-2 btn-sm fw-semibold">

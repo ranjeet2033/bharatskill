@@ -19,7 +19,7 @@ class RolesAndFranchiseWorkflowTest extends TestCase
 
     public function test_all_seven_panels_and_login_landings_work_with_strict_permissions(): void
     {
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'New Delhi', 'status' => true]);
 
         $centre = Centre::create([
@@ -50,9 +50,10 @@ class RolesAndFranchiseWorkflowTest extends TestCase
         ];
 
         $users = [];
+        $suffix = uniqid();
         foreach ($roles as $role => $expectedLanding) {
             $users[$role] = User::factory()->create([
-                'email'     => "{$role}@bharatskillnova.com",
+                'email'     => "{$role}.{$suffix}@bharatskillnova.com",
                 'password'  => Hash::make($password),
                 'role'      => $role,
                 'centre_id' => in_array($role, ['franchise_owner', 'centre', 'staff']) ? $centre->id : null,
@@ -95,7 +96,7 @@ class RolesAndFranchiseWorkflowTest extends TestCase
     {
         Storage::fake('public');
 
-        $state = State::create(['name' => 'Maharashtra', 'code' => 'MH', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Maharashtra'], ['name' => 'Maharashtra', 'code' => 'MH', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'Pune', 'status' => true]);
 
         $superAdmin = User::factory()->create([

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Study Materials Management')
 
@@ -209,7 +209,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('admin.materials.show', $mat) }}" class="btn btn-outline-info" title="Preview Dossier">
+                                    <a href="{{ route('admin.materials.show', $mat) }}" class="btn btn-outline-info" title="Preview Record">
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
                                     <a href="{{ route('admin.materials.edit', $mat) }}" class="btn btn-outline-secondary" title="Edit Material">

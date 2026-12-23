@@ -14,16 +14,13 @@
                 </ol>
             </nav>
             <h2 class="h4 fw-bold mb-0 text-dark">
-                <i class="fa-solid fa-wallet text-primary me-2"></i>Franchise Wallet & Ledger History
+                <i class="fa-solid fa-coins text-warning me-2"></i>SkillNova Coin Wallet &amp; Cash Ledger
             </h2>
-            <p class="text-muted small mb-0">Verify franchise UPI recharge requests with payment screenshots & UTRs, approve wallet credits, and audit ledger transactions.</p>
+            <p class="text-muted small mb-0">Verify Cash Coin requests, configure Coin conversion &amp; deduction rules, and audit academy coin transactions.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.settings.index') }}#admin_upi_id" class="btn btn-outline-secondary shadow-sm">
-                <i class="fa-solid fa-qrcode me-1"></i> Configure UPI / QR
-            </a>
             <a href="{{ route('admin.wallet.adjust') }}" class="btn btn-primary shadow-sm">
-                <i class="fa-solid fa-scale-balanced me-1"></i> Manual Ledger Adjustment
+                <i class="fa-solid fa-scale-balanced me-1"></i> Issue / Deduct Coins (Cash)
             </a>
         </div>
     </div>
@@ -49,13 +46,13 @@
             <div class="card border-0 shadow-sm rounded-3 h-100 bg-white border-start border-4 border-primary">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-bold text-uppercase">Circulating Balance</span>
+                        <span class="text-muted small fw-bold text-uppercase">Circulating Coins</span>
                         <div class="rounded-circle bg-primary bg-opacity-10 p-2 text-primary">
-                            <i class="fa-solid fa-wallet"></i>
+                            <i class="fa-solid fa-coins"></i>
                         </div>
                     </div>
-                    <h3 class="h4 fw-bold text-dark mb-0">₹{{ number_format($stats['total_circulating_balance'], 2) }}</h3>
-                    <div class="text-muted small mt-1">Total active franchise funds</div>
+                    <h3 class="h4 fw-bold text-dark mb-0">{{ number_format($stats['total_circulating_balance'], 0) }} Coins</h3>
+                    <div class="text-muted small mt-1">Active academy coin balance</div>
                 </div>
             </div>
         </div>
@@ -69,8 +66,8 @@
                             <i class="fa-solid fa-arrow-down-left text-success"></i>
                         </div>
                     </div>
-                    <h3 class="h4 fw-bold text-success mb-0">₹{{ number_format($stats['total_lifetime_credited'], 2) }}</h3>
-                    <div class="text-muted small mt-1">Total credited into centres</div>
+                    <h3 class="h4 fw-bold text-success mb-0">{{ number_format($stats['total_lifetime_credited'], 0) }} Coins</h3>
+                    <div class="text-muted small mt-1">Total coins issued via Cash</div>
                 </div>
             </div>
         </div>
@@ -84,8 +81,8 @@
                             <i class="fa-solid fa-arrow-up-right text-danger"></i>
                         </div>
                     </div>
-                    <h3 class="h4 fw-bold text-danger mb-0">₹{{ number_format($stats['total_lifetime_debited'], 2) }}</h3>
-                    <div class="text-muted small mt-1">Deducted for admissions & kits</div>
+                    <h3 class="h4 fw-bold text-danger mb-0">{{ number_format($stats['total_lifetime_debited'], 0) }} Coins</h3>
+                    <div class="text-muted small mt-1">Deducted for admissions &amp; certificates</div>
                 </div>
             </div>
         </div>
@@ -94,19 +91,56 @@
             <div class="card border-0 shadow-sm rounded-3 h-100 bg-white border-start border-4 border-warning">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-bold text-uppercase">Pending Top-ups</span>
+                        <span class="text-muted small fw-bold text-uppercase">Pending Cash Requests</span>
                         <div class="rounded-circle bg-warning bg-opacity-10 p-2 text-warning">
                             <i class="fa-solid fa-clock"></i>
                         </div>
                     </div>
                     <h3 class="h4 fw-bold text-warning mb-0">
-                        {{ $stats['pending_recharge_count'] }} <span class="fs-6 fw-normal text-muted">(₹{{ number_format($stats['pending_recharge_amount'], 2) }})</span>
+                        {{ $stats['pending_recharge_count'] }} <span class="fs-6 fw-normal text-muted">({{ number_format($stats['pending_recharge_amount'], 0) }} Coins)</span>
                     </h3>
-                    <div class="text-muted small mt-1">Awaiting Admin Verification</div>
+                    <div class="text-muted small mt-1">Awaiting Cash Verification</div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Coin System Rules & Cash Mode Configuration -->
+    @if(isset($coinRules))
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-sliders text-primary me-2"></i>Coin System Rules &amp; Cash-Only Mode</h5>
+                <small class="text-muted">Online payments are <strong>Disabled (Cash Mode Active)</strong>. Configure Coin rate and optional Coin deductions.</small>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">CASH + COIN MODE ACTIVE</span>
+        </div>
+        <div class="card-body p-3">
+            <form action="{{ route('admin.wallet.coin-rules') }}" method="POST" class="row g-3 align-items-end">
+                @csrf
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">1 Coin = ₹</label>
+                    <input type="number" step="0.1" min="0.1" name="coin_rate_inr" class="form-control form-control-sm" value="{{ $coinRules['coin_rate_inr'] }}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small fw-bold">Coins / Admission</label>
+                    <input type="number" min="0" name="coin_cost_admission" class="form-control form-control-sm" value="{{ $coinRules['admission'] }}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small fw-bold">Coins / Certificate</label>
+                    <input type="number" min="0" name="coin_cost_certificate" class="form-control form-control-sm" value="{{ $coinRules['certificate'] }}">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold">Coins / Exam</label>
+                    <input type="number" min="0" name="coin_cost_exam" class="form-control form-control-sm" value="{{ $coinRules['exam'] }}">
+                </div>
+                <div class="col-12 col-md-2 d-grid">
+                    <button type="submit" class="btn btn-sm btn-primary fw-semibold">Save Rules</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 
     <!-- PENDING RECHARGE REQUESTS VERIFICATION QUEUE -->
     @if(isset($pendingRequests) && $pendingRequests->count() > 0)

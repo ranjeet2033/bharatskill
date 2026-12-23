@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Course;
+use App\Models\CourseCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -12,9 +13,14 @@ class CourseFactory extends Factory
 
     public function definition(): array
     {
+        $cat = CourseCategory::first() ?? CourseCategory::create([
+            'name' => 'Computer & IT',
+            'slug' => 'computer-it-' . fake()->unique()->numberBetween(100, 999),
+            'status' => true,
+        ]);
         $name = fake()->unique()->words(3, true) . ' Course';
         return [
-            'category_id' => 1,
+            'category_id' => $cat->id,
             'course_code' => 'DCE-' . fake()->unique()->numberBetween(100, 999),
             'course_name' => ucwords($name),
             'slug' => Str::slug($name),

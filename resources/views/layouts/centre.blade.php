@@ -183,6 +183,66 @@
             padding: 1.15rem 1.25rem;
         }
 
+        /* Unified Executive Buttons, Page Header & Breadcrumbs */
+        .centre-content-wrapper .container-fluid > .d-flex:first-child,
+        .centre-content-wrapper > .d-flex:first-child {
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-left: 4px solid #0B3D91;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 18px !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+        }
+        .centre-content-wrapper .card-header {
+            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            font-family: 'Poppins', 'Inter', sans-serif;
+            color: #0B3D91;
+        }
+        .centre-content-wrapper .table thead th,
+        .centre-content-wrapper .table-custom thead th {
+            background: #f1f5ff !important;
+            color: #0B3D91 !important;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 2px solid #dbe3ef !important;
+        }
+        .centre-content-wrapper .table-hover tbody tr:hover {
+            background-color: #f8fbff;
+        }
+        .centre-content-wrapper .btn:not(.btn-close) {
+            border-radius: 6px !important;
+            font-weight: 600;
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.38rem;
+            transition: all 0.18s ease;
+        }
+        .centre-content-wrapper .btn-primary {
+            background: linear-gradient(180deg, #0e4ab0 0%, #0B3D91 100%);
+            border-color: #0B3D91;
+            box-shadow: 0 3px 10px rgba(11, 61, 145, 0.2);
+        }
+        .centre-content-wrapper .breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 0.76rem;
+        }
+        .centre-content-wrapper .breadcrumb a {
+            text-decoration: none;
+            font-weight: 600;
+            color: #0B3D91;
+        }
+
         /* Form controls inside cards */
         .card .form-control,
         .card .form-select,
@@ -695,6 +755,192 @@
             margin-bottom: 2px;
         }
 
+        /* ==============================================================
+           DARK MODE SUPPORT (html[data-mode="dark"])
+           ============================================================== */
+        html[data-mode="dark"] body,
+        html[data-mode="dark"] .centre-wrapper,
+        html[data-mode="dark"] .centre-content-wrapper {
+            background-color: #0b1120 !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .card,
+        html[data-mode="dark"] .stat-card,
+        html[data-mode="dark"] .card > .card-header,
+        html[data-mode="dark"] .card-header,
+        html[data-mode="dark"] .card-header.bg-white,
+        html[data-mode="dark"] .card-header.bg-light,
+        html[data-mode="dark"] .card-footer,
+        html[data-mode="dark"] .list-group-item,
+        html[data-mode="dark"] .modal-content {
+            background: #111c32 !important;
+            background-color: #111c32 !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .card-header,
+        html[data-mode="dark"] .card > .card-header {
+            background: #16223b !important;
+            background-color: #16223b !important;
+        }
+        html[data-mode="dark"] .bg-white,
+        html[data-mode="dark"] .bg-light,
+        html[data-mode="dark"] .bg-body,
+        html[data-mode="dark"] [style*="background: #fff"],
+        html[data-mode="dark"] [style*="background:#fff"],
+        html[data-mode="dark"] [style*="background-color: #fff"] {
+            background: #16223b !important;
+            background-color: #16223b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .centre-content-wrapper > .d-flex.flex-wrap.justify-content-between,
+        html[data-mode="dark"] .centre-content-wrapper > div > .d-flex.flex-wrap.justify-content-between {
+            background: #111c32 !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .text-dark:not(.btn-warning):not(.btn-info):not(.bg-warning),
+        html[data-mode="dark"] .text-black,
+        html[data-mode="dark"] .text-black-50,
+        html[data-mode="dark"] .text-body,
+        html[data-mode="dark"] .centre-content-wrapper label,
+        html[data-mode="dark"] .centre-content-wrapper .form-label,
+        html[data-mode="dark"] .centre-content-wrapper h1,
+        html[data-mode="dark"] .centre-content-wrapper h2,
+        html[data-mode="dark"] .centre-content-wrapper h3,
+        html[data-mode="dark"] .centre-content-wrapper h4,
+        html[data-mode="dark"] .centre-content-wrapper h5,
+        html[data-mode="dark"] .centre-content-wrapper h6 {
+            color: #f1f5f9 !important;
+        }
+        html[data-mode="dark"] .centre-content-wrapper .btn-outline-dark,
+        html[data-mode="dark"] .centre-content-wrapper .btn-outline-secondary,
+        html[data-mode="dark"] .centre-content-wrapper .btn-light {
+            background-color: #16223b !important;
+            color: #e2e8f0 !important;
+            border-color: #475569 !important;
+        }
+        html[data-mode="dark"] .centre-content-wrapper .btn-outline-dark:hover,
+        html[data-mode="dark"] .centre-content-wrapper .btn-outline-secondary:hover {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        html[data-mode="dark"] .btn-warning,
+        html[data-mode="dark"] .btn-warning.text-dark,
+        html[data-mode="dark"] .badge.bg-warning {
+            color: #0f172a !important;
+        }
+        html[data-mode="dark"] .text-muted,
+        html[data-mode="dark"] .text-secondary {
+            color: #94a3b8 !important;
+        }
+        html[data-mode="dark"] .table,
+        html[data-mode="dark"] .table > :not(caption) > * > *,
+        html[data-mode="dark"] .table td,
+        html[data-mode="dark"] .table tbody tr,
+        html[data-mode="dark"] .table-custom,
+        html[data-mode="dark"] .table-custom td,
+        html[data-mode="dark"] .table-custom tbody tr {
+            --bs-table-bg: #111c32 !important;
+            --bs-table-color: #e2e8f0 !important;
+            background-color: #111c32 !important;
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .table thead,
+        html[data-mode="dark"] .table thead tr,
+        html[data-mode="dark"] .table thead th,
+        html[data-mode="dark"] .table-light th,
+        html[data-mode="dark"] .table-custom thead,
+        html[data-mode="dark"] .table-custom thead tr,
+        html[data-mode="dark"] .table-custom thead th {
+            --bs-table-bg: #16223b !important;
+            background-color: #16223b !important;
+            color: #93c5fd !important;
+            border-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .table td span:not(.badge),
+        html[data-mode="dark"] .table td div:not(.badge),
+        html[data-mode="dark"] .table td small,
+        html[data-mode="dark"] .table-custom td span:not(.badge),
+        html[data-mode="dark"] .table-custom td div:not(.badge),
+        html[data-mode="dark"] .table-custom td small {
+            color: #cbd5e1 !important;
+        }
+        html[data-mode="dark"] .table td .badge.bg-primary-subtle,
+        html[data-mode="dark"] .table-custom td .badge.bg-primary-subtle {
+            background-color: rgba(59, 130, 246, 0.2) !important;
+            color: #93c5fd !important;
+        }
+        html[data-mode="dark"] .table td .badge.bg-success-subtle,
+        html[data-mode="dark"] .table-custom td .badge.bg-success-subtle {
+            background-color: rgba(16, 185, 129, 0.2) !important;
+            color: #6ee7b7 !important;
+        }
+        html[data-mode="dark"] .table td .badge.bg-secondary-subtle,
+        html[data-mode="dark"] .table-custom td .badge.bg-secondary-subtle {
+            background-color: rgba(148, 163, 184, 0.2) !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .table td .badge.bg-info-subtle,
+        html[data-mode="dark"] .table-custom td .badge.bg-info-subtle {
+            background-color: rgba(14, 165, 233, 0.2) !important;
+            color: #7dd3fc !important;
+        }
+        html[data-mode="dark"] .table td .text-dark,
+        html[data-mode="dark"] .table td a:not(.btn),
+        html[data-mode="dark"] .table-custom td .text-dark,
+        html[data-mode="dark"] .table-custom td a:not(.btn) {
+            color: #93c5fd !important;
+        }
+        html[data-mode="dark"] .badge.bg-light,
+        html[data-mode="dark"] .badge.bg-white,
+        html[data-mode="dark"] .badge.text-dark:not(.bg-warning):not(.bg-info) {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+            border-color: #334155 !important;
+        }
+        html[data-mode="dark"] .badge.bg-warning {
+            color: #0f172a !important;
+        }
+        html[data-mode="dark"] .table thead th,
+        html[data-mode="dark"] .table-light th {
+            background-color: #16223b !important;
+            color: #93c5fd !important;
+            border-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .form-control,
+        html[data-mode="dark"] .form-select,
+        html[data-mode="dark"] .input-group-text {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        html[data-mode="dark"] .form-control::placeholder {
+            color: #64748b !important;
+        }
+        html[data-mode="dark"] .dropdown-menu {
+            background-color: #111c32 !important;
+            border: 1px solid #1e293b !important;
+        }
+        html[data-mode="dark"] .dropdown-item {
+            color: #e2e8f0 !important;
+        }
+        html[data-mode="dark"] .dropdown-item:hover {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        html[data-mode="dark"] .centre-mobile-bottom-bar {
+            background-color: #0f172a !important;
+            border-top-color: #1e293b !important;
+        }
+        html[data-mode="dark"] .centre-mobile-bottom-bar .bottom-nav-item {
+            color: #94a3b8 !important;
+        }
+        html[data-mode="dark"] .centre-mobile-bottom-bar .bottom-nav-item.active {
+            color: #38bdf8 !important;
+        }
+
         .centre-mobile-bottom-bar .bottom-nav-item.active {
             color: var(--centre-cyan);
             background-color: #f0f9ff;
@@ -969,7 +1215,7 @@
                     <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" 
                          alt="{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}" 
                          class="rounded bg-white p-1 flex-shrink-0 centre-header-logo" 
-                         style="height: 34px; width: auto; object-fit: contain;">
+                         style="height: 44px; width: auto; object-fit: contain;">
                     <div class="overflow-hidden lh-1">
                         <div class="centre-brand-title text-white text-truncate">
                             {{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}
@@ -990,10 +1236,10 @@
             <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
                 @if(!auth()->user()?->isStaff())
                 <!-- Quick Wallet Pill with Direct Top-up Shortcut -->
-                <a href="{{ route('centre.wallet.index') }}" class="wallet-pill" title="Franchise Available Wallet Balance">
-                    <i class="fa-solid fa-wallet text-warning"></i>
-                    <span class="d-none d-sm-inline fw-semibold text-white-50">Wallet:</span>
-                    <span class="fw-bold text-white">₹{{ number_format($walletBalance, 0) }}</span>
+                <a href="{{ route('centre.wallet.index') }}" class="wallet-pill" title="Academy Coin Balance">
+                    <i class="fa-solid fa-coins text-warning"></i>
+                    <span class="d-none d-sm-inline fw-semibold text-white-50">Coins:</span>
+                    <span class="fw-bold text-white">{{ number_format($walletBalance, 0) }}</span>
                 </a>
                 @endif
 
@@ -1003,6 +1249,11 @@
                         <i class="fa-solid fa-user-plus me-1"></i>New Admission
                     </a>
                 </div>
+
+                <!-- Light/Dark Theme Toggle -->
+                <button type="button" class="btn btn-sm btn-outline-light rounded-2 px-2" id="centreModeToggle" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                </button>
 
                 <!-- Centre Director Dropdown -->
                 <div class="dropdown">
@@ -1066,7 +1317,7 @@
                     <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" 
                          alt="{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }}" 
                          class="rounded bg-white p-1" 
-                         style="height: 32px; width: auto;">
+                         style="height: 40px; width: auto;">
                     <div class="text-white fw-bold small">FRANCHISE MENU</div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-light rounded-circle" id="centreSidebarCloseBtn" style="width: 32px; height: 32px; padding: 0;">
@@ -1096,13 +1347,13 @@
                 <!-- Wallet Quick Topup Block inside Sidebar -->
                 <div class="centre-sidebar-profile-text mt-3 pt-2 border-top border-white-50 border-opacity-10 d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-white-50" style="font-size: 0.72rem;">WALLET BALANCE</div>
+                        <div class="text-white-50" style="font-size: 0.72rem;">ACADEMY COINS</div>
                         <div class="fw-bold text-warning font-monospace" style="font-size: 1.05rem;">
-                            ₹{{ number_format($walletBalance, 2) }}
+                            <i class="fa-solid fa-coins me-1"></i>{{ number_format($walletBalance, 0) }} Coins
                         </div>
                     </div>
                     <a href="{{ route('centre.wallet.topup') }}" class="btn btn-xs btn-outline-warning text-warning py-1 px-2 rounded small" style="font-size: 0.72rem;">
-                        <i class="fa-solid fa-plus me-1"></i>Top-up
+                        <i class="fa-solid fa-plus me-1"></i>Request
                     </a>
                 </div>
             </div>
@@ -1221,12 +1472,12 @@
                     <span>Outstanding Dues</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('centre.wallet.index') ? 'active' : '' }}" href="{{ route('centre.wallet.index') }}">
-                    <i class="fa-solid fa-wallet"></i>
-                    <span>Wallet & Ledger</span>
+                    <i class="fa-solid fa-coins"></i>
+                    <span>Coin Wallet &amp; Ledger</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('centre.wallet.topup') ? 'active' : '' }}" href="{{ route('centre.wallet.topup') }}">
                     <i class="fa-solid fa-circle-plus"></i>
-                    <span>Top-up Requests</span>
+                    <span>Request Coins (Cash)</span>
                 </a>
 
                 <!-- Group 7: Support & Operations -->
@@ -1442,6 +1693,18 @@
             }
             checkCentreTableScrollHints();
             window.addEventListener('resize', checkCentreTableScrollHints);
+
+            // Light / Dark Mode Toggle (synced across all panels)
+            const savedMode = localStorage.getItem('bsn_admin_mode') || 'light';
+            document.documentElement.setAttribute('data-mode', savedMode);
+            const centreModeToggle = document.getElementById('centreModeToggle');
+            if (centreModeToggle) {
+                centreModeToggle.addEventListener('click', function () {
+                    const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-mode', next);
+                    localStorage.setItem('bsn_admin_mode', next);
+                });
+            }
 
             // Auto-dismiss alert notifications after 5 seconds
             setTimeout(function () {

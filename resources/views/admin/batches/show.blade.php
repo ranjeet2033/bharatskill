@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', $batch->batch_name . ' - BHARAT SKILLNOVA ERP')
 
@@ -12,7 +12,7 @@
                 <li class="breadcrumb-item active" aria-current="page">{{ $batch->batch_name }}</li>
             </ol>
         </nav>
-        <h3 class="fw-bold mb-0 text-dark">Batch Dossier & Schedule</h3>
+        <h3 class="fw-bold mb-0 text-dark">Batch Details & Schedule</h3>
         <p class="text-muted small mb-0">Shift timings, student roster, daily attendance logs, and curriculum progress.</p>
     </div>
     <div class="d-flex gap-2">

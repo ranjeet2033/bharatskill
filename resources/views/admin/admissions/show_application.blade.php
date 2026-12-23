@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Review Application - ' . $application->application_no . ' - BHARAT SKILLNOVA')
 
@@ -26,7 +26,7 @@
 </div>
 
 <div class="row g-4">
-    <!-- Left Column: Applicant Dossier -->
+    <!-- Left Column: Applicant Profile -->
     <div class="col-lg-7">
         <div class="card dce-table-card mb-4 border-top border-4 border-info">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
@@ -167,7 +167,7 @@
                             <div class="font-monospace text-secondary small">Reg No: {{ $application->convertedStudent->registration_no }}</div>
                         </div>
                         <a href="{{ route('admin.students.show', $application->convertedStudent->id) }}" class="btn btn-primary w-100 shadow-sm">
-                            <i class="fa-solid fa-id-badge me-1"></i> Open Student Dossier
+                            <i class="fa-solid fa-id-badge me-1"></i> Open Student Profile
                         </a>
                     @endif
                 </div>
@@ -231,7 +231,7 @@
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Approval Remarks (Optional)</label>
-                            <textarea name="remarks" rows="2" class="form-control" placeholder="Optional notes for enrolment dossier"></textarea>
+                            <textarea name="remarks" rows="2" class="form-control" placeholder="Optional notes for enrolment Record"></textarea>
                         </div>
 
                         <button type="submit" class="btn btn-success w-100 py-2 shadow-sm fw-semibold">

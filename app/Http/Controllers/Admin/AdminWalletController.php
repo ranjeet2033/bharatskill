@@ -7,6 +7,8 @@ use App\Models\AuditLog;
 use App\Models\Centre;
 use App\Models\CentreWallet;
 use App\Models\CentreWalletTransaction;
+use App\Models\Setting;
+use App\Services\CoinService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +71,13 @@ class AdminWalletController extends Controller
             ->latest('id')
             ->get();
 
-        return view('admin.wallet.index', compact('transactions', 'stats', 'centres', 'pendingRequests'));
+        $coinRules = [
+            'coin_rate_inr'          => CoinService::coinRateInr(),
+            'online_payment_enabled' => CoinService::isOnlinePaymentEnabled(),
+            ...CoinService::getCoinCosts(),
+        ];
+
+        return view('admin.wallet.index', compact('transactions', 'stats', 'centres', 'pendingRequests', 'coinRules'));
     }
 
     public function adjust()
@@ -268,5 +276,23 @@ class AdminWalletController extends Controller
         ];
 
         return view('admin.wallet.statement', compact('centre', 'transactions', 'stats'));
+    }
+
+    public function updateCoinRules(Request $request)
+    {
+        $validated = $request->validate([
+            'coin_rate_inr'         => 'required|numeric|min:0.1|max:1000',
+            'coin_cost_admission'   => 'required|integer|min:0|max:100000',
+            'coin_cost_certificate' => 'required|integer|min:0|max:100000',
+            'coin_cost_exam'        => 'required|integer|min:0|max:100000',
+        ]);
+
+        foreach ($validated as $key => $val) {
+            Setting::set($key, (string) $val);
+        }
+
+        AuditLog::record('coin_rules_updated', null, null, $validated);
+
+        return back()->with('success', 'Coin conversion rate and deduction rules updated successfully!');
     }
 }

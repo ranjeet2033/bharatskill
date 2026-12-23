@@ -192,111 +192,16 @@ class AdminDownloadModuleTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_view_orders_index_with_strict_accounting(): void
+    public function test_retired_admin_download_order_routes_are_disabled(): void
     {
-        // Completed Order
-        Order::create([
-            'order_no'        => 'ORD-TEST-COMP-01',
-            'centre_id'       => $this->centre->id,
-            'item_type'       => 'kit',
-            'item_name'       => '50 Sets Student Welcome Kit',
-            'amount'          => 7500.00,
-            'payment_status'  => 'completed',
-            'payment_method'  => 'online',
-            'transaction_ref' => 'TXN-ORD-001',
-        ]);
-
-        // Pending Order
-        Order::create([
-            'order_no'        => 'ORD-TEST-PEND-01',
-            'centre_id'       => $this->centre->id,
-            'item_type'       => 'certificates',
-            'item_name'       => '100 Certificate Blank Sheets',
-            'amount'          => 3000.00,
-            'payment_status'  => 'pending',
-            'payment_method'  => 'upi',
-        ]);
-
-        $response = $this->actingAs($this->admin)->get(route('admin.downloads.orders'));
-        $response->assertStatus(200);
-        $response->assertSee('Resource & Franchise Orders', false);
-        $response->assertSee('ORD-TEST-COMP-01');
-        $response->assertSee('ORD-TEST-PEND-01');
-    }
-
-    public function test_admin_can_view_create_order_page(): void
-    {
-        $response = $this->actingAs($this->admin)->get(route('admin.downloads.orders.create'));
-        $response->assertStatus(200);
-        $response->assertSee('Log Resource / Kit Order', false);
-    }
-
-    public function test_admin_can_log_new_order(): void
-    {
-        $payload = [
-            'centre_id'       => $this->centre->id,
-            'item_type'       => 'stationery',
-            'item_name'       => 'Promotional Flex Banners & Flyers Pack',
-            'amount'          => 4500.00,
-            'payment_status'  => 'completed',
-            'payment_method'  => 'bank_transfer',
-            'transaction_ref' => 'NEFT-20261017001',
-            'notes'           => 'Dispatch via DTDC courier.',
-        ];
-
-        $response = $this->actingAs($this->admin)->post(route('admin.downloads.orders.store'), $payload);
-        $response->assertRedirect(route('admin.downloads.orders'));
-
-        $this->assertDatabaseHas('orders', [
-            'centre_id'       => $this->centre->id,
-            'item_type'       => 'stationery',
-            'item_name'       => 'Promotional Flex Banners & Flyers Pack',
-            'amount'          => 4500.00,
-            'payment_status'  => 'completed',
-            'transaction_ref' => 'NEFT-20261017001',
-        ]);
-    }
-
-    public function test_admin_can_view_order_dossier(): void
-    {
-        $order = Order::create([
-            'order_no'        => 'ORD-TEST-DOSSIER',
-            'centre_id'       => $this->centre->id,
-            'item_type'       => 'kit',
-            'item_name'       => 'Sample Kit Test',
-            'amount'          => 2500.00,
-            'payment_status'  => 'pending',
-            'payment_method'  => 'wallet',
-        ]);
-
-        $response = $this->actingAs($this->admin)->get(route('admin.downloads.orders.show', $order));
-        $response->assertStatus(200);
-        $response->assertSee('ORD-TEST-DOSSIER');
-        $response->assertSee('Sample Kit Test');
-        $response->assertSee('Order Particulars');
-    }
-
-    public function test_admin_can_update_order_payment_status(): void
-    {
-        $order = Order::create([
-            'order_no'        => 'ORD-TEST-UPDATE-STATUS',
-            'centre_id'       => $this->centre->id,
-            'item_type'       => 'certificates',
-            'item_name'       => 'Certificate Blank Order',
-            'amount'          => 1800.00,
-            'payment_status'  => 'pending',
-            'payment_method'  => 'upi',
-        ]);
-
-        $response = $this->actingAs($this->admin)->post(route('admin.downloads.orders.status', $order), [
-            'payment_status' => 'completed',
-            'notes'          => 'UPI payment received and confirmed.',
-        ]);
-
-        $response->assertRedirect();
-
-        $order->refresh();
-        $this->assertEquals('completed', $order->payment_status);
-        $this->assertStringContainsString('UPI payment received', $order->notes);
+        foreach ([
+            'admin.downloads.orders',
+            'admin.downloads.orders.create',
+            'admin.downloads.orders.store',
+            'admin.downloads.orders.show',
+            'admin.downloads.orders.status',
+        ] as $routeName) {
+            $this->assertFalse(\Illuminate\Support\Facades\Route::has($routeName), "Retired route {$routeName} must not be registered.");
+        }
     }
 }

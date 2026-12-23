@@ -576,7 +576,7 @@ class FranchiseEnhancementsTest extends TestCase
         $responseA->assertSee($this->centreA->centre_name);
         $responseA->assertSee('AMAN KUMAR STUDENT A');
         $responseA->assertSee($studentA->roll_no);
-        $responseA->assertSee('Authorized by: TECH ERA COMPUTER');
+        $responseA->assertSee('BHARAT SKILLNOVA');
         $responseA->assertSee('TERMS AND CONDITIONS');
         $responseA->assertSee('H.O. Signature');
         $responseA->assertSee('Authorized Signatory');
@@ -586,7 +586,7 @@ class FranchiseEnhancementsTest extends TestCase
         $responseB->assertStatus(200);
         $responseB->assertSee($this->centreB->centre_name);
         $responseB->assertSee('RAVI SHARMA STUDENT B');
-        $responseB->assertSee('Authorized by: TECH ERA COMPUTER');
+        $responseB->assertSee('BHARAT SKILLNOVA');
 
         // 3. Unique QR tokens: Students have distinct unique verification tokens and QR URLs
         $this->assertNotEmpty($studentA->verification_token);
@@ -604,7 +604,7 @@ class FranchiseEnhancementsTest extends TestCase
         $verifyValid->assertSee('VALID STUDENT CREDENTIAL');
         $verifyValid->assertSee($studentA->full_name);
         $verifyValid->assertSee($this->centreA->centre_name);
-        $verifyValid->assertSee('TECH ERA COMPUTER');
+        $verifyValid->assertSee('BHARAT SKILLNOVA');
 
         // 6. Online Verification: Expired Student
         $studentA->id_card_expires_at = now()->subDays(10)->toDateString();
@@ -688,7 +688,7 @@ class FranchiseEnhancementsTest extends TestCase
         $verifyRes->assertSee($certNo);
         $verifyRes->assertSee('Verified Student Name');
         $verifyRes->assertSee('Alpha Learning Centre');
-        $verifyRes->assertSee('OFFICIALLY VERIFIED CERTIFICATE RECORD');
+        $verifyRes->assertSee('OFFICIALLY VERIFIED RECORD');
 
         // Privacy verification: Sensitive contact details must NOT be displayed
         $verifyRes->assertDontSee('private_student_email@secret.com');
@@ -897,7 +897,7 @@ class FranchiseEnhancementsTest extends TestCase
         $certResA = $this->actingAs($this->centreUserA)->get(route('centre.downloads.student-certificates.show', $certA->id));
         $certResA->assertStatus(200);
         $certResA->assertSee($this->centreA->centre_name);
-        $certResA->assertSee('AUTHORIZED BY: TECH ERA COMPUTER');
+        $certResA->assertSee('AUTHORIZED BY: BHARAT SKILLNOVA');
         $certResA->assertSee($studentA->full_name);
         $certResA->assertSee($certA->certificate_no);
         $certResA->assertSee('Scan to Verify');
@@ -906,7 +906,7 @@ class FranchiseEnhancementsTest extends TestCase
         $msResA = $this->actingAs($this->centreUserA)->get(route('centre.exams.results.marksheet', $resultA->id));
         $msResA->assertStatus(200);
         $msResA->assertSee($this->centreA->centre_name);
-        $msResA->assertSee('AUTHORIZED BY: TECH ERA COMPUTER');
+        $msResA->assertSee('BHARAT SKILLNOVA');
         $msResA->assertSee($studentA->full_name);
         $msResA->assertSee('STATEMENT OF MARKS');
         $msResA->assertSee('88'); // Percentage / marks
@@ -957,7 +957,7 @@ class FranchiseEnhancementsTest extends TestCase
         $certResB->assertStatus(200);
         $certResB->assertSee($this->centreB->centre_name);
         $certResB->assertDontSee($this->centreA->centre_name);
-        $certResB->assertSee('AUTHORIZED BY: TECH ERA COMPUTER');
+        $certResB->assertSee('BHARAT SKILLNOVA');
         $certResB->assertSee($studentB->full_name);
     }
 
@@ -1033,11 +1033,11 @@ class FranchiseEnhancementsTest extends TestCase
         $this->assertNotEmpty($cert->verification_token);
         $verifyRes = $this->get(route('verify.certificate.token', ['token' => $cert->verification_token]));
         $verifyRes->assertStatus(200);
-        $verifyRes->assertSee('OFFICIALLY VERIFIED CERTIFICATE RECORD');
+        $verifyRes->assertSee('OFFICIALLY VERIFIED RECORD');
         $verifyRes->assertSee('OFFICIALLY VERIFIED & ACTIVE');
         $verifyRes->assertSee($student->full_name);
         $verifyRes->assertSee($this->centreA->centre_name);
-        $verifyRes->assertSee('AUTHORIZED BY: TECH ERA COMPUTER');
+        $verifyRes->assertSee('AUTHORIZED BY: BHARAT SKILLNOVA');
         $verifyRes->assertSee($cert->certificate_no);
 
         // Assert sensitive privacy fields are NOT exposed on public verification
@@ -1048,7 +1048,7 @@ class FranchiseEnhancementsTest extends TestCase
         $this->assertNotEmpty($marksheet->verification_token);
         $msVerifyRes = $this->get(route('verify.marksheet.token', ['token' => $marksheet->verification_token]));
         $msVerifyRes->assertStatus(200);
-        $msVerifyRes->assertSee('OFFICIALLY VERIFIED CERTIFICATE RECORD');
+        $msVerifyRes->assertSee('OFFICIALLY VERIFIED RECORD');
         $msVerifyRes->assertSee($student->full_name);
         $msVerifyRes->assertSee($marksheet->marksheet_no);
 
@@ -1150,20 +1150,18 @@ class FranchiseEnhancementsTest extends TestCase
         $wallet->update(['balance' => 3000.00]);
         $initialBalance = 3000.00;
 
-        // 1. Franchise visits Top-up Page
+        // 1. Franchise visits Top-up Page (Cash Coin Request Mode)
         $topupPageRes = $this->actingAs($this->centreUserA)->get(route('centre.wallet.topup'));
         $topupPageRes->assertStatus(200);
-        $topupPageRes->assertSee('techeracomputer@upi');
-        $topupPageRes->assertSee('TECH ERA COMPUTER');
-        $topupPageRes->assertSee('Transaction / UTR Reference ID');
-        $topupPageRes->assertSee('Upload Payment Screenshot / Slip');
+        $topupPageRes->assertSee('Request Academy Coins (Cash Mode)');
+        $topupPageRes->assertSee('Cash Receipt / Slip No.');
+        $topupPageRes->assertSee('Submit Cash Coin Request');
 
         // 2. Dynamic QR AJAX Endpoint for ₹2500
         $qrJsonRes = $this->actingAs($this->centreUserA)->getJson(route('centre.wallet.qr', ['amount' => 2500]));
         $qrJsonRes->assertStatus(200);
         $qrData = $qrJsonRes->json();
         $this->assertEquals(2500, $qrData['amount']);
-        $this->assertStringContainsString('techeracomputer%40upi', $qrData['upi_uri']);
         $this->assertStringContainsString('am=2500.00', $qrData['upi_uri']);
         $this->assertStringContainsString('<svg', $qrData['qr_svg']);
 

@@ -61,7 +61,7 @@ class AuthAndManagementTest extends TestCase
         // Access dashboard
         $dashResponse = $this->actingAs($superAdmin)->get('/admin/dashboard');
         $dashResponse->assertStatus(200);
-        $dashResponse->assertSee('Super Admin Executive Dashboard');
+        $dashResponse->assertSee('Platform Hub');
     }
 
     public function test_centre_manager_can_login_and_access_centre_dashboard(): void

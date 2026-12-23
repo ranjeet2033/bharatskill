@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', $course->course_name . ' (' . $course->course_code . ') - BHARAT SKILLNOVA')
 
@@ -12,7 +12,7 @@
                 <li class="breadcrumb-item active" aria-current="page">{{ $course->course_code }}</li>
             </ol>
         </nav>
-        <h3 class="fw-bold mb-0 text-dark">Course Curriculum Dossier</h3>
+        <h3 class="fw-bold mb-0 text-dark">Course Curriculum</h3>
         <p class="text-muted small mb-0">Standardized course outline, pricing schedule, batches, and active student admissions.</p>
     </div>
     <div class="d-flex gap-2">

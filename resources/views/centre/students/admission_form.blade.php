@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admission Dossier - {{ $student->full_name }} ({{ $student->registration_no }})</title>
+    <title>Admission Record - {{ $student->full_name }} ({{ $student->registration_no }})</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -46,7 +46,7 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Back to Student Profile
         </a>
         <span class="badge bg-primary px-3 py-2 font-monospace fs-6">REG: {{ $student->registration_no }}</span>
-        <span class="text-white small fw-bold">OFFICIAL STUDENT ADMISSION DOSSIER</span>
+        <span class="text-white small fw-bold">OFFICIAL STUDENT Admission Record</span>
     </div>
     <div class="d-flex gap-2">
         @if($student->verification_url)

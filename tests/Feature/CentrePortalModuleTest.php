@@ -152,7 +152,7 @@ class CentrePortalModuleTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee($this->centreA->centre_name);
         $response->assertSee($this->centreA->centre_code);
-        $response->assertSee('5,000.00'); // Wallet balance
+        $response->assertSee('5,000 Coins'); // Coin balance
         $response->assertSee('Admitted Students');
         $response->assertSee('Active Batches');
     }
@@ -345,7 +345,7 @@ class CentrePortalModuleTest extends TestCase
         // Admission Form
         $resForm = $this->actingAs($this->centreUserA)->get(route('centre.students.admission-form', $student->id));
         $resForm->assertStatus(200);
-        $resForm->assertSee('OFFICIAL STUDENT ADMISSION DOSSIER');
+        $resForm->assertSee('OFFICIAL STUDENT ADMISSION RECORD');
         $resForm->assertSee('Pooja Kumari');
     }
 
@@ -749,6 +749,7 @@ class CentrePortalModuleTest extends TestCase
 
     public function test_centre_can_initiate_and_verify_online_wallet_recharge_via_razorpay(): void
     {
+        \App\Models\Setting::set('online_payment_enabled', '1');
         \App\Models\Setting::set('payment_gateway_mode', 'sandbox');
         \App\Models\Setting::set('razorpay_key_id', 'rzp_test_sample_key');
         \App\Models\Setting::set('razorpay_key_secret', 'test_secret_abc123');
@@ -823,7 +824,7 @@ class CentrePortalModuleTest extends TestCase
         $response->assertSee('CERTIFICATE OF AUTHORIZED STUDY CENTRE');
         $response->assertSee($this->centreA->centre_name);
         $response->assertSee($this->centreA->centre_code);
-        $response->assertSee($this->centreA->director_name);
+        $response->assertSee(strtoupper($this->centreA->director_name));
     }
 
     public function test_centre_director_can_open_support_ticket_and_post_reply(): void
@@ -876,10 +877,39 @@ class CentrePortalModuleTest extends TestCase
         $resTicket->assertStatus(403);
 
         // Receipt of Centre B
+        $studentOfB = Student::create([
+            'centre_id' => $this->centreB->id,
+            'registration_no' => 'BSN/2026/' . $this->centreB->centre_code . '/998',
+            'roll_no' => 'BSN26' . rand(10000, 99999),
+            'full_name' => 'Fee Victim Student B',
+            'father_name' => 'Father B',
+            'dob' => '2004-03-10',
+            'gender' => 'male',
+            'mobile' => '9876500001',
+            'state_id' => $this->state->id,
+            'district_id' => $this->district->id,
+            'city' => 'Gaya',
+            'address' => 'Gaya Road',
+            'pincode' => '823001',
+            'status' => 'enrolled',
+        ]);
+
+        $admissionOfB = Admission::create([
+            'student_id' => $studentOfB->id,
+            'centre_id' => $this->centreB->id,
+            'course_id' => $this->course->id,
+            'admission_date' => now()->toDateString(),
+            'course_fee' => 7500.00,
+            'discount_amount' => 0.00,
+            'net_fee' => 7500.00,
+            'total_paid' => 0.00,
+            'status' => 'active',
+        ]);
+
         $feePaymentOfB = FeePayment::create([
             'receipt_no' => 'RCP-2026-' . $this->centreB->id . '-9999',
-            'student_id' => 1,
-            'admission_id' => 1,
+            'student_id' => $studentOfB->id,
+            'admission_id' => $admissionOfB->id,
             'centre_id' => $this->centreB->id,
             'amount' => 5000.00,
             'payment_mode' => 'cash',
@@ -889,8 +919,8 @@ class CentrePortalModuleTest extends TestCase
         $receiptOfB = PaymentReceipt::create([
             'fee_payment_id' => $feePaymentOfB->id,
             'receipt_no' => 'RCP-2026-' . $this->centreB->id . '-9999',
-            'student_id' => 1,
-            'admission_id' => 1,
+            'student_id' => $studentOfB->id,
+            'admission_id' => $admissionOfB->id,
             'centre_id' => $this->centreB->id,
             'amount' => 5000.00,
             'payment_mode' => 'cash',

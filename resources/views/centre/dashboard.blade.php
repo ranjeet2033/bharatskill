@@ -24,11 +24,11 @@
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <div class="p-3 rounded-3 bg-white bg-opacity-10 backdrop-blur d-inline-block text-start" style="min-width: 200px;">
-                    <div class="small text-white-50 text-uppercase fw-semibold mb-1">Available Wallet</div>
-                    <div class="fs-3 fw-bold text-warning mb-2">₹{{ number_format($stats['wallet_balance'], 2) }}</div>
-                    <a href="{{ route('centre.wallet.topup') }}" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill w-100">
-                        <i class="fa-solid fa-plus-circle me-1"></i>Recharge Wallet
+                <div class="p-3 rounded-3 bg-white bg-opacity-10 backdrop-blur d-inline-block text-start" style="min-width: 210px;">
+                    <div class="small text-white-50 text-uppercase fw-semibold mb-1">Academy Coin Balance</div>
+                    <div class="fs-3 fw-bold text-warning mb-2"><i class="fa-solid fa-coins me-1"></i>{{ number_format($stats['wallet_balance'], 0) }} Coins</div>
+                    <a href="{{ route('centre.wallet.topup') }}" class="btn btn-sm btn-warning text-dark fw-bold rounded-2 w-100">
+                        <i class="fa-solid fa-plus-circle me-1"></i>Request Coins (Cash)
                     </a>
                 </div>
             </div>
@@ -37,10 +37,10 @@
 </div>
 
 <!-- Quick Statistics KPI Grid -->
-<div class="row g-2.5 g-sm-3 mb-4">
+<div class="row g-2 g-sm-3 mb-4">
     <!-- Landing Page Leads -->
     <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card p-2.5 p-sm-3 h-100 border-start border-4 border-danger">
+        <div class="stat-card p-2 p-sm-3 h-100 border-start border-4 border-danger">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Landing Leads</div>
@@ -63,7 +63,7 @@
 
     <!-- Total Students -->
     <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card p-2.5 p-sm-3 h-100 border-start border-4 border-primary">
+        <div class="stat-card p-2 p-sm-3 h-100 border-start border-4 border-primary">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Admitted Students</div>
@@ -81,7 +81,7 @@
 
     <!-- Active Batches -->
     <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card p-2.5 p-sm-3 h-100 border-start border-4 border-info">
+        <div class="stat-card p-2 p-sm-3 h-100 border-start border-4 border-info">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.68rem;">Active Batches</div>

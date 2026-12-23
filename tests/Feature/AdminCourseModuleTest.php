@@ -98,7 +98,7 @@ class AdminCourseModuleTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee($course->course_code);
         $response->assertSee($course->course_name);
-        $response->assertSee('Course Curriculum Dossier');
+        $response->assertSee('Course Curriculum');
     }
 
     public function test_admin_can_update_course(): void

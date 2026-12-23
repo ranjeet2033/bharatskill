@@ -24,7 +24,7 @@ class CrossPanelModuleAuditTest extends TestCase
 
     public function test_all_cross_panel_workflows_and_ui_actions(): void
     {
-        $state = State::create(['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
+        $state = State::firstOrCreate(['name' => 'Delhi'], ['name' => 'Delhi', 'code' => 'DL', 'status' => true]);
         $district = District::create(['state_id' => $state->id, 'name' => 'Central Delhi', 'status' => true]);
 
         $owner = User::factory()->create(['role' => 'franchise_owner', 'is_active' => true]);

@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Enquiry Dossier #' . $enquiry->id)
+@section('title', 'Enquiry Details #' . $enquiry->id)
 
 @section('content')
 <div class="container-fluid px-0">

@@ -9,6 +9,7 @@ use App\Models\FeePayment;
 use App\Models\PaymentReceipt;
 use App\Models\Student;
 use App\Models\StudentFee;
+use App\Services\CoinService;
 use App\Services\FeeService;
 use App\Services\NotificationDispatchService;
 use Illuminate\Http\Request;
@@ -125,8 +126,13 @@ class CentreFeeController extends Controller
             $validated['notes'] ?? "Collected by Centre [{$centre->centre_code}]"
         );
 
+        $coinsAwarded = (int) floor(((float) $validated['amount']) / 100);
+        if ($coinsAwarded > 0 && $admission->student) {
+            CoinService::awardStudentCoins($admission->student, $coinsAwarded, "Cash Fee Payment Receipt #{$receipt->receipt_no}");
+        }
+
         return redirect()->route('centre.fees.receipt', $receipt->id)
-            ->with('success', "Fee of ₹" . number_format($receipt->amount, 2) . " received successfully. Receipt No: {$receipt->receipt_no}.");
+            ->with('success', "Fee of ₹" . number_format($receipt->amount, 2) . " received successfully. Receipt No: {$receipt->receipt_no}." . ($coinsAwarded > 0 ? " (+{$coinsAwarded} Skill Coins credited)" : ''));
     }
 
     public function receipt($receipt)

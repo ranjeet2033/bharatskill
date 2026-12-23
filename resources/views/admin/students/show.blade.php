@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Student Profile - ' . $student->full_name . ' - BHARAT SKILLNOVA ERP')
 
@@ -13,7 +13,7 @@
                 <li class="breadcrumb-item active" aria-current="page">{{ $student->roll_no }}</li>
             </ol>
         </nav>
-        <h3 class="fw-bold mb-0 text-dark">Student Dossier</h3>
+        <h3 class="fw-bold mb-0 text-dark">Student Profile</h3>
         <p class="text-muted small mb-0">Complete academic, financial, attendance and certification records.</p>
     </div>
     <div class="d-flex gap-2">
@@ -24,7 +24,7 @@
             <i class="fa-solid fa-pen me-1"></i> Edit Profile
         </a>
         <button onclick="window.print()" class="btn btn-outline-secondary btn-sm px-3 shadow-sm">
-            <i class="fa-solid fa-print me-1"></i> Print Dossier
+            <i class="fa-solid fa-print me-1"></i> Print Record
         </button>
         <a href="{{ route('admin.students.index') }}" class="btn btn-light btn-sm px-3 shadow-sm border">
             <i class="fa-solid fa-arrow-left me-1"></i> Back to Roster
