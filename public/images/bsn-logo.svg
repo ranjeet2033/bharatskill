@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110" fill="none">
+  <!-- Left & Right Open Book Pages (Tricolour: Orange & Green) -->
+  <path d="M58 92 C42 82, 22 78, 8 82 L14 66 C28 63, 45 68, 58 78 Z" fill="#FF8A00"/>
+  <path d="M58 98 C40 89, 20 86, 4 91 L9 78 C24 74, 42 78, 58 88 Z" fill="#0F9D58"/>
+  <path d="M62 92 C78 82, 98 78, 112 82 L106 66 C92 63, 75 68, 62 78 Z" fill="#FF8A00"/>
+  <path d="M62 98 C80 89, 100 86, 116 91 L111 78 C96 74, 78 78, 62 88 Z" fill="#0F9D58"/>
+  <!-- Scholar Figure Reaching for Star (Primary Blue #0B3D91) -->
+  <path d="M60 76 C52 62, 42 52, 34 40 L46 34 C52 44, 57 52, 60 60 C66 46, 76 32, 88 22 L95 28 C82 40, 70 58, 60 76 Z" fill="#0B3D91"/>
+  <!-- Graduation Cap -->
+  <polygon points="60,14 40,24 60,33 80,24" fill="#0B3D91"/>
+  <path d="M47 28 L47 36 C47 40, 73 40, 73 36 L73 28 L60 34 Z" fill="#0B3D91"/>
+  <circle cx="60" cy="37" r="7" fill="#0B3D91"/>
+  <!-- Orange Star -->
+  <polygon points="94,10 96.5,16 103,16.5 98,20.5 99.5,27 94,23.5 88.5,27 90,20.5 85,16.5 91.5,16" fill="#FF8A00"/>
+</svg>

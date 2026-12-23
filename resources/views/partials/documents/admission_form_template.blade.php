@@ -1,0 +1,1064 @@
+﻿@php
+    $adm = $admission ?? ($student?->admissions?->first() ?? null);
+    $stu = $student ?? ($adm?->student ?? null);
+    $crs = $course ?? ($adm?->course ?? ($stu?->course ?? null));
+    $cnt = $centre ?? ($adm?->centre ?? ($stu?->centre ?? null));
+    $btc = $batch ?? ($adm?->batch ?? null);
+
+    // Fallback student admission date
+    $admDate = $adm?->admission_date 
+        ? $adm->admission_date->format('d-m-Y') 
+        : ($stu?->created_at ? $stu->created_at->format('d-m-Y') : date('d-m-Y'));
+
+    $dobFormatted = $stu?->dob ? $stu->dob->format('d-m-Y') : 'N/A';
+
+    // Unique Verification URL & Real Vector SVG QR Code
+    $qrUrl = $stu ? $stu->verification_url : route('verify.admission');
+    $qrSvg = \App\Services\QrCodeService::generateSvg($qrUrl, 120);
+
+    // Dynamic Franchise Branding
+    $franchiseName = $cnt?->centre_name ?? 'BHARAT SKILLNOVA INSTITUTE';
+    $franchiseAddress = $cnt?->address ?? (($cnt?->city ?? 'Sasbahana, Sheikhpura') . ', ' . ($cnt?->state?->name ?? 'Bihar'));
+    $franchiseLogo = $cnt?->centre_logo_url ?? asset('images/bsn-logo.png');
+    $techEraLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
+    $masterSeal = asset('images/bsn-logo.png');
+    $masterSignature = asset('images/deepak-kumar-signature.png');
+    $parentFoundation = 'BHARAT SKILLNOVA DEVELOPMENT MISSION';
+    $cinNumber = 'U85499BR2026OPC090202';
+    $regOffice = $instituteSettings['corporate_address'] ?? 'New Delhi, India';
+    $helplinePhone = $instituteSettings['contact_phone'] ?? '9162384660';
+    $officialEmail = $instituteSettings['official_email'] ?? 'info@bharatskillnova.com';
+    $websiteUrl = $instituteSettings['website'] ?? 'www.bharatskillnova.com';
+
+    // Fee Ledger Calculations
+    $courseFee = (float) ($adm?->course_fee ?: ($crs?->default_course_fee ?: 0));
+    $regFee = (float) ($adm?->registration_fee ?: ($crs?->registration_fee ?: 0));
+    $discount = (float) ($adm?->discount_amount ?: 0);
+    $netFee = (float) ($adm?->net_fee ?: max(0, ($courseFee + $regFee - $discount)));
+    $totalPaid = (float) ($adm?->total_paid ?: ($adm?->paid_amount ?: 0));
+    $balanceDue = max(0, $netFee - $totalPaid);
+@endphp
+
+<div class="adm-outer-sheet">
+    <!-- MASTER ORNATE FRAME -->
+    <div class="adm-gold-frame">
+        <div class="adm-inner-frame">
+
+            <!-- CORNER GEOMETRIC ORNAMENTS -->
+            <div class="adm-corner adm-corner-tl"></div>
+            <div class="adm-corner adm-corner-tr"></div>
+            <div class="adm-corner adm-corner-bl"></div>
+            <div class="adm-corner adm-corner-br"></div>
+
+            <!-- WATERMARK EMBLEM -->
+            <div class="adm-watermark-bg">
+                <img src="{{ $techEraLogo }}" alt="Bharat SkillNova Watermark" class="adm-watermark-img">
+            </div>
+
+            <div class="adm-main-content">
+
+                <!-- 1. HEADER SECTION (Brand, Logo & Accreditations) -->
+                <div class="adm-header-grid">
+                    <!-- Left: Franchise Logo -->
+                    <div class="adm-logo-box">
+                        <img src="{{ $franchiseLogo }}" 
+                             alt="{{ $franchiseName }}" 
+                             class="adm-franchise-logo" 
+                             onerror="this.onerror=null;this.src='{{ asset('images/bsn-logo.png') }}';">
+                    </div>
+
+                    <!-- Center: Franchise Name & Legal Info -->
+                    <div class="adm-brand-box">
+                        <div class="adm-brand-title-row">
+                            <h1 class="adm-title-franchise">{{ $franchiseName }}</h1>
+                            <span class="adm-tagline-script">Learn &amp; Grow</span>
+                        </div>
+
+                        <div class="adm-legal-text">
+                            <div class="fw-bold">Run under: {{ $parentFoundation }}</div>
+                            <div class="adm-cin-line">
+                                <strong>CIN :- {{ $cinNumber }}</strong> &nbsp;&bull;&nbsp; 
+                                
+                            </div>
+                        </div>
+
+                        <!-- Fixed Non-Editable Main Admin Authorization Banner -->
+                        <div class="adm-auth-badge">
+                            <i class="fa-solid fa-shield-halved me-1 text-warning"></i>
+                            AUTHORIZED BY: BHARAT SKILLNOVA
+                        </div>
+                    </div>
+
+                    <!-- Right: Empty spacer for alignment symmetry -->
+                    <div class="adm-header-spacer"></div>
+                </div>
+
+                <!-- 2. TITLE BANNER -->
+                <div class="adm-title-banner-wrap">
+                    <div class="adm-title-badge">
+                        OFFICIAL STUDENT ADMISSION DOSSIER &amp; ENROLMENT FORM
+                    </div>
+                </div>
+
+                <!-- 3. TOP META STRIP & STUDENT PHOTO -->
+                <div class="adm-top-meta-grid">
+                    <div class="adm-meta-fields">
+                        <div class="adm-meta-pill-box">
+                            <div class="adm-meta-item">
+                                <span class="adm-lbl">Registration No.:</span>
+                                <strong class="adm-val font-monospace text-dark">{{ $stu?->registration_no ?? 'DCE/2026/0001' }}</strong>
+                            </div>
+                            <div class="adm-meta-item">
+                                <span class="adm-lbl">Roll Number:</span>
+                                <strong class="adm-val font-monospace text-primary">{{ $stu?->roll_no ?? 'Under Process' }}</strong>
+                            </div>
+                            <div class="adm-meta-item">
+                                <span class="adm-lbl">Admission Date:</span>
+                                <strong class="adm-val">{{ $admDate }}</strong>
+                            </div>
+                            <div class="adm-meta-item">
+                                <span class="adm-lbl">Academic Session:</span>
+                                <strong class="adm-val">{{ $stu?->academic_session ?? date('Y') . '-' . (date('Y') + 1) }}</strong>
+                            </div>
+                            <div class="adm-meta-item">
+                                <span class="adm-lbl">Centre Code:</span>
+                                <strong class="adm-val font-monospace">{{ $cnt?->centre_code ?? 'MAIN-101' }}</strong>
+                            </div>
+                            <div class="adm-meta-item">
+                                <span class="adm-lbl">Enrolment Status:</span>
+                                <span class="badge bg-success-subtle text-success fw-bold px-2 py-0.5 border border-success-subtle">
+                                    <i class="fa-solid fa-circle-check me-1"></i>VERIFIED &amp; APPROVED
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Passport Photo -->
+                    <div class="adm-photo-col">
+                        <div class="adm-photo-frame">
+                            @if(!empty($stu?->photo_url))
+                                <img src="{{ $stu->photo_url }}" alt="{{ $stu->full_name }}" class="adm-student-photo" onerror="this.onerror=null;this.src='https://placehold.co/110x140?text=Passport+Photo';">
+                            @elseif(!empty($stu?->photo_path) && file_exists(public_path('uploads/' . $stu->photo_path)))
+                                <img src="{{ asset('uploads/' . $stu->photo_path) }}" alt="{{ $stu->full_name }}" class="adm-student-photo">
+                            @else
+                                <div class="adm-photo-placeholder">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                    <span>Affix Photo</span>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. SECTION 1: CANDIDATE PERSONAL PARTICULARS -->
+                <div class="adm-section-box">
+                    <div class="adm-section-title">
+                        <i class="fa-solid fa-id-card me-1 text-primary"></i> 1. Candidate Personal Particulars
+                    </div>
+                    <table class="adm-data-table">
+                        <tr>
+                            <td class="adm-td-lbl">Full Name of Student</td>
+                            <td class="adm-td-val fw-bold text-uppercase text-dark">{{ $stu?->full_name ?? 'CANDIDATE NAME' }}</td>
+                            <td class="adm-td-lbl">Father's / Guardian's Name</td>
+                            <td class="adm-td-val fw-bold text-uppercase">{{ $stu?->father_name ?? 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="adm-td-lbl">Mother's Name</td>
+                            <td class="adm-td-val text-uppercase">{{ $stu?->mother_name ?? 'N/A' }}</td>
+                            <td class="adm-td-lbl">Date of Birth (D.O.B.)</td>
+                            <td class="adm-td-val font-monospace">{{ $dobFormatted }}</td>
+                        </tr>
+                        <tr>
+                            <td class="adm-td-lbl">Gender</td>
+                            <td class="adm-td-val text-capitalize">{{ $stu?->gender ?? 'Male' }}</td>
+                            <td class="adm-td-lbl">Highest Qualification</td>
+                            <td class="adm-td-val">{{ $stu?->highest_qualification ?? 'Secondary / Higher Secondary' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="adm-td-lbl">Mobile Number</td>
+                            <td class="adm-td-val font-monospace">{{ $stu?->mobile ?? 'N/A' }}</td>
+                            <td class="adm-td-lbl">Email Address</td>
+                            <td class="adm-td-val font-monospace text-primary">{{ $stu?->email ?? 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="adm-td-lbl">Complete Address</td>
+                            <td colspan="3" class="adm-td-val">
+                                {{ $stu?->address ?? 'N/A' }}, 
+                                {{ $stu?->city ?? '' }}, 
+                                {{ $stu?->district?->name ?? '' }}, 
+                                {{ $stu?->state?->name ?? '' }} - 
+                                <strong class="font-monospace">{{ $stu?->pincode ?? '' }}</strong>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- 5. SECTION 2: ACADEMIC & COURSE ENROLMENT DETAILS -->
+                <div class="adm-section-box">
+                    <div class="adm-section-title">
+                        <i class="fa-solid fa-graduation-cap me-1 text-primary"></i> 2. Academic &amp; Course Enrolment Particulars
+                    </div>
+                    <table class="adm-data-table">
+                        <tr>
+                            <td class="adm-td-lbl">Enrolled Course Name</td>
+                            <td colspan="3" class="adm-td-val fw-bold text-primary text-uppercase">
+                                {{ $crs?->course_name ?? 'ADVANCE DIPLOMA IN COMPUTER APPLICATION' }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="adm-td-lbl">Course Code</td>
+                            <td class="adm-td-val font-monospace fw-bold">{{ $crs?->course_code ?? 'ADCA' }}</td>
+                            <td class="adm-td-lbl">Prescribed Duration</td>
+                            <td class="adm-td-val fw-bold">{{ $crs?->duration ?? '12 Months' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="adm-td-lbl">Allocated Batch / Schedule</td>
+                            <td class="adm-td-val">
+                                @if($btc)
+                                    <strong>{{ $btc->batch_name }}</strong> ({{ $btc->start_time }} - {{ $btc->end_time }})
+                                @else
+                                    <span class="text-muted">General Morning / Evening Regular Session</span>
+                                @endif
+                            </td>
+                            <td class="adm-td-lbl">Authorised Study Centre</td>
+                            <td class="adm-td-val fw-bold text-danger text-uppercase">
+                                {{ $franchiseName }}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- 6. SECTION 3: FEE SCHEDULE & FINANCIAL LEDGER -->
+                <div class="adm-section-box">
+                    <div class="adm-section-title">
+                        <i class="fa-solid fa-receipt me-1 text-primary"></i> 3. Official Fee Schedule &amp; Financial Ledger
+                    </div>
+                    <table class="adm-fee-table">
+                        <thead>
+                            <tr>
+                                <th>Course Fee</th>
+                                <th>Registration Fee</th>
+                                <th>Scholarship / Discount</th>
+                                <th class="text-primary">Net Total Payable</th>
+                                <th class="text-success">Paid Amount</th>
+                                <th class="text-danger">Balance Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Course Fee" class="font-monospace">₹{{ number_format($courseFee, 2) }}</td>
+                                <td data-label="Registration Fee" class="font-monospace">₹{{ number_format($regFee, 2) }}</td>
+                                <td data-label="Scholarship / Discount" class="font-monospace text-muted">₹{{ number_format($discount, 2) }}</td>
+                                <td data-label="Net Total Payable" class="font-monospace fw-bold text-primary">₹{{ number_format($netFee, 2) }}</td>
+                                <td data-label="Paid Amount" class="font-monospace fw-bold text-success">₹{{ number_format($totalPaid, 2) }}</td>
+                                <td data-label="Balance Due" class="font-monospace fw-bold text-danger">₹{{ number_format($balanceDue, 2) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 7. SECTION 4: STUDENT UNDERTAKING & DECLARATION -->
+                <div class="adm-declaration-box">
+                    <div class="adm-dec-heading">Applicant Undertaking &amp; Declaration:</div>
+                    <p class="adm-dec-text">
+                        I hereby declare that the particulars furnished above are true and complete to the best of my knowledge and belief. I agree to abide by the rules, regulations, attendance norms, and code of conduct of <strong>{{ $franchiseName }}</strong> and central directives authorized by <strong>BHARAT SKILLNOVA</strong>. I understand that any false information may lead to the cancellation of my admission.
+                    </p>
+                </div>
+
+                <!-- 8. SECURITY, ACCREDITATIONS & SIGNATURES FOOTER -->
+                <div class="adm-footer-section">
+
+                    <div class="adm-sign-grid">
+                        
+                        <!-- Left: Real Dynamic Vector QR Code -->
+                        <div class="adm-qr-cell">
+                            <div class="adm-qr-box">
+                                {!! $qrSvg !!}
+                            </div>
+                            <div class="adm-qr-caption">Scan to Verify</div>
+                        </div>
+
+                        <!-- Signatures: Student, Centre, and Head Office -->
+                        <div class="adm-sig-item">
+                            @if(!empty($stu?->signature_url))
+                                <div class="adm-sig-box">
+                                    <img src="{{ $stu->signature_url }}" alt="Candidate Signature" class="adm-sig-img" style="filter: contrast(1.45) brightness(1.2);">
+                                </div>
+                            @elseif(!empty($stu?->signature_path) && file_exists(public_path('uploads/' . $stu->signature_path)))
+                                <div class="adm-sig-box">
+                                    <img src="{{ asset('uploads/' . $stu->signature_path) }}" alt="Candidate Signature" class="adm-sig-img" style="filter: contrast(1.45) brightness(1.2);">
+                                </div>
+                            @else
+                                <div class="adm-sig-box"></div>
+                            @endif
+                            <div class="adm-sig-line"></div>
+                            <div class="adm-sig-lbl">Candidate Signature</div>
+                            <div class="adm-sig-sub">{{ $stu?->full_name ?? 'Student' }}</div>
+                        </div>
+
+                        <div class="adm-sig-item">
+                            <div class="adm-seal-wrap">
+                                <img src="{{ $masterSeal }}" alt="Bharat SkillNova Official Seal" class="adm-verified-seal-img">
+                            </div>
+                            <div class="adm-sig-line"></div>
+                            <div class="adm-sig-lbl">Centre Director Seal &amp; Sign</div>
+                            <div class="adm-sig-sub">{{ $franchiseName }}</div>
+                        </div>
+
+                        <div class="adm-sig-item">
+                            <div class="adm-sig-box">
+                                <img src="{{ $masterSignature }}" alt="Deepak Kumar Signature" class="adm-sig-img">
+                            </div>
+                            <div class="adm-sig-line"></div>
+                            <div class="adm-sig-lbl">Head Office Authorisation</div>
+                            <div class="adm-sig-sub">BHARAT SKILLNOVA</div>
+                        </div>
+
+                    </div>
+
+                    <!-- 8 Government & International Accreditation Badges -->
+                    <div class="adm-accred-strip" style="margin: 4px 0;">
+                        @include('partials.documents.accreditation_badges', [
+                            'height' => '25px',
+                            'gap' => '11px',
+                        ])
+                    </div>
+
+                    <div class="adm-corporate-address">
+                        Regional Office : {{ $regOffice }}
+                    </div>
+                    <div class="adm-contact-strip">
+                        <span><i class="fa-solid fa-globe me-1"></i> {{ $websiteUrl }}</span>
+                        <span><i class="fa-solid fa-envelope me-1"></i> {{ $officialEmail }}</span>
+                        <span><i class="fa-solid fa-phone me-1"></i> {{ $helplinePhone }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* FONT IMPORTS */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap');
+
+/* ADMISSION FORM A4 PORTRAIT SHEET (210mm x 297mm) */
+.adm-outer-sheet {
+    width: 210mm;
+    min-height: 292mm;
+    margin: 0 auto;
+    padding: 4mm;
+    background: #ffffff;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+.adm-gold-frame {
+    width: 100%;
+    flex: 1;
+    border: 4px solid #a16207;
+    padding: 3px;
+    box-sizing: border-box;
+    position: relative;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+.adm-inner-frame {
+    width: 100%;
+    flex: 1;
+    border: 2px solid #b45309;
+    padding: 12px 18px 10px 18px;
+    box-sizing: border-box;
+    position: relative;
+    background: radial-gradient(circle at center, #ffffff 65%, #fdfbf7 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+/* CORNER GEOMETRIC ORNAMENTS */
+.adm-corner {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 3px solid #78350f;
+    z-index: 3;
+    pointer-events: none;
+}
+.adm-corner::after {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border: 2px solid #ca8a04;
+}
+.adm-corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.adm-corner-tl::after { top: 2px; left: 2px; border-right: none; border-bottom: none; }
+.adm-corner-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+.adm-corner-tr::after { top: 2px; right: 2px; border-left: none; border-bottom: none; }
+.adm-corner-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+.adm-corner-bl::after { bottom: 2px; left: 2px; border-right: none; border-top: none; }
+.adm-corner-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+.adm-corner-br::after { bottom: 2px; right: 2px; border-left: none; border-top: none; }
+
+/* WATERMARK BACKGROUND */
+.adm-watermark-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 0;
+}
+.adm-watermark-img {
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+    filter: grayscale(20%);
+}
+
+.adm-main-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+/* 1. HEADER */
+.adm-header-grid {
+    display: grid;
+    grid-template-columns: 92px 1fr 92px;
+    align-items: center;
+    gap: 10px;
+}
+.adm-franchise-logo {
+    max-height: 74px;
+    max-width: 90px;
+    object-fit: contain;
+}
+.adm-brand-box {
+    text-align: center;
+    min-width: 0;
+}
+.adm-brand-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.adm-title-franchise {
+    font-family: 'Cinzel', 'Playfair Display', serif;
+    font-size: 1.52rem;
+    font-weight: 900;
+    color: #b91c1c;
+    letter-spacing: 0.4px;
+    margin: 0;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+.adm-tagline-script {
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.32rem;
+    color: #1d4ed8;
+    line-height: 1;
+    white-space: nowrap;
+}
+.adm-legal-text {
+    font-size: 0.65rem;
+    color: #334155;
+    line-height: 1.25;
+    margin-top: 2px;
+}
+.adm-cin-line {
+    font-size: 0.67rem;
+    color: #0f172a;
+    margin-top: 1px;
+}
+.adm-auth-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 0.64rem;
+    letter-spacing: 1.1px;
+    padding: 2.5px 14px;
+    border-radius: 4px;
+    margin-top: 3px;
+    text-transform: uppercase;
+}
+
+/* 2. TITLE BANNER */
+.adm-title-banner-wrap {
+    text-align: center;
+    margin: 4px 0;
+}
+.adm-title-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #0b1f3a 0%, #173868 100%);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    padding: 4.5px 28px;
+    border-radius: 6px;
+    border: 1.5px solid #eab308;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* 3. TOP META & PHOTO */
+.adm-top-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 104px;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.adm-meta-pill-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+}
+.adm-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.adm-lbl {
+    font-weight: 700;
+    color: #475569;
+}
+.adm-val {
+    color: #0f172a;
+}
+.adm-photo-col {
+    text-align: right;
+}
+.adm-photo-frame {
+    display: inline-block;
+    width: 94px;
+    height: 114px;
+    border: 1.5px solid #334155;
+    padding: 2px;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+.adm-student-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.adm-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #e2e8f0;
+    color: #475569;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+.adm-photo-placeholder span {
+    font-size: 0.52rem;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* 4 & 5. SECTIONS */
+.adm-section-box {
+    margin-bottom: 6px;
+}
+.adm-section-title {
+    font-size: 0.80rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1.5px solid #1e3a8a;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+}
+.adm-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+    background: #ffffff;
+}
+.adm-data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    vertical-align: middle;
+}
+.adm-td-lbl {
+    width: 22%;
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #334155;
+}
+.adm-td-val {
+    width: 28%;
+    color: #0f172a;
+}
+
+/* 6. FEE TABLE */
+.adm-fee-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+    text-align: center;
+    background: #ffffff;
+}
+.adm-fee-table th {
+    background: #1e3a8a;
+    color: #ffffff;
+    border: 1px solid #1e3a8a;
+    padding: 5px 8px;
+    font-weight: 700;
+}
+.adm-fee-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+}
+
+/* 7. DECLARATION */
+.adm-declaration-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3.5px solid #0284c7;
+    border-radius: 4px;
+    padding: 6px 10px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+.adm-dec-heading {
+    font-size: 0.70rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+.adm-dec-text {
+    font-size: 0.66rem;
+    line-height: 1.35;
+    color: #475569;
+    margin: 0;
+}
+
+/* 8. FOOTER & SIGNATURES */
+.adm-footer-section {
+    margin-top: 4px;
+}
+.adm-sign-grid {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 1fr;
+    align-items: end;
+    gap: 12px;
+    text-align: center;
+    margin-bottom: 4px;
+}
+.adm-qr-cell {
+    text-align: center;
+}
+.adm-qr-box {
+    display: inline-block;
+    padding: 2.5px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    line-height: 0;
+}
+.adm-qr-box svg {
+    width: 70px;
+    height: 70px;
+}
+.adm-qr-caption {
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2px;
+}
+
+.adm-sig-item {
+    text-align: center;
+}
+.adm-seal-wrap {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.adm-verified-seal-img {
+    max-height: 52px;
+    max-width: 60px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+.adm-sig-box {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.adm-sig-img {
+    max-height: 40px;
+    max-width: 118px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.25) brightness(1.08);
+}
+.adm-sig-line {
+    border-top: 1.5px solid #334155;
+    width: 100%;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+.adm-sig-lbl {
+    font-size: 0.70rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+.adm-sig-sub {
+    font-size: 0.58rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Accreditation Logos Strip */
+.adm-accred-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+}
+.adm-accred-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.5rem;
+    line-height: 1.1;
+    color: #0f172a;
+}
+.adm-corporate-address {
+    text-align: center;
+    font-size: 0.60rem;
+    color: #334155;
+    margin-top: 2px;
+    font-weight: 600;
+}
+.adm-contact-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.58rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+/* MOBILE SCREEN RESPONSIVE MEDIA QUERIES (< 820px) */
+@media screen and (max-width: 820px) {
+    .adm-outer-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        padding: 3px !important;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08) !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+    .adm-gold-frame {
+        border-width: 2px !important;
+        padding: 1.5px !important;
+    }
+    .adm-inner-frame {
+        border-width: 1px !important;
+        padding: 8px 6px !important;
+    }
+    .adm-corner {
+        width: 16px !important;
+        height: 16px !important;
+        border-width: 2px !important;
+    }
+    .adm-corner::after {
+        width: 10px !important;
+        height: 10px !important;
+        border-width: 1.5px !important;
+    }
+    .adm-header-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 4px !important;
+    }
+    .adm-header-spacer {
+        display: none !important;
+    }
+    .adm-franchise-logo {
+        max-height: 48px !important;
+        margin-bottom: 2px !important;
+    }
+    .adm-title-franchise {
+        font-size: 1.05rem !important;
+    }
+    .adm-tagline-script {
+        font-size: 0.95rem !important;
+    }
+    .adm-legal-text {
+        font-size: 0.52rem !important;
+        line-height: 1.25 !important;
+    }
+    .adm-title-banner-wrap {
+        margin: 4px 0 !important;
+    }
+    .adm-title-badge {
+        font-size: 0.62rem !important;
+        padding: 4px 8px !important;
+        letter-spacing: 0.5px !important;
+        line-height: 1.3 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        text-align: center !important;
+    }
+    .adm-top-meta-grid {
+        grid-template-columns: 1fr 75px !important;
+        gap: 6px !important;
+        margin-bottom: 4px !important;
+    }
+    .adm-meta-pill-box {
+        grid-template-columns: 1fr !important;
+        gap: 3px !important;
+        padding: 4px 6px !important;
+        font-size: 0.62rem !important;
+    }
+    .adm-meta-item {
+        flex-wrap: wrap !important;
+    }
+    .adm-photo-frame {
+        width: 70px !important;
+        height: 86px !important;
+    }
+    .adm-section-box {
+        margin-bottom: 4px !important;
+    }
+    .adm-section-title {
+        font-size: 0.66rem !important;
+        margin-bottom: 2px !important;
+    }
+    .adm-data-table {
+        font-size: 0.62rem !important;
+        width: 100% !important;
+        display: block !important;
+    }
+    .adm-data-table tbody {
+        display: block !important;
+        width: 100% !important;
+    }
+    .adm-data-table tr {
+        display: grid !important;
+        grid-template-columns: 36% 64% !important;
+        width: 100% !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+    }
+    .adm-data-table td {
+        display: block !important;
+        box-sizing: border-box !important;
+        padding: 3px 5px !important;
+        word-break: break-word !important;
+        border: none !important;
+    }
+    .adm-data-table td.adm-td-lbl {
+        background: #f1f5f9 !important;
+        font-weight: 700 !important;
+        border-right: 1px solid #cbd5e1 !important;
+    }
+    .adm-data-table td.adm-td-val {
+        border-bottom: 1px dashed #e2e8f0 !important;
+    }
+    .adm-data-table tr:last-child td.adm-td-val {
+        border-bottom: none !important;
+    }
+    .adm-data-table tr td[colspan="3"] {
+        grid-column: 2 / -1 !important;
+        border-bottom: none !important;
+    }
+
+    .adm-fee-table thead {
+        display: none !important;
+    }
+    .adm-fee-table,
+    .adm-fee-table tbody,
+    .adm-fee-table tr {
+        display: block !important;
+        width: 100% !important;
+    }
+    .adm-fee-table tr {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 4px !important;
+    }
+    .adm-fee-table td {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 4px 2px !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 4px !important;
+        box-sizing: border-box !important;
+        font-size: 0.65rem !important;
+    }
+    .adm-fee-table td::before {
+        content: attr(data-label);
+        font-size: 0.48rem !important;
+        font-weight: 700 !important;
+        color: #475569 !important;
+        text-transform: uppercase !important;
+        margin-bottom: 2px !important;
+        text-align: center !important;
+        line-height: 1.1 !important;
+    }
+
+    .adm-declaration-box {
+        padding: 3px 6px !important;
+        margin: 3px 0 !important;
+    }
+    .adm-dec-text {
+        font-size: 0.52rem !important;
+    }
+    .adm-sign-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px 3px !important;
+        margin-bottom: 4px !important;
+    }
+    .adm-qr-cell {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 4px !important;
+    }
+    .adm-qr-box svg {
+        width: 44px !important;
+        height: 44px !important;
+    }
+    .adm-seal-wrap, .adm-sig-box {
+        height: 28px !important;
+    }
+    .adm-verified-seal-img {
+        max-height: 26px !important;
+    }
+    .adm-sig-img {
+        max-height: 26px !important;
+    }
+    .adm-sig-lbl {
+        font-size: 0.55rem !important;
+    }
+    .adm-sig-sub {
+        font-size: 0.48rem !important;
+    }
+    .adm-accred-strip {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+        margin-bottom: 2px !important;
+    }
+    .adm-corporate-address {
+        font-size: 0.48rem !important;
+    }
+    .adm-contact-strip {
+        flex-direction: column !important;
+        gap: 1px !important;
+        font-size: 0.5rem !important;
+    }
+}
+
+/* PRINT MEDIA QUERIES */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 4mm;
+    }
+    .student-header,
+    .student-subnav,
+    .mobile-bottom-nav,
+    .sidebar,
+    .no-print,
+    .no-print-bar,
+    header,
+    nav,
+    aside,
+    footer {
+        display: none !important;
+    }
+    html, body, .student-main-content, .student-main-content > .container, .main-content, .container, .container-fluid, .admission-doc-scroll-wrapper, .overflow-x-auto {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+    .adm-outer-sheet {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        width: 202mm !important;
+        max-width: 100% !important;
+        min-height: 288mm !important;
+        height: 288mm !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        page-break-before: avoid !important;
+    }
+    .adm-gold-frame {
+        height: 100% !important;
+        min-height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .adm-inner-frame {
+        flex: 1 !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        padding: 10px 14px 8px 14px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+    }
+}
+</style>

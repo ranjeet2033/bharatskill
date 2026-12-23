@@ -1,0 +1,264 @@
+@extends('layouts.app')
+
+@section('title', 'BHARAT SKILLNOVA — Empowering Academies. Connecting Students. Building Skills.')
+
+@section('content')
+    <!-- 1. Hero Section (Reference 2: Left 3-line headline + CTAs, Right Student Portrait + Tricolour Curves) -->
+    <section class="bsn-hero position-relative py-4 py-lg-5" style="background: linear-gradient(105deg, #f3f7ff 0%, #f8fbff 48%, #eaf2ff 100%); overflow: hidden;">
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-6 py-lg-3">
+                    <div class="small fw-semibold mb-2" style="color:#0B3D91;">
+                        Skill Development &nbsp;|&nbsp; Education &nbsp;|&nbsp; Digital Platform
+                    </div>
+                    <h1 class="display-5 fw-bold mb-3" style="line-height: 1.14;">
+                        <span style="color:#0B3D91;">Empowering Academies.</span><br>
+                        <span style="color:#FF8A00;">Connecting Students.</span><br>
+                        <span style="color:#0F9D58;">Building Skills.</span>
+                    </h1>
+                    <p class="lead text-muted mb-4" style="font-size: 1.05rem; max-width: 500px;">
+                        One smart platform for academy management, student learning and certificate records.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        <a href="{{ route('courses.index') }}" class="btn bsn-btn-primary-pill px-4 py-2.5 text-decoration-none">
+                            Explore Courses <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                        <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-login-pill px-4 py-2.5 text-decoration-none">
+                            <i class="fa-solid fa-store me-1"></i> Become a Franchise Partner
+                        </a>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 small text-muted pt-1">
+                        <span class="text-nowrap"><strong style="color:#0B3D91;">{{ number_format($stats['franchises'] ?? 0) }}</strong> Active Academies</span>
+                        <span class="text-muted opacity-50" aria-hidden="true">|</span>
+                        <span class="text-nowrap"><strong style="color:#0F9D58;">{{ number_format($stats['students'] ?? 0) }}</strong> Enrolled Students</span>
+                        <span class="text-muted opacity-50" aria-hidden="true">|</span>
+                        <span class="text-nowrap"><strong style="color:#FF8A00;">{{ number_format($stats['courses'] ?? 0) }}</strong> Courses</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 position-relative">
+                    <div class="position-relative rounded-4 overflow-hidden shadow-sm bg-white" style="border: 1px solid #e2e8f0;">
+                        <img src="{{ asset('images/bsn/hero-home.webp') }}"
+                             alt="Bharat SkillNova Student"
+                             class="w-100 d-block"
+                             style="height: 360px; object-fit: cover; object-position: 70% top;">
+                        <!-- Handwritten Tagline Overlay (HTML/CSS, not baked into photo) -->
+                        <div class="position-absolute top-0 end-0 m-3 px-3 py-1.5 rounded-3 bg-white bg-opacity-90 shadow-sm d-none d-sm-block">
+                            <span class="bsn-accent-script fw-semibold" style="font-size: 1rem; color:#0B3D91;">Skills Create Better Tomorrow</span>
+                        </div>
+                        <div class="bsn-tricolour-wave"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Four Core Platform Cards (Reference 2) -->
+    <section class="py-4" style="margin-top: -1.25rem; position: relative; z-index: 3;">
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('login') }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon blue"><i class="fa-solid fa-building-columns"></i></span>
+                        <div>
+                            <h2 class="h6 fw-bold mb-1">Academy Management Panel</h2>
+                            <p class="small text-muted mb-2">Manage admissions, students, batches, fees and reports.</p>
+                            <span class="small fw-semibold" style="color:#0B3D91;">&rarr;</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('student.login') }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon green"><i class="fa-solid fa-user-graduate"></i></span>
+                        <div>
+                            <h2 class="h6 fw-bold mb-1">Student Portal</h2>
+                            <p class="small text-muted mb-2">Access courses, learning resources and academic progress.</p>
+                            <span class="small fw-semibold" style="color:#0F9D58;">&rarr;</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('mock-tests.index') }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon orange"><i class="fa-solid fa-file-pen"></i></span>
+                        <div>
+                            <h2 class="h6 fw-bold mb-1">Online Exams &amp; Results</h2>
+                            <p class="small text-muted mb-2">Conduct exams, manage results and track performance.</p>
+                            <span class="small fw-semibold" style="color:#FF8A00;">&rarr;</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('verify.certificate') }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon purple"><i class="fa-solid fa-award"></i></span>
+                        <div>
+                            <h2 class="h6 fw-bold mb-1">Certificate Management</h2>
+                            <p class="small text-muted mb-2">Generate and verify certificates with unique IDs.</p>
+                            <span class="small fw-semibold" style="color:#6746b8;">&rarr;</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Explore Popular Course Categories (Reference 2) -->
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+                <div>
+                    <div class="small fw-bold text-uppercase" style="color:#0B3D91; letter-spacing: 0.08em;">Our Courses</div>
+                    <h2 class="h3 fw-bold mb-1" style="color:#0B3D91;">Explore Popular Course Categories</h2>
+                    <p class="text-muted small mb-0">Build your skills with industry-relevant and career-focused courses.</p>
+                </div>
+                <a href="{{ route('courses.index') }}" class="small fw-semibold text-decoration-none" style="color:#0B3D91;">
+                    View All Courses <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('courses.index', ['category' => 'Computer & IT']) }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon blue"><i class="fa-solid fa-laptop-code"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Computer &amp; IT</h3>
+                            <p class="small text-muted mb-0">Programming, Web Design, DCA, ADCA and more</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('courses.index', ['category' => 'Accounting']) }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon green"><i class="fa-solid fa-chart-line"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Accounting &amp; Finance</h3>
+                            <p class="small text-muted mb-0">Tally, GST, Financial Accounting, Banking and more</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('courses.index', ['category' => 'Digital']) }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon orange"><i class="fa-solid fa-bullhorn"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Digital Skills</h3>
+                            <p class="small text-muted mb-0">Graphic Design, Digital Marketing, Office Automation</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <a href="{{ route('courses.index', ['category' => 'Vocational']) }}" class="bsn-feature-card">
+                        <span class="bsn-circle-icon purple"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Vocational Courses</h3>
+                            <p class="small text-muted mb-0">Beauty &amp; Wellness, Fashion Design, Hardware &amp; Networking</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            @if(isset($featuredCourses) && $featuredCourses->isNotEmpty())
+                <div class="row g-3">
+                    @foreach($featuredCourses as $course)
+                        <div class="col-md-6 col-lg-3">
+                            <article class="bsn-course-card">
+                                <div class="bsn-course-card-header py-2.5 px-3">
+                                    <span class="bsn-course-code-badge">{{ $course->short_name ?? $course->course_code ?? 'Course' }}</span>
+                                    <span class="small fw-semibold text-muted"><i class="fa-regular fa-clock text-primary me-1"></i>{{ $course->duration ?? '6 Months' }}</span>
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <h4 class="fw-bold mb-2" style="font-size: 0.96rem; line-height: 1.38;">{{ \Illuminate\Support\Str::title(strtolower($course->course_name)) }}</h4>
+                                    <p class="small text-muted mb-3 flex-grow-1">{{ \Illuminate\Support\Str::limit($course->description ?? 'Industry-ready skill certification program.', 75) }}</p>
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <span class="small fw-semibold" style="color:#0F9D58;"><i class="fa-solid fa-circle-check me-1"></i>QR-Verified</span>
+                                        <a href="{{ route('courses.show', $course->slug) }}" class="btn btn-sm btn-outline-primary py-1 px-2.5">Details &rarr;</a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <!-- 4. Navy Franchise Strip with Academy Exterior Photo + 3 Steps (Reference 2) -->
+    <section class="py-3">
+        <div class="container">
+            <div class="bsn-franchise-banner p-3 p-lg-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-3">
+                        <div class="position-relative rounded-3 overflow-hidden shadow">
+                            <img src="{{ asset('images/bsn/franchise-academy-exterior.webp') }}"
+                                 alt="Your Academy Exterior"
+                                 class="w-100 d-block"
+                                 loading="lazy"
+                                 style="height: 155px; object-fit: cover; object-position: center center;">
+                            <span class="position-absolute top-0 start-0 m-2 badge bg-primary bg-opacity-90">YOUR ACADEMY</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="small fw-bold text-uppercase text-warning mb-1">Franchise Opportunity</div>
+                        <h2 class="h5 fw-bold text-white mb-2">Grow Your Academy with Digital Support</h2>
+                        <p class="small text-white-50 mb-0">Join Bharat SkillNova and get complete digital tools, training and support to manage your academy successfully.</p>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid" style="width:26px;height:26px;place-items:center;">1</span>
+                                    <div class="fw-bold small">Apply</div>
+                                    <div class="text-white-50" style="font-size:11px;">Submit interest &amp; basic details.</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid" style="width:26px;height:26px;place-items:center;">2</span>
+                                    <div class="fw-bold small">Approval &amp; Setup</div>
+                                    <div class="text-white-50" style="font-size:11px;">Verification &amp; platform setup.</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="badge rounded-circle bg-white text-dark fw-bold d-grid" style="width:26px;height:26px;place-items:center;">3</span>
+                                    <div class="fw-bold small">Start Managing</div>
+                                    <div class="text-white-50" style="font-size:11px;">Full panel &amp; operations.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 text-lg-end">
+                        <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill text-decoration-none">
+                            Explore Franchise &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Student Quick Access Bar (Reference 2) -->
+    <section class="py-4">
+        <div class="container">
+            <div class="bg-white rounded-4 p-3 p-md-4 shadow-sm border">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="bsn-circle-icon green" style="width:40px;height:40px;"><i class="fa-solid fa-bolt"></i></span>
+                            <div>
+                                <div class="fw-bold small" style="color:#0B3D91;">Student Quick Access</div>
+                                <div class="text-muted" style="font-size:11.5px;">Everything you need, at your fingertips.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <a href="{{ route('student.login') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
+                            <a href="{{ route('verify.admission') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-id-card text-success me-1"></i> Admit Card &rarr;</a>
+                            <a href="{{ route('mock-tests.index') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-laptop-code text-warning me-1"></i> Exam Portal &rarr;</a>
+                            <a href="{{ route('admission.status') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-chart-column text-purple me-1"></i> Results / Status &rarr;</a>
+                            <a href="{{ route('verify.certificate') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection

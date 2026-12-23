@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Dossier - {{ $student->full_name }} ({{ $student->registration_no }})</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f172a;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        .no-print-bar {
+            max-width: 210mm;
+            margin: 0 auto 16px auto;
+            padding: 10px 18px;
+            background: #1e293b;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        @media print {
+            body {
+                background: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print-bar {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Franchise Action Toolbar -->
+<div class="no-print-bar">
+    <div class="d-flex align-items-center gap-2">
+        <a href="{{ route('centre.students.show', $student->id) }}" class="btn btn-outline-light btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Student Profile
+        </a>
+        <span class="badge bg-primary px-3 py-2 font-monospace fs-6">REG: {{ $student->registration_no }}</span>
+        <span class="text-white small fw-bold">OFFICIAL STUDENT ADMISSION DOSSIER</span>
+    </div>
+    <div class="d-flex gap-2">
+        @if($student->verification_url)
+            <a href="{{ $student->verification_url }}" target="_blank" class="btn btn-outline-info btn-sm fw-bold">
+                <i class="fa-solid fa-qrcode me-1"></i> Verify QR Link
+            </a>
+        @endif
+        <button onclick="window.print()" class="btn btn-primary px-4 fw-bold shadow-sm" style="background-color: #2563eb; border-color: #2563eb;">
+            <i class="fa-solid fa-print me-1"></i> Print / Download PDF
+        </button>
+        <button type="button" onclick="closeWindow('{{ route('centre.students.show', $student->id) }}')" class="btn btn-outline-light px-3 btn-sm">
+            <i class="fa-solid fa-xmark me-1"></i> Close Window
+        </button>
+    </div>
+</div>
+
+<!-- EMBEDDED ADMISSION FORM TEMPLATE -->
+@include('partials.documents.admission_form_template', [
+    'student'   => $student,
+    'admission' => $admission ?? $student->admissions->first(),
+    'centre'    => $centre ?? $student->centre,
+])
+
+<script>
+function closeWindow(fallbackUrl) {
+    try {
+        window.close();
+    } catch (e) {}
+
+    try {
+        window.open('', '_self', '');
+        window.close();
+    } catch (e) {}
+
+    setTimeout(function() {
+        if (!window.closed) {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else if (fallbackUrl) {
+                window.location.href = fallbackUrl;
+            }
+        }
+    }, 150);
+}
+</script>
+</body>
+</html>

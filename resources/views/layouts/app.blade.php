@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA') . ' | Learn Skills. Build Bharat.')</title>
+    <meta name="description" content="@yield('meta_description', 'Bharat SkillNova Development Mission — Franchise Management, Academy ERP, Student Portal, Study & Mock Test Platform, and QR Certificate Verification.')">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/bsn-logo.png') }}">
+
+    <!-- Google Fonts: Poppins + Inter + Playfair Display (Locked Brand Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 & Font Awesome 6 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/bsn-public.css') }}?v={{ file_exists(public_path('css/bsn-public.css')) ? filemtime(public_path('css/bsn-public.css')) : time() }}">
+    @stack('styles')
+</head>
+<body>
+
+    <!-- Sticky Main Header (Reference 2) -->
+    <header class="sticky-top bsn-navbar">
+        <nav class="navbar navbar-expand-xl py-2">
+            <div class="container flex-nowrap gap-2">
+                <!-- Logo Top-Left -->
+                <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none me-auto min-w-0" href="{{ route('home') }}">
+                    <img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: 40px; width: auto; flex-shrink: 0;">
+                    <div class="lh-1 text-truncate">
+                        <div class="font-poppins fw-bold" style="font-size: clamp(0.85rem, 2.5vw, 1.05rem); letter-spacing: -0.3px;">
+                            <span style="color:#0B3D91;">BHARAT</span> <span style="color:#FF8A00;">SKILL</span><span style="color:#0F9D58;">NOVA</span>
+                        </div>
+                        <div class="text-muted fw-semibold" style="font-size: 0.6rem; letter-spacing: 0.1em;">DEVELOPMENT MISSION</div>
+                    </div>
+                </a>
+
+                <!-- Mobile Hamburger -->
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#bsnMobileNav" aria-controls="bsnMobileNav" aria-label="Toggle Navigation">
+                    <i class="fa-solid fa-bars fs-4" style="color:#0B3D91;"></i>
+                </button>
+
+                <!-- Desktop Navigation -->
+                <div class="collapse navbar-collapse" id="bsnMainNav">
+                    <ul class="navbar-nav mx-auto align-items-xl-center gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link bsn-nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('about') || request()->routeIs('mission') || request()->routeIs('members') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">About Us</a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 p-2">
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('about') }}">About Bharat SkillNova</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('mission') }}">Mission &amp; Vision</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('members') }}">Our Team &amp; Leadership</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('news') }}">News &amp; Announcements</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('courses*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Courses</a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 p-2">
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('courses.index') }}">All Courses</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('courses.index', ['category' => 'Computer & IT']) }}">Computer &amp; IT</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('courses.index', ['category' => 'Accounting']) }}">Tally, Accounting &amp; GST</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('courses.index', ['category' => 'Digital']) }}">Digital Marketing &amp; Design</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('courses.index', ['category' => 'Vocational']) }}">Vocational Skills</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('student*') || request()->routeIs('mock-tests*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Students</a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 p-2">
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('student.login') }}"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('admission.apply') }}"><i class="fa-solid fa-user-plus me-2 text-success"></i>New Student Registration</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('mock-tests.index') }}"><i class="fa-solid fa-laptop-code me-2 text-warning"></i>Study &amp; Mock Test Portal</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('admission.status') }}"><i class="fa-solid fa-magnifying-glass me-2 text-info"></i>Admission Status</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('franchise*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Franchise</a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 p-2">
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.overview') }}">Franchise Overview &amp; Benefits</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.models') }}">Models, Fees &amp; Charges</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.eligibility') }}">Eligibility &amp; Infrastructure</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.apply') }}">Apply for Franchise</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.status') }}">Application Status</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.onboarding') }}">Onboarding &amp; Renewal</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.search') }}">Centre Locator</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('franchise.faqs') }}">Franchise FAQs</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login') }}">Academy Panel Login</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('verify*') || request()->routeIs('exam*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Certificate Verification</a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 p-2">
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('verify.certificate') }}">Certificate &amp; Marksheet Verification</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('verify.student.search') }}">Student ID Verification</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('exam.guidelines') }}">Exam &amp; Certificate Guidelines</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('exam.schedule') }}">Exam Schedule</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link bsn-nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact Us</a>
+                        </li>
+                    </ul>
+
+                    <!-- Top-Right CTA Pills -->
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="dropdown">
+                            <button class="btn bsn-btn-login-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-regular fa-user me-1"></i> Login
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-2">
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('student.login') }}"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('mock-tests.index') }}"><i class="fa-solid fa-circle-play me-2 text-success"></i>Guest Mock Test (No Login)</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login') }}"><i class="fa-solid fa-building-columns me-2 text-warning"></i>Academy / Faculty / ERP Login</a></li>
+                            </ul>
+                        </div>
+                        <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill text-decoration-none">
+                            <i class="fa-solid fa-store me-1"></i> Apply for Franchise
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Mobile Accordion Drawer -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="bsnMobileNav" aria-labelledby="bsnMobileNavLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title font-poppins fw-bold" id="bsnMobileNavLabel" style="color:#0B3D91;">BHARAT SKILLNOVA</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="accordion accordion-flush" id="bsnMobileAccordion">
+                <a class="d-block py-2 px-1 fw-semibold text-dark text-decoration-none border-bottom" href="{{ route('home') }}">Home</a>
+                <a class="d-block py-2 px-1 fw-semibold text-dark text-decoration-none border-bottom" href="{{ route('about') }}">About Us</a>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed px-1 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#mobCourses">Courses</button>
+                    </h2>
+                    <div id="mobCourses" class="accordion-collapse collapse" data-bs-parent="#bsnMobileAccordion">
+                        <div class="accordion-body py-1 d-flex flex-column gap-2">
+                            <a href="{{ route('courses.index') }}" class="text-decoration-none text-secondary">All Courses</a>
+                            <a href="{{ route('courses.index', ['category' => 'Computer & IT']) }}" class="text-decoration-none text-secondary">Computer &amp; IT</a>
+                            <a href="{{ route('courses.index', ['category' => 'Accounting']) }}" class="text-decoration-none text-secondary">Tally, Accounting &amp; GST</a>
+                            <a href="{{ route('courses.index', ['category' => 'Digital']) }}" class="text-decoration-none text-secondary">Digital Marketing &amp; Design</a>
+                            <a href="{{ route('courses.index', ['category' => 'Vocational']) }}" class="text-decoration-none text-secondary">Vocational Skills</a>
+                            <a href="{{ route('mock-tests.index') }}" class="text-decoration-none text-secondary">Study &amp; Mock Tests</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed px-1 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#mobStudents">Students</button>
+                    </h2>
+                    <div id="mobStudents" class="accordion-collapse collapse" data-bs-parent="#bsnMobileAccordion">
+                        <div class="accordion-body py-1 d-flex flex-column gap-2">
+                            <a href="{{ route('student.login') }}" class="text-decoration-none text-secondary">Student Login</a>
+                            <a href="{{ route('admission.apply') }}" class="text-decoration-none text-secondary">Student Registration</a>
+                            <a href="{{ route('mock-tests.index') }}" class="text-decoration-none text-secondary">Guest Mock Test</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed px-1 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#mobFranchise">Franchise</button>
+                    </h2>
+                    <div id="mobFranchise" class="accordion-collapse collapse" data-bs-parent="#bsnMobileAccordion">
+                        <div class="accordion-body py-1 d-flex flex-column gap-2">
+                            <a href="{{ route('franchise.apply') }}" class="text-decoration-none text-secondary">Apply for Franchise</a>
+                            <a href="{{ route('franchise.status') }}" class="text-decoration-none text-secondary">Application Status</a>
+                            <a href="{{ route('franchise.search') }}" class="text-decoration-none text-secondary">Centre Locator</a>
+                            <a href="{{ route('login') }}" class="text-decoration-none text-secondary">Academy Panel Login</a>
+                        </div>
+                    </div>
+                </div>
+                <a class="d-block py-2 px-1 fw-semibold text-dark text-decoration-none border-bottom" href="{{ route('verify.certificate') }}">Certificate Verification</a>
+                <a class="d-block py-2 px-1 fw-semibold text-dark text-decoration-none border-bottom" href="{{ route('contact') }}">Contact Us</a>
+            </div>
+            <div class="d-grid gap-2 mt-4">
+                <a href="{{ route('student.login') }}" class="btn bsn-btn-login-pill">Student Login</a>
+                <a href="{{ route('login') }}" class="btn btn-outline-secondary rounded-pill fw-semibold">Academy / ERP Login</a>
+                <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill">Apply for Franchise</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Alerts -->
+    @if(session('success') || session('error'))
+        <div class="container mt-3">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i>{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+        </div>
+    @endif
+
+    <!-- Main Page Content -->
+    <main>
+        @yield('content')
+    </main>
+
+    <!-- Tricolour Wave + Dark Blue Footer (#0B3D91) -->
+    <div class="bsn-tricolour-wave mt-5"></div>
+    <footer class="bsn-footer-dark pt-5 pb-4">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-white border-opacity-10">
+                <div class="col-lg-3 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="bg-white rounded-3 p-1"><img src="{{ $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png') }}" alt="Bharat SkillNova" style="height: 38px;"></div>
+                        <div class="lh-1 text-white">
+                            <div class="font-poppins fw-bold">BHARAT SKILLNOVA</div>
+                            <small class="opacity-75" style="font-size:10px;">DEVELOPMENT MISSION</small>
+                        </div>
+                    </div>
+                    <p class="small opacity-75 mb-3">Empowering academies and students across India with unified ERP, LMS, Mock Tests, and QR-verified certifications.</p>
+                    <div class="bsn-accent-script text-warning fs-6">Learn Skills. Build Bharat.</div>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <div class="bsn-footer-title">Quick Links</div>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        <li><a href="{{ route('about') }}">About Us</a></li>
+                        <li><a href="{{ route('courses.index') }}">Courses</a></li>
+                        <li><a href="{{ route('mock-tests.index') }}">Study &amp; Mock Tests</a></li>
+                        <li><a href="{{ route('downloads.public') }}">Downloads</a></li>
+                        <li><a href="{{ route('help.centre') }}">Help Centre</a></li>
+                        <li><a href="{{ Route::has('faqs') ? route('faqs') : route('contact') }}">FAQs</a></li>
+                        <li><a href="{{ Route::has('news') ? route('news') : route('home') }}">News &amp; Notices</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <div class="bsn-footer-title">Franchise</div>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        <li><a href="{{ route('franchise.apply') }}">Apply for Franchise</a></li>
+                        <li><a href="{{ route('franchise.status') }}">Application Status</a></li>
+                        <li><a href="{{ route('franchise.search') }}">Centre Locator</a></li>
+                        <li><a href="{{ route('login') }}">Academy Login</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <div class="bsn-footer-title">Policies (DPDP 2023)</div>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
+                        <li><a href="{{ route('terms') }}">Terms &amp; Conditions</a></li>
+                        <li><a href="{{ route('refund') }}">Refund Policy</a></li>
+                        <li><a href="{{ Route::has('policy.cookie') ? route('policy.cookie') : route('privacy') }}">Cookie Policy</a></li>
+                        <li><a href="{{ Route::has('policy.data-protection') ? route('policy.data-protection') : route('privacy') }}">Data Protection</a></li>
+                        <li><a href="{{ Route::has('policy.grievance') ? route('policy.grievance') : route('contact') }}">Grievance Redressal</a></li>
+                        <li><a href="{{ Route::has('policy.data-deletion') ? route('policy.data-deletion') : route('contact') }}">Data Deletion</a></li>
+                        <li><a href="{{ Route::has('policy.disclaimer') ? route('policy.disclaimer') : route('terms') }}">Disclaimer</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="bsn-footer-title"><a href="{{ route('contact') }}" class="text-white text-decoration-none">Contact Us</a></div>
+                    <ul class="list-unstyled d-grid gap-2 small mb-3">
+                        <li><i class="fa-solid fa-phone text-warning me-2"></i>{{ $instituteSettings['contact_phone'] ?? '+91 98765 43210' }}</li>
+                        <li class="text-break"><i class="fa-solid fa-envelope text-warning me-2"></i>{{ $instituteSettings['contact_email'] ?? 'info@bharatskillnova.com' }}</li>
+                        <li><i class="fa-solid fa-location-dot text-warning me-2"></i>{{ $instituteSettings['corporate_address'] ?? 'New Delhi, India' }}</li>
+                        <li><a href="{{ route('contact') }}" class="text-warning fw-semibold">Send Enquiry / Message &rarr;</a></li>
+                    </ul>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width:32px;height:32px;display:grid;place-items:center;"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width:32px;height:32px;display:grid;place-items:center;"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width:32px;height:32px;display:grid;place-items:center;"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width:32px;height:32px;display:grid;place-items:center;"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 small opacity-75">
+                <span>&copy; {{ date('Y') }} Bharat SkillNova Development Mission. All rights reserved.</span>
+                <span>Skilled India &bull; Stronger Bharat</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+    document.addEventListener('change', function (e) {
+        if (e.target && e.target.classList.contains('dce-state-select')) {
+            const targetId = e.target.getAttribute('data-district-target');
+            const distSelect = targetId ? document.getElementById(targetId) : null;
+            if (!distSelect) return;
+            const stateId = e.target.value;
+            distSelect.innerHTML = '<option value="">Loading...</option>';
+            if (!stateId) {
+                distSelect.innerHTML = '<option value="">Select District</option>';
+                return;
+            }
+            fetch('/api/districts/' + stateId)
+                .then(r => r.json())
+                .then(list => {
+                    distSelect.innerHTML = '<option value="">Select District</option>';
+                    list.forEach(d => {
+                        const opt = document.createElement('option');
+                        opt.value = d.id;
+                        opt.textContent = d.name;
+                        distSelect.appendChild(opt);
+                    });
+                })
+                .catch(() => { distSelect.innerHTML = '<option value="">Select District</option>'; });
+        }
+    });
+    </script>
+    @stack('scripts')
+</body>
+</html>

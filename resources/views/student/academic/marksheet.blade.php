@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Statement of Marks - {{ $student->full_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #0f172a;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        .no-print-bar {
+            max-width: 210mm;
+            margin: 0 auto 16px auto;
+            padding: 10px 18px;
+            background: #1e293b;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        @media screen and (max-width: 820px) {
+            body {
+                padding: 10px 4px !important;
+            }
+            .no-print-bar {
+                max-width: 100% !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                padding: 10px 12px !important;
+            }
+            .no-print-bar > div {
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                gap: 6px !important;
+            }
+            .no-print-bar .btn {
+                font-size: 0.76rem !important;
+                padding: 0.35rem 0.65rem !important;
+            }
+        }
+
+        @media print {
+            html, body {
+                background: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                overflow: visible !important;
+            }
+            .no-print-bar {
+                display: none !important;
+            }
+            .overflow-x-auto {
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Student Action Bar -->
+@php
+    $studentName = $result->student->full_name ?? 'Student';
+    $rollNo = $result->student->roll_no ?? 'N/A';
+    $msNo = $result->marksheet?->marksheet_no ?? 'OFFICIAL';
+    $courseName = $result->course->course_name ?? ($result->exam?->course?->course_name ?? 'Course');
+    $grade = $result->grade ?? 'A';
+    $percentage = number_format($result->percentage ?? 0, 1) . '%';
+    $instituteName = $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA';
+    $verifyUrl = $result->marksheet?->verification_url ?? route('verify.marksheet.token', ['token' => $result->marksheet?->verification_token ?? $result->id]);
+
+    $waMarksheetMsg = "📊 *My Official Statement of Marks / Marksheet!*\n\n"
+        . "🏛️ *Institution:* {$instituteName}\n"
+        . "👤 *Student Name:* {$studentName}\n"
+        . "🆔 *Roll No:* {$rollNo}\n"
+        . "🏷️ *Marksheet No:* {$msNo}\n"
+        . "📚 *Course:* {$courseName}\n"
+        . "🎯 *Grade / Percentage:* {$grade} ({$percentage})\n\n"
+        . "✅ *Verify Marksheet Online (Live QR Link):*\n{$verifyUrl}\n\n"
+        . "Check out my academic results from {$instituteName}!";
+@endphp
+<div class="no-print-bar">
+    <div class="d-flex align-items-center gap-2">
+        <a href="{{ route('student.results') }}" class="btn btn-outline-light btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to My Results
+        </a>
+        <span class="badge bg-primary px-3 py-2 font-monospace fs-6">MS: {{ $result->marksheet?->marksheet_no ?? 'OFFICIAL' }}</span>
+        <span class="text-white small fw-bold">Official Statement of Marks</span>
+    </div>
+    <div class="d-flex gap-2">
+        @if($result->marksheet && $result->marksheet->verification_url)
+            <a href="{{ $result->marksheet->verification_url }}" target="_blank" class="btn btn-outline-info btn-sm fw-bold">
+                <i class="fa-solid fa-qrcode me-1"></i> Check Public Verification
+            </a>
+        @endif
+        <a href="https://api.whatsapp.com/send?text={{ urlencode($waMarksheetMsg) }}" target="_blank" class="btn btn-success px-3 fw-bold shadow-sm" style="background-color: #16a34a; border-color: #16a34a;" title="Share Marksheet on WhatsApp">
+            <i class="fa-brands fa-whatsapp me-1 fs-5 align-middle"></i> Share on WhatsApp
+        </a>
+        <button onclick="window.print()" class="btn btn-primary px-4 fw-bold shadow-sm" style="background-color: #2563eb; border-color: #2563eb;">
+            <i class="fa-solid fa-print me-1"></i> Print / Download PDF
+        </button>
+        <button type="button" onclick="closeWindow('{{ route('student.results') }}')" class="btn btn-outline-light px-3 btn-sm">
+            <i class="fa-solid fa-xmark me-1"></i> Close Window
+        </button>
+    </div>
+</div>
+
+<!-- EMBEDDED MARKSHEET TEMPLATE WITH RESPONSIVE OVERFLOW PROTECTION -->
+<div class="w-100 overflow-x-auto pb-4" style="-webkit-overflow-scrolling: touch;">
+@include('partials.documents.marksheet_template', [
+    'result'    => $result,
+    'marksheet' => $result->marksheet,
+    'student'   => $student,
+    'course'    => $result->course,
+    'centre'    => $result->centre,
+])
+</div>
+
+<script>
+function closeWindow(fallbackUrl) {
+    try {
+        window.close();
+    } catch (e) {}
+
+    try {
+        window.open('', '_self', '');
+        window.close();
+    } catch (e) {}
+
+    setTimeout(function() {
+        if (!window.closed) {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else if (fallbackUrl) {
+                window.location.href = fallbackUrl;
+            }
+        }
+    }, 150);
+}
+</script>
+</body>
+</html>
