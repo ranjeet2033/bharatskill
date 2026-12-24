@@ -115,8 +115,8 @@
         @endphp
         @if($totalCount > 6)
             <div class="text-center mt-3 mt-md-4 pt-1">
-                <a href="{{ route('mock-tests.index') }}" class="btn btn-outline-primary px-3 px-md-4 py-2 rounded-pill fw-bold shadow-sm small">
-                    View All Mock Tests ({{ $totalCount }} Tests Available) <i class="fa-solid fa-arrow-right ms-1"></i>
+                <a href="{{ $studyPortalUrl }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary px-3 px-md-4 py-2 rounded-pill fw-bold shadow-sm small">
+                    Open Study Portal &amp; Mock Tests ({{ $totalCount }} Tests Available) <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>
         @endif
