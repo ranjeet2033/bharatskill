@@ -118,8 +118,13 @@
                         @endif
                     </div>
                 </div>
-                <div class="small text-success fw-semibold flex-shrink-0">
-                    <i class="fa-solid fa-unlock-keyhole me-1"></i> Full Access Unlocked (Notes, Videos, Doubt Support &amp; Tests)
+                <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                    <span class="small text-success fw-semibold">
+                        <i class="fa-solid fa-unlock-keyhole me-1"></i> Full Access Unlocked
+                    </span>
+                    <a href="{{ config('bharatskillnova.destinations.student_dashboard', route('student.dashboard')) }}" class="btn btn-sm btn-success fw-semibold text-nowrap" style="background:#0F9D58;border-color:#0F9D58;border-radius:6px;">
+                        <i class="fa-solid fa-gauge-high me-1"></i> My Student Portal &rarr;
+                    </a>
                 </div>
             </div>
         @else
@@ -135,9 +140,6 @@
                 <div class="d-flex gap-2 flex-shrink-0">
                     <a href="{{ route('mocktest.login') }}" class="btn btn-sm btn-primary fw-semibold text-nowrap" style="background:#0B3D91;border-color:#0B3D91;border-radius:6px;">
                         <i class="fa-solid fa-right-to-bracket me-1"></i> Student Login
-                    </a>
-                    <a href="{{ route('admission.apply') }}" class="btn btn-sm btn-outline-success fw-semibold text-nowrap" style="border-radius:6px;">
-                        Register Now
                     </a>
                 </div>
             </div>
@@ -210,20 +212,28 @@
                     </form>
                 </div>
 
-                <!-- Access Tabs -->
+                <!-- Unified Study Portal Navigation Tabs (Default: All Students for Reg or Guests) -->
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     <a href="{{ route('mock-tests.index', array_filter(['q' => $search])) }}"
                        class="btn btn-sm rounded-pill px-3 {{ ($tab ?? 'all') === 'all' ? 'btn-primary' : 'btn-outline-secondary bg-white' }}"
                        style="{{ ($tab ?? 'all') === 'all' ? 'background:#0B3D91;border-color:#0B3D91;' : '' }}">
-                        All Tests ({{ $stats['total_available'] ?? 0 }})
+                        <i class="fa-solid fa-users me-1"></i> All Students (Reg or Guest)
+                    </a>
+                    <a href="#studyNotesSection"
+                       class="btn btn-sm rounded-pill px-3 btn-outline-success bg-white">
+                        <i class="fa-solid fa-file-lines me-1"></i> Study Materials (Free / Paid)
                     </a>
                     <a href="{{ route('mock-tests.index', array_filter(['tab' => 'free', 'q' => $search])) }}"
                        class="btn btn-sm rounded-pill px-3 {{ ($tab ?? 'all') === 'free' ? 'btn-success' : 'btn-outline-secondary bg-white' }}">
-                        Free for Guests ({{ $stats['free_count'] ?? 0 }})
+                        <i class="fa-solid fa-stopwatch-20 me-1"></i> Free Mock Tests ({{ $stats['free_count'] ?? 0 }})
                     </a>
                     <a href="{{ route('mock-tests.index', array_filter(['tab' => 'paid', 'q' => $search])) }}"
                        class="btn btn-sm rounded-pill px-3 {{ ($tab ?? 'all') === 'paid' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary bg-white' }}">
-                        Registered / Enrolled ({{ $stats['paid_count'] ?? 0 }})
+                        <i class="fa-solid fa-lock me-1"></i> Enrolled Tests ({{ $stats['paid_count'] ?? 0 }})
+                    </a>
+                    <a href="#leaderboardSection"
+                       class="btn btn-sm rounded-pill px-3 btn-outline-secondary bg-white">
+                        <i class="fa-solid fa-trophy me-1 text-warning"></i> Learning Resources &amp; Rank
                     </a>
                 </div>
 
@@ -373,7 +383,7 @@
                 </p>
                 <div class="d-grid gap-2">
                     <a href="{{ route('mocktest.login') }}" class="btn bsn-btn-primary-pill">Login (Registered Student)</a>
-                    <a href="{{ route('admission.apply') }}" class="btn bsn-btn-login-pill">Register (New Student)</a>
+                    <a href="{{ route('franchise.search') }}" class="btn bsn-btn-login-pill">Contact Authorized Study Centre</a>
                 </div>
             </div>
         </div>

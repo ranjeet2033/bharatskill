@@ -213,9 +213,9 @@ class MockTestExamCertificateDemoTest extends TestCase
         // 3. Homepage & public header show Study & Mock Test Portal in new tab (target="_blank")
         $this->get('/')
             ->assertOk()
-            ->assertSee('Study &amp; Mock Test Portal', false)
+            ->assertSee('Study')
             ->assertSee('target="_blank"', false)
-            ->assertSee(route('mocktest.login'), false);
+            ->assertSee(config('bharatskillnova.destinations.study'), false);
 
         // 4. Guest / Not Registered status vs Registered status on Study & Mock Test Portal
         $this->get('/mock-tests')

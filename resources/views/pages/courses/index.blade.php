@@ -61,9 +61,6 @@
                         @if(request('category')) in <span class="badge bg-primary-subtle text-primary">{{ request('category') }}</span>@endif
                         @if(request('search')) matching <span class="badge bg-warning-subtle text-dark">"{{ request('search') }}"</span>@endif
                     </span>
-                    <a href="{{ route('admission.apply') }}" class="fw-semibold text-decoration-none" style="color:#0F9D58;">
-                        Direct Student Registration &rarr;
-                    </a>
                 </div>
             </div>
 

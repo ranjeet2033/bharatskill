@@ -79,6 +79,8 @@ class CentreLandingPageController extends Controller
             'accent_color'     => 'nullable|string|max:20',
             'custom_logo'      => 'nullable|image|max:2048',
             'remove_custom_logo' => 'nullable|boolean',
+            'custom_favicon'   => 'nullable|image|max:1024',
+            'remove_custom_favicon' => 'nullable|boolean',
             'about_heading'    => 'nullable|string|max:255',
             'about_content'    => 'nullable|string',
             'owner_name'       => 'nullable|string|max:191',
@@ -104,6 +106,14 @@ class CentreLandingPageController extends Controller
             $landingPage->save();
         } elseif ($request->hasFile('custom_logo')) {
             $landingPage->custom_logo = $request->file('custom_logo')->store('centres/landing/logos', 'public');
+            $landingPage->save();
+        }
+
+        if ($request->boolean('remove_custom_favicon')) {
+            $landingPage->custom_favicon = null;
+            $landingPage->save();
+        } elseif ($request->hasFile('custom_favicon')) {
+            $landingPage->custom_favicon = $request->file('custom_favicon')->store('centres/landing/favicons', 'public');
             $landingPage->save();
         }
 

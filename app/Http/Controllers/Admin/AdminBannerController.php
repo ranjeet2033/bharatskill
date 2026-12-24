@@ -89,6 +89,7 @@ class AdminBannerController extends Controller
         ]);
 
         AuditLog::record('banner_created', $banner, null, $banner->toArray());
+        \Illuminate\Support\Facades\Cache::forget('home_banners');
 
         return redirect()->route('admin.banners.index')
             ->with('success', "Hero banner '{$banner->title}' uploaded and published successfully.");
@@ -153,6 +154,7 @@ class AdminBannerController extends Controller
         $banner->update($updateData);
 
         AuditLog::record('banner_updated', $banner, $oldData, $banner->toArray());
+        \Illuminate\Support\Facades\Cache::forget('home_banners');
 
         return redirect()->route('admin.banners.index')
             ->with('success', "Hero banner '{$banner->title}' updated successfully.");
@@ -181,6 +183,7 @@ class AdminBannerController extends Controller
         $banner->delete();
 
         AuditLog::record('banner_deleted', $banner, $oldData, null);
+        \Illuminate\Support\Facades\Cache::forget('home_banners');
 
         return redirect()->route('admin.banners.index')
             ->with('success', "Banner '{$oldData['title']}' removed successfully.");
@@ -194,6 +197,7 @@ class AdminBannerController extends Controller
         $banner->update(['status' => !$banner->status]);
 
         AuditLog::record('banner_status_toggled', $banner, null, ['status' => $banner->status]);
+        \Illuminate\Support\Facades\Cache::forget('home_banners');
 
         return back()->with('success', "Banner status changed to " . ($banner->status ? 'Active' : 'Inactive') . ".");
     }

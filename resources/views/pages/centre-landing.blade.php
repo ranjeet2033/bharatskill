@@ -7,10 +7,9 @@
     <meta name="description" content="{{ $landingPage->tagline ?? ($centre->centre_name . ' - Authorized Bharat SkillNova Education Centre offering certified diploma and vocational courses.') }}">
 
     <!-- Favicon & Touch Icons -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="icon" type="image/png" href="{{ $instituteSettings['favicon_url'] ?? asset('images/bsn-logo.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ $instituteSettings['favicon_url'] ?? asset('images/bsn-logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ $landingPage->effective_favicon_url }}">
+    <link rel="shortcut icon" href="{{ $landingPage->effective_favicon_url }}">
+    <link rel="apple-touch-icon" href="{{ $landingPage->effective_favicon_url }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -616,8 +615,8 @@
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold text-primary" href="{{ route('mock-tests.index') }}">
-                                    <i class="fa-solid fa-layer-group me-2"></i>All Mock Tests Catalog
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold text-primary" href="{{ config('bharatskillnova.destinations.study', route('mock-tests.index')) }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-layer-group me-2"></i>Unified Study &amp; Mock Test Portal
                                 </a>
                             </li>
                         </ul>
@@ -625,8 +624,13 @@
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#facilities">Facilities</a></li>
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#gallery">Gallery</a></li>
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#contact">Contact</a></li>
-                    <li class="nav-item ms-lg-2">
-                        <button type="button" class="btn btn-centre-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#enquiryModal">
+                    <li class="nav-item ms-lg-1">
+                        <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="btn btn-centre-accent rounded-pill px-3 fw-bold shadow-sm text-nowrap">
+                            <i class="fa-solid fa-user-graduate me-1"></i> Student Login
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-1">
+                        <button type="button" class="btn btn-centre-primary rounded-pill px-4 fw-bold shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                             <i class="fa-solid fa-file-pen me-1"></i> Apply / Enquiry
                         </button>
                     </li>
@@ -665,6 +669,9 @@
                                     <button type="button" class="btn btn-centre-accent btn-lg px-4 rounded-pill fw-bold shadow" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                                         {{ $banner->button_text ?? 'Enroll in New Batch' }} <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </button>
+                                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
+                                        <i class="fa-solid fa-user-graduate me-1"></i> Student Login
+                                    </a>
                                     <a href="#courses" class="btn btn-outline-light btn-lg px-4 rounded-pill">
                                         View Courses
                                     </a>
@@ -702,8 +709,11 @@
                             <button type="button" class="btn btn-centre-accent btn-lg px-4 rounded-pill fw-bold shadow" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                                 <i class="fa-solid fa-file-pen me-2"></i> Join Our Batches
                             </button>
-                            <a href="#courses" class="btn btn-outline-light btn-lg px-4 rounded-pill">
-                                View Courses
+                            <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
+                                <i class="fa-solid fa-user-graduate me-2"></i> Student Login
+                            </a>
+                            <a href="{{ config('bharatskillnova.destinations.study', route('mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+                                Free Study &amp; Mock Tests
                             </a>
                         </div>
                     </div>
@@ -749,28 +759,28 @@
     <section class="dce-quick-strip border-bottom">
         <div class="container">
             <div class="row g-2 g-md-3 row-cols-2 row-cols-md-3 row-cols-lg-6">
-                <!-- 1. Registration -->
+                <!-- 1. Admission Enquiry -->
                 <div class="col">
-                    <a href="{{ route('admission.apply') }}" class="dce-quick-ref-card border-red">
+                    <a href="#enquiryModal" data-bs-toggle="modal" data-bs-target="#enquiryModal" class="dce-quick-ref-card border-red">
                         <div class="dce-quick-ref-icon bg-danger-subtle text-danger">
-                            <i class="fa-solid fa-user-plus"></i>
+                            <i class="fa-solid fa-file-pen"></i>
                         </div>
                         <div class="dce-quick-ref-content">
-                            <div class="dce-quick-ref-title">Registration</div>
-                            <div class="dce-quick-ref-sub">Apply online</div>
+                            <div class="dce-quick-ref-title">Admission Enquiry</div>
+                            <div class="dce-quick-ref-sub">Get centre call</div>
                         </div>
                         <i class="fa-solid fa-chevron-right dce-quick-ref-arrow text-danger"></i>
                     </a>
                 </div>
-                <!-- 2. Admit Card -->
+                <!-- 2. Student Login -->
                 <div class="col">
-                    <a href="{{ route('student.login') }}" class="dce-quick-ref-card border-amber">
+                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="dce-quick-ref-card border-amber">
                         <div class="dce-quick-ref-icon bg-warning-subtle text-warning-emphasis">
                             <i class="fa-solid fa-id-card"></i>
                         </div>
                         <div class="dce-quick-ref-content">
-                            <div class="dce-quick-ref-title">Admit Card</div>
-                            <div class="dce-quick-ref-sub">Download now</div>
+                            <div class="dce-quick-ref-title">Student Login</div>
+                            <div class="dce-quick-ref-sub">Portal &amp; ID Card</div>
                         </div>
                         <i class="fa-solid fa-chevron-right dce-quick-ref-arrow text-warning"></i>
                     </a>

@@ -18,6 +18,7 @@ class CentreLandingPage extends Model
         'theme_color',
         'accent_color',
         'custom_logo',
+        'custom_favicon',
         'about_heading',
         'about_content',
         'owner_name',
@@ -63,6 +64,17 @@ class CentreLandingPage extends Model
             return asset('storage/' . $this->custom_logo);
         }
         return $this->centre?->centre_logo_url ?? asset('images/bsn-logo.png');
+    }
+
+    public function getEffectiveFaviconUrlAttribute(): string
+    {
+        if (!empty($this->custom_favicon)) {
+            return asset('storage/' . $this->custom_favicon);
+        }
+        if (!empty($this->custom_logo)) {
+            return asset('storage/' . $this->custom_logo);
+        }
+        return asset('images/bsn-logo.png');
     }
 
     public function getEffectiveOwnerPhotoUrlAttribute(): string

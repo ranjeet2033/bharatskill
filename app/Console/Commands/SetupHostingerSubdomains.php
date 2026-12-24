@@ -12,7 +12,7 @@ class SetupHostingerSubdomains extends Command
      */
     protected $signature = 'bsn:setup-subdomains
                             {--base= : Override base directory (defaults to Laravel base_path())}
-                            {--subdomains=student,study,mocktest,portal,verify : Comma-separated subdomain folder names}
+                            {--subdomains=student,study,verify : Comma-separated subdomain folder names}
                             {--bridge : Force 2-file index.php + .htaccess bridge instead of directory symlink}';
 
     /**

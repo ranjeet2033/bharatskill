@@ -588,9 +588,9 @@
                 <h6 class="fw-bold mb-0 text-dark">
                     <i class="fa-solid fa-globe text-primary me-2"></i>Hostinger Subdomain Linker (No Terminal Needed)
                 </h6>
-                <small class="text-muted">Connects <code>student</code>, <code>study</code>, <code>mocktest</code>, <code>portal</code>, and <code>verify</code> folders to the single Laravel app without duplicating any code.</small>
+                <small class="text-muted">Connects <code>student</code>, <code>study</code>, and <code>verify</code> folders to the single Laravel app without duplicating any code.</small>
             </div>
-            <form method="POST" action="{{ route('admin.settings.setup-subdomains') }}" onsubmit="return confirm('Link all 5 subdomain folders (student, study, mocktest, portal, verify) to public/ and clear cache?');">
+            <form method="POST" action="{{ route('admin.settings.setup-subdomains') }}" onsubmit="return confirm('Link subdomain folders (student, study, verify) to public/ and clear cache?');">
                 @csrf
                 <button type="submit" class="btn btn-outline-primary fw-semibold rounded-pill px-4">
                     <i class="fa-solid fa-link me-1"></i> Setup &amp; Link All Subdomains
@@ -599,7 +599,7 @@
         </div>
         <div class="card-body">
             <div class="row g-2">
-                @foreach(['student', 'study', 'mocktest', 'portal', 'verify'] as $sub)
+                @foreach(['student', 'study', 'verify'] as $sub)
                     @php
                         $subPath = base_path($sub);
                         $isLinked = is_link($subPath) || file_exists($subPath . DIRECTORY_SEPARATOR . 'index.php');

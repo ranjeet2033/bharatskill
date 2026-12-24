@@ -162,6 +162,7 @@ Route::post('/franchise-status/{applicationNo}/upload-missing', [FranchisePublic
 // 6.1 Digital Store retired (unrequested commercial module)
 
 // 6.2 Public Mock Tests & Guest Study Portal (Zero login required for free tests)
+Route::get('/study', [PublicMockTestController::class, 'index'])->name('study.index');
 Route::get('/mock-tests', [PublicMockTestController::class, 'index'])->name('mock-tests.index');
 Route::get('/mock-tests/{mock_test}', [PublicMockTestController::class, 'show'])->name('mock-tests.show');
 Route::post('/mock-tests/{mock_test}/guest-start', [PublicMockTestController::class, 'guestStart'])->name('mock-tests.guest-start');
@@ -198,9 +199,10 @@ if (config('bharatskillnova.student_host')) {
         Route::get('/', [StudentAuthController::class, 'showLoginForm']);
     });
 }
-if (config('bharatskillnova.mocktest_host')) {
+if (config('bharatskillnova.mocktest_host') && config('bharatskillnova.mocktest_host') !== config('bharatskillnova.study_host')) {
     Route::domain(config('bharatskillnova.mocktest_host'))->group(function () {
-        Route::get('/', [PublicMockTestController::class, 'index']);
+        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.study'), 301))
+            ->where('any', '.*');
     });
 }
 if (config('bharatskillnova.study_host')) {
@@ -211,7 +213,8 @@ if (config('bharatskillnova.study_host')) {
 }
 if (config('bharatskillnova.portal_host')) {
     Route::domain(config('bharatskillnova.portal_host'))->group(function () {
-        Route::get('/', [LoginController::class, 'showLoginForm']);
+        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.portal'), 301))
+            ->where('any', '.*');
     });
 }
 if (config('bharatskillnova.verify_host')) {
@@ -662,7 +665,8 @@ Route::middleware(['role:super_admin,student'])->prefix('student')->name('studen
     Route::get('/certificates/{id}/print', [StudentAcademicController::class, 'printCertificate'])->name('certificates.print');
 
     // Online Mock Tests & Practice Exams (Unified Portal & Guest Experience)
-    Route::get('/mock-tests', [PublicMockTestController::class, 'index'])->name('mock-tests.index');
+    Route::get('/study', [PublicMockTestController::class, 'index'])->name('study.index');
+Route::get('/mock-tests', [PublicMockTestController::class, 'index'])->name('mock-tests.index');
     Route::get('/mock-tests/{mock_test}', [PublicMockTestController::class, 'show'])->name('mock-tests.show');
     Route::get('/mock-tests/{mock_test}/start', [PublicMockTestController::class, 'start'])->name('mock-tests.start');
     Route::post('/mock-tests/{mock_test}/autosave', [PublicMockTestController::class, 'autosave'])->name('mock-tests.autosave');

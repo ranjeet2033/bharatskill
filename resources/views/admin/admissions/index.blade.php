@@ -14,7 +14,12 @@
         <h3 class="fw-bold mb-0 text-dark">Admissions & Applications Management</h3>
         <p class="text-muted small mb-0">Review online applications, verify student KYC documents, approve admissions, and manage enrolled courses.</p>
     </div>
-    <div class="d-flex gap-2 mt-3 mt-md-0">
+    <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+        <div class="input-group input-group-sm" style="max-width: 310px;">
+            <span class="input-group-text bg-light fw-semibold text-primary">Student Form URL</span>
+            <input type="text" class="form-control bg-white font-monospace" id="directStudentFormUrl" value="{{ route('admission.apply') }}" readonly>
+            <button type="button" class="btn btn-outline-primary" onclick="navigator.clipboard?.writeText(document.getElementById('directStudentFormUrl').value); this.innerText='Copied!';">Copy</button>
+        </div>
         <a href="{{ route('admin.admissions.create') }}" class="btn btn-primary btn-sm px-3 shadow-sm">
             <i class="fa-solid fa-plus me-1"></i> Direct Admission
         </a>

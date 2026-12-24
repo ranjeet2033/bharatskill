@@ -7,15 +7,57 @@ use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class StudentAuthController extends Controller
 {
     public function showLoginForm()
     {
         if (Auth::check() && Auth::user()->isStudent()) {
-            return redirect()->intended('/student/dashboard');
+            return redirect()->intended(route('student.dashboard'));
         }
         return view('pages.student-login');
+    }
+
+    /**
+     * Resolve an active Student User from Registration No, Roll No, Email, or Mobile.
+     */
+    protected function resolveStudentUser(string $loginId, string $password): ?array
+    {
+        $trimmed = trim($loginId);
+        $lower = strtolower($trimmed);
+
+        $student = Student::whereRaw('LOWER(TRIM(registration_no)) = ?', [$lower])
+            ->orWhereRaw('LOWER(TRIM(roll_no)) = ?', [$lower])
+            ->orWhereRaw('LOWER(TRIM(email)) = ?', [$lower])
+            ->orWhere('mobile', $trimmed)
+            ->first();
+
+        if ($student && $student->user_id) {
+            $user = User::where('id', $student->user_id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($user && Hash::check($password, $user->password)) {
+                return [$user, $student];
+            }
+        }
+
+        // Direct fallback via User table (email or mobile)
+        $userDirect = User::where('role', 'student')
+            ->where('is_active', true)
+            ->where(function ($q) use ($trimmed, $lower) {
+                $q->whereRaw('LOWER(TRIM(email)) = ?', [$lower])
+                  ->orWhere('mobile', $trimmed);
+            })
+            ->first();
+
+        if ($userDirect && Hash::check($password, $userDirect->password)) {
+            $linkedStudent = $student ?: Student::where('user_id', $userDirect->id)->first();
+            return [$userDirect, $linkedStudent];
+        }
+
+        return null;
     }
 
     public function login(Request $request)
@@ -25,33 +67,19 @@ class StudentAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $loginId = trim($request->login_id);
-        $password = $request->password;
+        $resolved = $this->resolveStudentUser($request->login_id, $request->password);
 
-        // Find student by Registration No, Roll No, Email, or Mobile
-        $student = Student::where('registration_no', $loginId)
-            ->orWhere('roll_no', $loginId)
-            ->orWhere('email', $loginId)
-            ->orWhere('mobile', $loginId)
-            ->first();
-
-        if ($student && $student->user_id) {
-            $user = User::find($student->user_id);
-            if ($user && Auth::attempt(['email' => $user->email, 'password' => $password, 'is_active' => true], $request->filled('remember'))) {
-                $request->session()->regenerate();
-                return redirect()->intended('/student/dashboard')->with('success', "Welcome to your Student Portal, {$student->full_name}!");
+        if ($resolved) {
+            [$user, $student] = $resolved;
+            if (Auth::check() && Auth::id() !== $user->id) {
+                Auth::logout();
             }
-        }
-
-        // Direct attempt via User table by email or mobile
-        $userDirect = User::where(function ($q) use ($loginId) {
-            $q->where('email', $loginId)
-              ->orWhere('mobile', $loginId);
-        })->where('role', 'student')->first();
-
-        if ($userDirect && Auth::attempt(['email' => $userDirect->email, 'password' => $password, 'role' => 'student', 'is_active' => true], $request->filled('remember'))) {
+            Auth::login($user, $request->filled('remember'));
             $request->session()->regenerate();
-            return redirect()->intended('/student/dashboard')->with('success', "Welcome back!");
+
+            $name = $student?->full_name ?? $user->name;
+            return redirect()->intended(route('student.dashboard'))
+                ->with('success', "Welcome to your Student Portal, {$name}!");
         }
 
         return back()->withInput($request->only('login_id', 'remember'))
@@ -59,7 +87,7 @@ class StudentAuthController extends Controller
     }
 
     /**
-     * Separate Mock Test Portal Login Form for Registered Students.
+     * Separate Study & Mock Test Portal Login Form for Registered Students.
      */
     public function showMockTestLoginForm()
     {
@@ -71,7 +99,7 @@ class StudentAuthController extends Controller
     }
 
     /**
-     * Authenticate Registered Student on Separate Mock Test Login URL and redirect to Mock Test Portal.
+     * Authenticate Registered Student on Study & Mock Test Login URL and redirect to Unified Study Portal.
      */
     public function mockTestLogin(Request $request)
     {
@@ -80,36 +108,22 @@ class StudentAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $loginId = trim($request->login_id);
-        $password = $request->password;
+        $resolved = $this->resolveStudentUser($request->login_id, $request->password);
 
-        $student = Student::where('registration_no', $loginId)
-            ->orWhere('roll_no', $loginId)
-            ->orWhere('email', $loginId)
-            ->orWhere('mobile', $loginId)
-            ->first();
-
-        if ($student && $student->user_id) {
-            $user = User::find($student->user_id);
-            if ($user && Auth::attempt(['email' => $user->email, 'password' => $password, 'is_active' => true], $request->filled('remember'))) {
-                $request->session()->regenerate();
-                return redirect()->route('mock-tests.index')
-                    ->with('success', "Welcome to the Mock Test Portal, {$student->full_name}!");
+        if ($resolved) {
+            [$user, $student] = $resolved;
+            if (Auth::check() && Auth::id() !== $user->id) {
+                Auth::logout();
             }
-        }
-
-        $userDirect = User::where(function ($q) use ($loginId) {
-            $q->where('email', $loginId)
-              ->orWhere('mobile', $loginId);
-        })->where('role', 'student')->first();
-
-        if ($userDirect && Auth::attempt(['email' => $userDirect->email, 'password' => $password, 'role' => 'student', 'is_active' => true], $request->filled('remember'))) {
+            Auth::login($user, $request->filled('remember'));
             $request->session()->regenerate();
+
+            $name = $student?->full_name ?? $user->name;
             return redirect()->route('mock-tests.index')
-                ->with('success', 'Welcome to the Mock Test Portal!');
+                ->with('success', "Welcome to the Study & Mock Test Portal, {$name}!");
         }
 
         return back()->withInput($request->only('login_id', 'remember'))
-            ->with('error', 'Only registered students with valid credentials can access Student Mock Test Login.');
+            ->with('error', 'Only registered students with valid credentials can access Student Login.');
     }
 }

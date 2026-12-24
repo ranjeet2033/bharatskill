@@ -41,8 +41,8 @@
                     <a href="{{ route('student.login') }}" class="btn btn-outline-secondary btn-sm fw-semibold" style="border-radius:6px;">
                         <i class="fa-solid fa-user-graduate me-1"></i> Main Student Portal
                     </a>
-                    <a href="{{ route('admission.apply') }}" class="btn btn-outline-primary btn-sm fw-semibold" style="border-radius:6px;">
-                        <i class="fa-solid fa-user-plus me-1"></i> New Student Registration
+                    <a href="{{ route('mock-tests.index') }}" class="btn btn-outline-success btn-sm fw-semibold" style="border-radius:6px;">
+                        <i class="fa-solid fa-book-open me-1"></i> Free Study Resources
                     </a>
                 </div>
             </div>
@@ -50,9 +50,9 @@
             <div class="col-lg-5">
                 <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
                     <div class="text-center mb-4">
-                        <div class="bsn-circle-icon blue mx-auto mb-2"><i class="fa-solid fa-stopwatch-20"></i></div>
-                        <h2 class="h5 fw-bold mb-1" style="color:#0B3D91;">Study &amp; Mock Test Sign In</h2>
-                        <div class="small text-muted font-monospace">{{ parse_url(config('bharatskillnova.destinations.study', config('bharatskillnova.destinations.mocktest')), PHP_URL_HOST) ?: 'study.bharatskillnova.com' }}</div>
+                        <div class="bsn-circle-icon blue mx-auto mb-2"><i class="fa-solid fa-book-open"></i></div>
+                        <h2 class="h5 fw-bold mb-1" style="color:#0B3D91;">Study Portal Sign In</h2>
+                        <div class="small text-muted font-monospace">{{ parse_url(config('bharatskillnova.destinations.study'), PHP_URL_HOST) ?: 'study.bharatskillnova.com' }}</div>
                     </div>
 
                     @if(session('error'))
@@ -80,7 +80,7 @@
                             <a href="{{ route('password.request') }}" class="text-decoration-none">Forgot Password?</a>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 fw-bold py-2" style="background:#0B3D91;border-color:#0B3D91;border-radius:6px;">
-                            <i class="fa-solid fa-right-to-bracket me-1"></i> Enter Mock Test Portal
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Enter Study Portal
                         </button>
                     </form>
                 </div>

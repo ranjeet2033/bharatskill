@@ -483,40 +483,17 @@ h1, h2, h3, h4, h5, h6, .font-poppins {
 }
 
 .bsn-nav-list {
-    gap: 0.02rem;
+    gap: 0.15rem;
 }
 
 .bsn-nav-link {
     font-weight: 500;
-    font-size: 0.68rem;
+    font-size: 0.85rem;
     color: var(--bsn-text) !important;
-    padding: 0.26rem 0.22rem !important;
-    border-radius: 6px;
+    padding: 0.4rem 0.5rem !important;
+    border-radius: 8px;
     white-space: nowrap;
     transition: color 0.15s, background 0.15s;
-}
-
-@media (min-width: 1200px) {
-    .bsn-navbar .bsn-btn-login-pill,
-    .bsn-navbar .bsn-btn-franchise-pill {
-        padding: 0.32rem 0.52rem;
-        font-size: 0.72rem;
-    }
-}
-
-@media (min-width: 1400px) {
-    .bsn-nav-list {
-        gap: 0.08rem;
-    }
-    .bsn-nav-link {
-        font-size: 0.74rem;
-        padding: 0.3rem 0.3rem !important;
-    }
-    .bsn-navbar .bsn-btn-login-pill,
-    .bsn-navbar .bsn-btn-franchise-pill {
-        padding: 0.36rem 0.65rem;
-        font-size: 0.76rem;
-    }
 }
 
 .bsn-btn-login-pill,

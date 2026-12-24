@@ -148,6 +148,26 @@
                             @endif
                         </div>
 
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Custom Branch Favicon (Browser Tab Icon)</label>
+                            <input type="file" name="custom_favicon" class="form-control" accept="image/png,image/jpeg,image/x-icon,image/webp">
+                            <small class="text-muted">Only affects this affiliate centre's website.</small>
+                            @if($landingPage->custom_favicon)
+                                <div class="mt-2 d-flex align-items-center gap-3 p-2 bg-light rounded-3 border">
+                                    <img src="{{ $landingPage->effective_favicon_url }}" alt="Favicon" height="32" width="32" class="rounded border p-1 bg-white">
+                                    <div>
+                                        <span class="small fw-bold text-dark d-block">Current Custom Favicon</span>
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" name="remove_custom_favicon" value="1" id="removeFaviconCheck">
+                                            <label class="form-check-label small text-danger fw-semibold" for="removeFaviconCheck">
+                                                Remove custom favicon &amp; use default
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
                         <div class="col-12 mt-4">
                             <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
                                 <i class="fa-solid fa-floppy-disk me-1"></i> Save Branding Settings

@@ -86,9 +86,6 @@
                         </div>
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn bsn-btn-primary-pill py-2.5">Login &rarr;</button>
-                            <a href="{{ route('admission.apply') }}" class="btn bsn-btn-login-pill py-2 text-center">
-                                <i class="fa-solid fa-user-plus me-1"></i> New Student Registration
-                            </a>
                         </div>
                     </form>
                     <div class="mt-3 pt-3 border-top text-center small">

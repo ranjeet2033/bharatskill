@@ -208,19 +208,78 @@ class PublicMenuAndComplianceTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $expectedLabels = [
+        $expectedOldMenu = [
             'Home',
-            'Student Registration',
-            'Student ID Card',
-            'Fee',
-            'Student Panel',
-            'Study &amp; Mock Test Portal',
-            'Centre Details',
-            'Super Admin',
+            'About Us',
+            'Courses',
+            'Students',
+            'Study',
+            'Franchise',
+            'Certificate Verification',
+            'Fees',
+            'Contact Us',
         ];
 
-        $response->assertSeeInOrder($expectedLabels, false);
+        $response->assertSeeInOrder($expectedOldMenu, false);
+        $response->assertDontSee('New Student Registration');
         $response->assertSee('target="_blank"', false);
+
+        // Unified Study route (/study) and direct student form URL (/admission-apply) both work
+        $this->get(route('study.index'))->assertStatus(200);
+        $this->get(route('admission.apply'))->assertStatus(200);
+    }
+
+    public function test_centre_branding_student_login_button_and_banner_sync(): void
+    {
+        // 1. Dynamic main website banner appears when active
+        $banner = \App\Models\Banner::create([
+            'title'      => 'Live Skill Mission Banner',
+            'subtitle'   => 'Admissions Open 2026',
+            'image_path' => 'images/bsn/hero-home.webp',
+            'sort_order' => 1,
+            'status'     => true,
+        ]);
+
+        $this->get('/')->assertOk()->assertSee('Live Skill Mission Banner');
+
+        $banner->update(['status' => false]);
+        $this->get('/')->assertOk()->assertDontSee('Live Skill Mission Banner');
+
+        // 2. Affiliate centre landing page has Student Login button, custom colors, & custom favicon
+        $state = \App\Models\State::first() ?? \App\Models\State::create(['name' => 'Delhi', 'code' => 'DL']);
+        $district = \App\Models\District::first() ?? \App\Models\District::create(['state_id' => $state->id, 'name' => 'New Delhi']);
+
+        $centre = \App\Models\Centre::create([
+            'centre_code'      => 'BSN-BR-01',
+            'centre_name'      => 'Branded Affiliate Academy',
+            'director_name'    => 'Suresh Verma',
+            'mobile'           => '9876501122',
+            'email'            => 'branded@example.com',
+            'address'          => '101 Main Road',
+            'city'             => 'Delhi',
+            'state_id'         => $state->id,
+            'district_id'      => $district->id,
+            'pincode'          => '110001',
+            'affiliation_date' => now()->toDateString(),
+            'status'           => 'active',
+        ]);
+
+        \App\Models\CentreLandingPage::create([
+            'centre_id'      => $centre->id,
+            'slug'           => 'branded-affiliate-academy',
+            'theme_color'    => '#123456',
+            'accent_color'   => '#abcdef',
+            'custom_favicon' => 'centres/landing/favicons/test.png',
+            'is_published'   => true,
+        ]);
+
+        $this->get(route('franchise.landing.code', $centre->centre_code))
+            ->assertOk()
+            ->assertSee('Student Login')
+            ->assertSee('#123456')
+            ->assertSee('#abcdef')
+            ->assertSee('centres/landing/favicons/test.png')
+            ->assertSee('Unified Study &amp; Mock Test Portal', false);
     }
 
     public function test_homepage_study_portal_banner_and_guest_portal_flow(): void

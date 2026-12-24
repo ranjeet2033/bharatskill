@@ -165,7 +165,6 @@
 
                             <div class="d-grid gap-2">
                                 <button type="submit" class="btn bsn-btn-franchise-pill py-2.5">Submit Enquiry &rarr;</button>
-                                <a href="{{ route('admission.apply') }}" class="btn bsn-btn-login-pill py-2 text-center">Apply Online Now</a>
                             </div>
                         </form>
                     </div>
