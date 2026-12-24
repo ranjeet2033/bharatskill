@@ -350,26 +350,31 @@ class PublicMenuAndComplianceTest extends TestCase
         $admin = \App\Models\User::where('role', 'super_admin')->first();
         $this->assertNotNull($admin);
 
-        // Turn OFF
-        $this->actingAs($admin)
-            ->post(route('admin.admissions.toggle-self-registration'))
-            ->assertRedirect();
-
+        // Default OFF: hidden from public menu & /admission-apply closed
+        $this->get('/')->assertOk()->assertDontSee('New Student Registration');
         $this->get(route('admission.apply'))
             ->assertOk()
             ->assertSee('Student Self-Registration Currently Closed');
-
         $this->post(route('admission.apply.submit'), ['applicant_name' => 'Fake Tester'])
             ->assertRedirect()
             ->assertSessionHas('error');
 
-        // Turn back ON
+        // Turn ON: visible in public Students dropdown, Student Login, & /admission-apply open
         $this->actingAs($admin)
             ->post(route('admin.admissions.toggle-self-registration'))
             ->assertRedirect();
 
+        $this->get('/')->assertOk()->assertSee('New Student Registration');
+        $this->get(route('student.login'))->assertOk()->assertSee('New Student Registration');
         $this->get(route('admission.apply'))
             ->assertOk()
             ->assertDontSee('Student Self-Registration Currently Closed');
+
+        // Turn back OFF
+        $this->actingAs($admin)
+            ->post(route('admin.admissions.toggle-self-registration'))
+            ->assertRedirect();
+
+        $this->get('/')->assertOk()->assertDontSee('New Student Registration');
     }
 }

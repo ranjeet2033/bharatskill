@@ -53,7 +53,7 @@
                             </div>
 
                             <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-dce-primary btn-lg fw-semibold shadow-sm">
+                                <button type="submit" class="btn bsn-btn-primary-pill btn-lg fw-semibold shadow-sm">
                                     <i class="fa-solid fa-paper-plane me-2"></i>Generate Reset Link
                                 </button>
                             </div>
@@ -63,7 +63,7 @@
                                     <i class="fa-solid fa-arrow-left me-1"></i>Centre Login
                                 </a>
                                 <span class="text-muted">|</span>
-                                <a href="{{ route('student.login') }}" class="text-decoration-none text-muted small ms-3">
+                                <a href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" class="text-decoration-none text-muted small ms-3">
                                     Student Login<i class="fa-solid fa-arrow-right ms-1"></i>
                                 </a>
                             </div>

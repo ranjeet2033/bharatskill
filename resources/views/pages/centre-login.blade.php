@@ -141,7 +141,7 @@
                                 <button type="submit" class="btn bsn-btn-primary-pill py-2.5">Login to Portal &rarr;</button>
                                 <div class="text-center text-muted small my-1">OR</div>
                                 <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-login-pill py-2 text-center">Register New Academy &rarr;</a>
-                                <a href="{{ route('student.login') }}" class="btn btn-sm btn-light border fw-semibold py-2 text-center" style="border-radius:6px;">
+                                <a href="{{ $studentLoginUrl }}" class="btn btn-sm btn-light border fw-semibold py-2 text-center" style="border-radius:6px;">
                                     <i class="fa-solid fa-user-graduate me-1 text-primary"></i> Looking for Student Login?
                                 </a>
                             </div>

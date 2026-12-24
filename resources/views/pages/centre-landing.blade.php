@@ -625,7 +625,7 @@
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#gallery">Gallery</a></li>
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#contact">Contact</a></li>
                     <li class="nav-item ms-lg-1">
-                        <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="btn btn-centre-accent rounded-pill px-3 fw-bold shadow-sm text-nowrap">
+                        <a href="{{ $studentLoginUrl }}" class="btn btn-centre-accent rounded-pill px-3 fw-bold shadow-sm text-nowrap">
                             <i class="fa-solid fa-user-graduate me-1"></i> Student Login
                         </a>
                     </li>
@@ -669,7 +669,7 @@
                                     <button type="button" class="btn btn-centre-accent btn-lg px-4 rounded-pill fw-bold shadow" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                                         {{ $banner->button_text ?? 'Enroll in New Batch' }} <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </button>
-                                    <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
+                                    <a href="{{ $studentLoginUrl }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
                                         <i class="fa-solid fa-user-graduate me-1"></i> Student Login
                                     </a>
                                     <a href="#courses" class="btn btn-outline-light btn-lg px-4 rounded-pill">
@@ -709,7 +709,7 @@
                             <button type="button" class="btn btn-centre-accent btn-lg px-4 rounded-pill fw-bold shadow" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                                 <i class="fa-solid fa-file-pen me-2"></i> Join Our Batches
                             </button>
-                            <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
+                            <a href="{{ $studentLoginUrl }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
                                 <i class="fa-solid fa-user-graduate me-2"></i> Student Login
                             </a>
                             <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-lg px-4 rounded-pill">
@@ -774,7 +774,7 @@
                 </div>
                 <!-- 2. Student Login -->
                 <div class="col">
-                    <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="dce-quick-ref-card border-amber">
+                    <a href="{{ $studentLoginUrl }}" class="dce-quick-ref-card border-amber">
                         <div class="dce-quick-ref-icon bg-warning-subtle text-warning-emphasis">
                             <i class="fa-solid fa-id-card"></i>
                         </div>

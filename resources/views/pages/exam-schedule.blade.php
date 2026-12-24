@@ -44,7 +44,7 @@
                         <h2 class="h5 fw-bold mb-1" style="color:#0B3D91;">Scheduled &amp; Published Examination Cycles</h2>
                         <p class="small text-muted mb-0">Registered students can log in to download batch-specific Admit Cards and check results.</p>
                     </div>
-                    <a href="{{ route('student.login') }}" class="btn bsn-btn-franchise-pill px-4 py-2">
+                    <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-franchise-pill px-4 py-2">
                         <i class="fa-solid fa-user-graduate me-1"></i> Student Portal Login
                     </a>
                 </div>
@@ -54,7 +54,7 @@
                         <span class="bsn-circle-icon blue mx-auto mb-3"><i class="fa-solid fa-calendar-xmark"></i></span>
                         <h3 class="h6 fw-bold mb-1">No Examination Cycles Published Yet</h3>
                         <p class="small text-muted mb-3">New examination dates will appear here once scheduled by the Examination Controller. Registered students can check their Student Portal for batch updates.</p>
-                        <a href="{{ route('student.login') }}" class="btn bsn-btn-primary-pill px-4 py-2">Go to Student Portal</a>
+                        <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-primary-pill px-4 py-2">Go to Student Portal</a>
                     </div>
                 @else
                     <!-- Desktop Table -->
@@ -102,7 +102,7 @@
                                             </span>
                                         </td>
                                         <td class="pe-4 py-3 text-end">
-                                            <a href="{{ route('student.login') }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:6px;">
+                                            <a href="{{ $studentLoginUrl }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:6px;">
                                                 Admit Card / Portal &rarr;
                                             </a>
                                         </td>
@@ -141,7 +141,7 @@
                                         <span class="me-3"><i class="fa-regular fa-calendar me-1 text-primary"></i>{{ $exam->exam_date ? $exam->exam_date->format('d M, Y') : 'TBA' }}</span>
                                         <span><i class="fa-solid fa-award me-1 text-warning"></i>{{ $exam->total_marks ?? '100' }} Marks</span>
                                     </div>
-                                    <a href="{{ route('student.login') }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:6px;">
+                                    <a href="{{ $studentLoginUrl }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:6px;">
                                         Admit Card / Portal &rarr;
                                     </a>
                                 </div>

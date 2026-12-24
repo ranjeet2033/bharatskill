@@ -87,7 +87,7 @@
                                 </div>
                             @endif
                             <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <a href="{{ route('student.login') }}" class="btn bsn-btn-primary-pill px-4 py-2">Student Portal Login &rarr;</a>
+                                <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-primary-pill px-4 py-2">Student Portal Login &rarr;</a>
                                 <a href="{{ route('contact') }}" class="btn btn-outline-secondary px-4 py-2" style="border-radius:6px;">Contact Support</a>
                             </div>
                         </div>

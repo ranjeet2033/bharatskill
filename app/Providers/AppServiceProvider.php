@@ -112,7 +112,20 @@ class AppServiceProvider extends ServiceProvider
                 $cachedSettings = $merged;
             }
 
-            $view->with('instituteSettings', $cachedSettings);
+            $studentLoginUrl = config('bharatskillnova.student_host')
+                ? config('bharatskillnova.destinations.student')
+                : route('student.login');
+            $studyPortalUrl = config('bharatskillnova.study_host')
+                ? config('bharatskillnova.destinations.study')
+                : route('study.index');
+            $verifyPortalUrl = config('bharatskillnova.verify_host')
+                ? config('bharatskillnova.destinations.verify')
+                : route('verify.certificate');
+
+            $view->with('instituteSettings', $cachedSettings)
+                 ->with('studentLoginUrl', $studentLoginUrl)
+                 ->with('studyPortalUrl', $studyPortalUrl)
+                 ->with('verifyPortalUrl', $verifyPortalUrl);
         });
     }
 }

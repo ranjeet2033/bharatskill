@@ -370,7 +370,7 @@ class AdminAdmissionController extends Controller
             abort(403, 'Only Super Admin can toggle student self-registration.');
         }
 
-        $current = \App\Models\Setting::get('student_self_registration_enabled', '1') === '1';
+        $current = \App\Models\Setting::get('student_self_registration_enabled', '0') === '1';
         $next = $current ? '0' : '1';
         \App\Models\Setting::set('student_self_registration_enabled', $next, 'admissions');
 

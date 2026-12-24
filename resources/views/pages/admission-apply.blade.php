@@ -13,7 +13,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb dce-breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('student.login') }}">Students</a></li>
+                    <li class="breadcrumb-item"><a href="{{ $studentLoginUrl }}">Students</a></li>
                     <li class="breadcrumb-item active" aria-current="page">New Student Registration</li>
                 </ol>
             </nav>
@@ -24,7 +24,7 @@
         <div class="container">
             <!-- Quick Submenu Navigation -->
             <div class="bsn-subnav-bar">
-                <a href="{{ route('student.login') }}" class="bsn-subnav-link">
+                <a href="{{ $studentLoginUrl }}" class="bsn-subnav-link">
                     <i class="fa-solid fa-user-graduate text-primary"></i><span>Student Login</span>
                 </a>
                 <a href="{{ route('admission.apply') }}" class="bsn-subnav-link active">

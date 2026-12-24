@@ -16,7 +16,7 @@
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
         @if(auth()->user()?->isSuperAdmin())
-            @php $selfRegEnabled = \App\Models\Setting::get('student_self_registration_enabled', '1') === '1'; @endphp
+            @php $selfRegEnabled = \App\Models\Setting::get('student_self_registration_enabled', '0') === '1'; @endphp
             <form method="POST" action="{{ route('admin.admissions.toggle-self-registration') }}">
                 @csrf
                 <button type="submit" class="btn btn-sm {{ $selfRegEnabled ? 'btn-outline-danger' : 'btn-success' }} fw-semibold">

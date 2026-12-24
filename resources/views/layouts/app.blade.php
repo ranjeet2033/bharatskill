@@ -72,6 +72,9 @@
                             <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('student*') || request()->routeIs('mock-tests*') || request()->routeIs('study.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Students</a>
                             <ul class="dropdown-menu bsn-dropdown-menu border-0 shadow-lg p-2">
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login <i class="fa-solid fa-arrow-up-right-from-square ms-1 small opacity-75"></i></a></li>
+                                @if(\App\Models\Setting::get('student_self_registration_enabled', '0') === '1')
+                                    <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('admission.apply') }}"><i class="fa-solid fa-user-plus me-2 text-success"></i>New Student Registration</a></li>
+                                @endif
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-warning"></i>Study (Notes &amp; Mock Tests) <i class="fa-solid fa-arrow-up-right-from-square ms-1 small opacity-75"></i></a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('admission.status') }}"><i class="fa-solid fa-magnifying-glass me-2 text-info"></i>Admission Status</a></li>
                             </ul>
@@ -213,6 +216,9 @@
                     <div id="mobStudents" class="accordion-collapse collapse" data-bs-parent="#bsnMobileAccordion">
                         <div class="accordion-body bsn-mob-submenu">
                             <a href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-right-to-bracket me-2 text-primary"></i>Student Login</a>
+                            @if(\App\Models\Setting::get('student_self_registration_enabled', '0') === '1')
+                                <a href="{{ route('admission.apply') }}"><i class="fa-solid fa-user-plus me-2 text-success"></i>New Student Registration</a>
+                            @endif
                             <a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-warning"></i>Study (Notes &amp; Mock Tests)</a>
                             <a href="{{ (config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index')) }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-stopwatch-20 me-2 text-success"></i>Online Mock Tests</a>
                             <a href="{{ route('admission.status') }}"><i class="fa-solid fa-magnifying-glass me-2 text-info"></i>Admission Status</a>

@@ -29,16 +29,20 @@ class ForgotPasswordController extends Controller
 
         $user = null;
 
-        // 1. Direct match on users table by email
-        $user = User::where('email', $input)->first();
+        $lower = strtolower($input);
+
+        // 1. Direct match on users table by email or mobile
+        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$lower])
+            ->orWhere('mobile', $input)
+            ->first();
 
         // 2. If not found, search in Student records (Roll No, Registration No, Mobile, or Email)
         if (!$user) {
-            $student = Student::where('roll_no', $input)
-                ->orWhere('registration_no', $input)
+            $student = Student::whereRaw('LOWER(TRIM(roll_no)) = ?', [$lower])
+                ->orWhereRaw('LOWER(TRIM(registration_no)) = ?', [$lower])
                 ->orWhere('mobile', $input)
                 ->orWhere('alternate_mobile', $input)
-                ->orWhere('email', $input)
+                ->orWhereRaw('LOWER(TRIM(email)) = ?', [$lower])
                 ->first();
 
             if ($student) {
@@ -109,6 +113,7 @@ class ForgotPasswordController extends Controller
         $resetUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
 
         // Send official password reset email
+        $mailSent = true;
         try {
             $instituteSettings = \App\Models\Setting::getAllKeyValues();
             $instituteName = $instituteSettings['institute_name'] ?? config('app.name', 'BHARAT SKILLNOVA');
@@ -131,7 +136,12 @@ class ForgotPasswordController extends Controller
                         ->subject("Password Reset Request - {$instituteName}");
             });
         } catch (\Throwable $e) {
+            $mailSent = false;
             \Illuminate\Support\Facades\Log::error("Password reset email delivery failed for {$user->email}: " . $e->getMessage());
+        }
+
+        if (!$mailSent && !in_array(config('mail.default'), ['log', 'array'], true)) {
+            return back()->withInput()->with('error', 'Unable to deliver reset email right now. Please contact your Study Centre or Head Office to reset your password.');
         }
 
         $maskedEmail = Str::mask($user->email, '*', 3, -4);

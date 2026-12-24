@@ -50,7 +50,8 @@ class ResetPasswordController extends Controller
         }
 
         $user->forceFill([
-            'password' => Hash::make($request->password),
+            'password'       => Hash::make($request->password),
+            'remember_token' => \Illuminate\Support\Str::random(60),
         ])->save();
 
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();
@@ -64,7 +65,15 @@ class ResetPasswordController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
-        $redirectRoute = $user->isStudent() ? 'student.login' : 'login';
-        return redirect()->route($redirectRoute)->with('success', 'Your password has been reset successfully! You can now log in with your new password.');
+        if ($user->isStudent()) {
+            $studentLoginUrl = config('bharatskillnova.student_host')
+                ? config('bharatskillnova.destinations.student')
+                : route('student.login');
+            return redirect()->to($studentLoginUrl)
+                ->with('success', 'Your password has been reset successfully! You can now log in with your new password.');
+        }
+
+        return redirect()->route('login')
+            ->with('success', 'Your password has been reset successfully! You can now log in with your new password.');
     }
 }

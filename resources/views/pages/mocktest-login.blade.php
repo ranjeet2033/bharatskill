@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('student.login') }}" class="btn btn-outline-secondary btn-sm fw-semibold" style="border-radius:6px;">
+                    <a href="{{ $studentLoginUrl }}" class="btn btn-outline-secondary btn-sm fw-semibold" style="border-radius:6px;">
                         <i class="fa-solid fa-user-graduate me-1"></i> Main Student Portal
                     </a>
                     <a href="{{ route('mock-tests.index') }}" class="btn btn-outline-success btn-sm fw-semibold" style="border-radius:6px;">

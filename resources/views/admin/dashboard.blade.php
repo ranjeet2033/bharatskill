@@ -27,7 +27,7 @@
 
 @if(auth()->user()?->isSuperAdmin())
 @php
-    $selfRegEnabled = \App\Models\Setting::get('student_self_registration_enabled', '1') === '1';
+    $selfRegEnabled = \App\Models\Setting::get('student_self_registration_enabled', '0') === '1';
 @endphp
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body py-3 px-4 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">

@@ -32,7 +32,7 @@
 
                 <!-- Two Side-by-Side CTA Buttons -->
                 <div class="d-flex flex-column flex-sm-row gap-3">
-                    <a href="{{ route('mocktest.login') }}"
+                    <a href="{{ $studentLoginUrl }}"
                        class="btn bsn-btn-franchise-pill px-4 py-2.5 text-decoration-none text-start d-inline-flex align-items-center gap-3 shadow-sm">
                         <span class="rounded-circle bg-white bg-opacity-20 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
                             <i class="fa-solid fa-user-graduate"></i>
@@ -138,7 +138,7 @@
                     </span>
                 </div>
                 <div class="d-flex gap-2 flex-shrink-0">
-                    <a href="{{ route('mocktest.login') }}" class="btn btn-sm btn-primary fw-semibold text-nowrap" style="background:#0B3D91;border-color:#0B3D91;border-radius:6px;">
+                    <a href="{{ $studentLoginUrl }}" class="btn btn-sm btn-primary fw-semibold text-nowrap" style="background:#0B3D91;border-color:#0B3D91;border-radius:6px;">
                         <i class="fa-solid fa-right-to-bracket me-1"></i> Student Login
                     </a>
                 </div>
@@ -164,12 +164,12 @@
                     ['Chapter-wise Test', 'Topic-wise practice for mastery', 'fa-layer-group', 'green', '#freeMockTestsSection', true],
                     ['Daily Quiz', 'Quick practice quiz every day', 'fa-circle-question', 'blue', '#freeMockTestsSection', true],
                     ['Current Affairs', 'Daily, weekly & monthly updates', 'fa-newspaper', 'orange', route('news'), true],
-                    ['Study Notes PDF', 'Download crisp notes & PDFs', 'fa-file-pdf', 'green', !empty($isRegistered) ? route('student.study-materials') : route('mocktest.login'), false],
-                    ['Video Classes', 'Recorded & live classes', 'fa-video', 'purple', !empty($isRegistered) ? route('student.course') : route('mocktest.login'), false],
-                    ['Doubt Support', 'Ask doubts, get quick answers', 'fa-comments', 'orange', !empty($isRegistered) ? route('student.support') : route('mocktest.login'), false],
+                    ['Study Notes PDF', 'Download crisp notes & PDFs', 'fa-file-pdf', 'green', !empty($isRegistered) ? route('student.study-materials') : $studentLoginUrl, false],
+                    ['Video Classes', 'Recorded & live classes', 'fa-video', 'purple', !empty($isRegistered) ? route('student.course') : $studentLoginUrl, false],
+                    ['Doubt Support', 'Ask doubts, get quick answers', 'fa-comments', 'orange', !empty($isRegistered) ? route('student.support') : $studentLoginUrl, false],
                     ['Result & Rank', 'Instant result with rank', 'fa-trophy', 'blue', '#leaderboardSection', true],
-                    ['Certificate', 'Get certificate after completion', 'fa-award', 'green', route('verify.certificate'), true],
-                    ['Fee & Enrolled Material', 'View fees & enrolled course material', 'fa-indian-rupee-sign', 'purple', !empty($isRegistered) ? route('student.fees') : route('mocktest.login'), false],
+                    ['Certificate', 'Get certificate after completion', 'fa-award', 'green', $verifyPortalUrl, true],
+                    ['Fee & Enrolled Material', 'View fees & enrolled course material', 'fa-indian-rupee-sign', 'purple', !empty($isRegistered) ? route('student.fees') : $studentLoginUrl, false],
                 ];
             @endphp
             @foreach($studyFeatures as [$title, $desc, $icon, $color, $url, $guestAllowed])
@@ -382,7 +382,7 @@
                     This content is reserved for Registered Students. Please Register or Login to unlock full access.
                 </p>
                 <div class="d-grid gap-2">
-                    <a href="{{ route('mocktest.login') }}" class="btn bsn-btn-primary-pill">Login (Registered Student)</a>
+                    <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-primary-pill">Login (Registered Student)</a>
                     <a href="{{ route('franchise.search') }}" class="btn bsn-btn-login-pill">Contact Authorized Study Centre</a>
                 </div>
             </div>

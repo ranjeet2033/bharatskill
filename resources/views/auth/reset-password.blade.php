@@ -22,6 +22,17 @@
                             </div>
                         @endif
 
+                        @if ($errors->any())
+                            <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                                <ul class="mb-0 ps-3">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        @endif
+
                         <form method="POST" action="{{ route('password.update') }}">
                             @csrf
                             <input type="hidden" name="token" value="{{ $token }}">
@@ -42,6 +53,9 @@
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-primary"></i></span>
                                     <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required placeholder="Minimum 8 characters">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="const p=document.getElementById('password'); p.type=p.type==='password'?'text':'password';" aria-label="Show or hide password">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
                                 </div>
                                 @error('password')
                                     <span class="invalid-feedback d-block">{{ $message }}</span>
@@ -53,11 +67,14 @@
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-shield-halved text-primary"></i></span>
                                     <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required placeholder="Repeat password">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="const p=document.getElementById('password_confirmation'); p.type=p.type==='password'?'text':'password';" aria-label="Show or hide confirm password">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
                                 </div>
                             </div>
 
                             <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-dce-primary btn-lg fw-semibold shadow-sm">
+                                <button type="submit" class="btn bsn-btn-primary-pill btn-lg fw-semibold shadow-sm">
                                     <i class="fa-solid fa-check me-2"></i>Reset &amp; Save Password
                                 </button>
                             </div>
