@@ -43,77 +43,8 @@
                     <i class="fa-solid fa-bars fs-4" style="color:#0B3D91;"></i>
                 </button>
 
-                @php
-                    $currentHost = request()->getHost();
-                    $isStudentHost = config('bharatskillnova.student_host') && $currentHost === config('bharatskillnova.student_host');
-                    $isStudyHost = config('bharatskillnova.study_host') && $currentHost === config('bharatskillnova.study_host');
-                    $isVerifyHost = config('bharatskillnova.verify_host') && $currentHost === config('bharatskillnova.verify_host');
-                    $isPortalHost = config('bharatskillnova.portal_host') && $currentHost === config('bharatskillnova.portal_host');
-                    $isMainSite = !$isStudentHost && !$isStudyHost && !$isVerifyHost && !$isPortalHost;
-                    $mainSiteUrl = rtrim((string) (config('bharatskillnova.destinations.public') ?: url('/')), '/');
-                @endphp
-
                 <!-- Desktop Navigation -->
                 <div class="collapse navbar-collapse" id="bsnMainNav">
-                    @if($isStudentHost)
-                        <ul class="navbar-nav mx-auto align-items-xl-center gap-1">
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}">Main Website</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link active" href="{{ $studentLoginUrl }}">Student Login</a></li>
-                            @if(!empty($studentSelfRegEnabled))
-                                <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}/admission-apply">Student Registration</a></li>
-                            @endif
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}/admission-status">Admission Status</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $studyPortalUrl }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-1 text-warning"></i>Study</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $verifyPortalUrl }}" target="_blank" rel="noopener noreferrer">Verification</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}/online-payment">Fees</a></li>
-                        </ul>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-primary-pill text-decoration-none">
-                                <i class="fa-solid fa-user-graduate me-1"></i> Student Portal
-                            </a>
-                        </div>
-                    @elseif($isStudyHost)
-                        <ul class="navbar-nav mx-auto align-items-xl-center gap-1">
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}">Main Website</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link active" href="{{ $studyPortalUrl }}"><i class="fa-solid fa-book-open me-1 text-warning"></i>Study Portal</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $studyPortalUrl }}#studyNotesSection">Study Materials</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $studyPortalUrl }}#freeMockTestsSection">Online Mock Tests</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $verifyPortalUrl }}" target="_blank" rel="noopener noreferrer">Verification</a></li>
-                        </ul>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-primary-pill text-decoration-none">
-                                <i class="fa-solid fa-user-graduate me-1"></i> Student Login
-                            </a>
-                        </div>
-                    @elseif($isVerifyHost)
-                        <ul class="navbar-nav mx-auto align-items-xl-center gap-1">
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}">Main Website</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link active" href="{{ $verifyPortalUrl }}">Certificate Verification</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('verify.student.search') }}">Student ID Verification</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('exam.guidelines') }}">Exam Guidelines</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('exam.schedule') }}">Exam Schedule</a></li>
-                        </ul>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <a href="{{ $studentLoginUrl }}" class="btn bsn-btn-login-pill text-decoration-none">
-                                <i class="fa-solid fa-user-graduate me-1"></i> Student Login
-                            </a>
-                        </div>
-                    @elseif($isPortalHost)
-                        <ul class="navbar-nav mx-auto align-items-xl-center gap-1">
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ $mainSiteUrl }}">Main Website</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('login', ['role' => 'academy']) }}">Academy Admin</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('login', ['role' => 'faculty']) }}">Faculty</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('login', ['role' => 'franchise']) }}">Franchise Owner</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('login', ['role' => 'exam']) }}">Exam Controller</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('login', ['role' => 'support']) }}">Support</a></li>
-                            <li class="nav-item"><a class="nav-link bsn-nav-link" href="{{ route('login', ['role' => 'super_admin']) }}">Super Admin</a></li>
-                        </ul>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <a href="{{ route('login') }}" class="btn bsn-btn-primary-pill text-decoration-none">
-                                <i class="fa-solid fa-shield-halved me-1"></i> ERP Login
-                            </a>
-                        </div>
-                    @else
                     <ul class="navbar-nav mx-auto align-items-xl-center gap-1">
                         <li class="nav-item">
                             <a class="nav-link bsn-nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
@@ -218,7 +149,6 @@
                             <i class="fa-solid fa-store me-1"></i> Apply for Franchise
                         </a>
                     </div>
-                    @endif
                 </div>
             </div>
         </nav>
@@ -238,45 +168,6 @@
         </div>
         <div class="bsn-tricolour-wave" style="height:3px;"></div>
         <div class="offcanvas-body p-3">
-            @if($isStudentHost)
-                <div class="bsn-mobile-accordion">
-                    <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}"><span><i class="fa-solid fa-house me-2 text-primary"></i>Main Website</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $studentLoginUrl }}"><span><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    @if(!empty($studentSelfRegEnabled))
-                        <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}/admission-apply"><span><i class="fa-solid fa-user-plus me-2 text-success"></i>Student Registration</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    @endif
-                    <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}/admission-status"><span><i class="fa-solid fa-magnifying-glass me-2 text-info"></i>Admission Status</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $studyPortalUrl }}" target="_blank" rel="noopener noreferrer"><span><i class="fa-solid fa-book-open me-2 text-warning"></i>Study</span><i class="fa-solid fa-arrow-up-right-from-square small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $verifyPortalUrl }}" target="_blank" rel="noopener noreferrer"><span><i class="fa-solid fa-certificate me-2 text-success"></i>Verification</span><i class="fa-solid fa-arrow-up-right-from-square small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}/online-payment"><span><i class="fa-solid fa-indian-rupee-sign me-2 text-warning"></i>Fees</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                </div>
-            @elseif($isStudyHost)
-                <div class="bsn-mobile-accordion">
-                    <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}"><span><i class="fa-solid fa-house me-2 text-primary"></i>Main Website</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $studyPortalUrl }}"><span><i class="fa-solid fa-book-open me-2 text-warning"></i>Study Portal</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $studyPortalUrl }}#studyNotesSection"><span><i class="fa-solid fa-file-lines me-2 text-success"></i>Study Materials</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $studyPortalUrl }}#freeMockTestsSection"><span><i class="fa-solid fa-stopwatch-20 me-2 text-primary"></i>Online Mock Tests</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $studentLoginUrl }}"><span><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                </div>
-            @elseif($isVerifyHost)
-                <div class="bsn-mobile-accordion">
-                    <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}"><span><i class="fa-solid fa-house me-2 text-primary"></i>Main Website</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ $verifyPortalUrl }}"><span><i class="fa-solid fa-certificate me-2 text-primary"></i>Certificate Verification</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('verify.student.search') }}"><span><i class="fa-solid fa-id-card me-2 text-success"></i>Student ID Verification</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('exam.guidelines') }}"><span><i class="fa-solid fa-book-open-reader me-2 text-info"></i>Exam Guidelines</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('exam.schedule') }}"><span><i class="fa-solid fa-calendar-days me-2 text-warning"></i>Exam Schedule</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                </div>
-            @elseif($isPortalHost)
-                <div class="bsn-mobile-accordion">
-                    <a class="bsn-mob-single-link" href="{{ $mainSiteUrl }}"><span><i class="fa-solid fa-house me-2 text-primary"></i>Main Website</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('login', ['role' => 'academy']) }}"><span><i class="fa-solid fa-building-columns me-2 text-warning"></i>Academy Admin Login</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('login', ['role' => 'faculty']) }}"><span><i class="fa-solid fa-chalkboard-user me-2 text-success"></i>Faculty Login</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('login', ['role' => 'franchise']) }}"><span><i class="fa-solid fa-store me-2 text-primary"></i>Franchise Owner Login</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('login', ['role' => 'exam']) }}"><span><i class="fa-solid fa-file-pen me-2 text-info"></i>Exam Controller Login</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('login', ['role' => 'support']) }}"><span><i class="fa-solid fa-headset me-2 text-secondary"></i>Support Desk</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                    <a class="bsn-mob-single-link" href="{{ route('login', ['role' => 'super_admin']) }}"><span><i class="fa-solid fa-shield-halved me-2 text-danger"></i>Super Admin</span><i class="fa-solid fa-chevron-right small text-muted"></i></a>
-                </div>
-            @else
             <div class="accordion accordion-flush bsn-mobile-accordion" id="bsnMobileAccordion">
                 <a class="bsn-mob-single-link" href="{{ route('home') }}">
                     <span><i class="fa-solid fa-house me-2 text-primary"></i>Home</span>
@@ -399,7 +290,6 @@
                     <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill">Apply for Franchise</a>
                 </div>
             </div>
-            @endif
         </div>
     </div>
 
@@ -456,7 +346,6 @@
                     </ul>
                 </div>
 
-                @if($isMainSite || $isPortalHost)
                 <div class="col-6 col-md-4 col-lg-2">
                     <div class="bsn-footer-title">Franchise</div>
                     <ul class="list-unstyled d-grid gap-2 mb-0">
@@ -466,17 +355,6 @@
                         <li><a href="{{ route('login') }}">Academy Login</a></li>
                     </ul>
                 </div>
-                @else
-                <div class="col-6 col-md-4 col-lg-2">
-                    <div class="bsn-footer-title">Student Services</div>
-                    <ul class="list-unstyled d-grid gap-2 mb-0">
-                        <li><a href="{{ $studentLoginUrl }}">Student Login</a></li>
-                        <li><a href="{{ $studyPortalUrl }}">Study &amp; Mock Tests</a></li>
-                        <li><a href="{{ $verifyPortalUrl }}">Verify Certificate</a></li>
-                        <li><a href="{{ route('admission.status') }}">Admission Status</a></li>
-                    </ul>
-                </div>
-                @endif
 
                 <div class="col-6 col-md-4 col-lg-2">
                     <div class="bsn-footer-title">Policies (DPDP 2023)</div>
