@@ -134,19 +134,12 @@
                                 <li><a class="dropdown-item rounded-2 py-2" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-success"></i>Study (Notes &amp; Mock Tests)</a></li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li class="px-2 py-1 small fw-bold text-uppercase text-muted" style="font-size: 0.68rem; letter-spacing: 0.06em;">Bharat SkillNova Portal</li>
-                                @php
-                                    $isSubdomain = config('bharatskillnova.student_host') && request()->getHost() === config('bharatskillnova.student_host')
-                                        || config('bharatskillnova.study_host') && request()->getHost() === config('bharatskillnova.study_host');
-                                    $erpLoginBase = $isSubdomain
-                                        ? rtrim((string) config('bharatskillnova.destinations.portal'), '/')
-                                        : route('login');
-                                @endphp
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ $erpLoginBase }}?role=academy"><i class="fa-solid fa-building-columns me-2 text-warning"></i>Academy Admin Login</a></li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ $erpLoginBase }}?role=faculty"><i class="fa-solid fa-chalkboard-user me-2 text-success"></i>Faculty / Teacher Login</a></li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ $erpLoginBase }}?role=franchise"><i class="fa-solid fa-store me-2 text-primary"></i>Franchise Owner Login</a></li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ $erpLoginBase }}?role=exam"><i class="fa-solid fa-file-pen me-2 text-info"></i>Exam Controller Login</a></li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ $erpLoginBase }}?role=support"><i class="fa-solid fa-headset me-2 text-secondary"></i>Support &amp; Verification</a></li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ $erpLoginBase }}?role=super_admin"><i class="fa-solid fa-shield-halved me-2 text-danger"></i>Super Admin (Head Office)</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'academy']) }}"><i class="fa-solid fa-building-columns me-2 text-warning"></i>Academy Admin Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'faculty']) }}"><i class="fa-solid fa-chalkboard-user me-2 text-success"></i>Faculty / Teacher Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'franchise']) }}"><i class="fa-solid fa-store me-2 text-primary"></i>Franchise Owner Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'exam']) }}"><i class="fa-solid fa-file-pen me-2 text-info"></i>Exam Controller Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'support']) }}"><i class="fa-solid fa-headset me-2 text-secondary"></i>Support &amp; Verification</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'super_admin']) }}"><i class="fa-solid fa-shield-halved me-2 text-danger"></i>Super Admin (Head Office)</a></li>
                             </ul>
                         </div>
                         <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill text-decoration-none">
@@ -281,12 +274,12 @@
                 <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size:0.68rem; letter-spacing:0.06em;">Portals &amp; Role Logins</div>
                 <div class="d-grid gap-2">
                     <a href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer" class="btn bsn-btn-login-pill">Student Login</a>
-                    <a href="{{ $erpLoginBase }}?role=academy" class="btn btn-outline-primary fw-semibold" style="border-radius:6px;">Academy / Faculty / ERP Login</a>
+                    <a href="{{ route('login', ['role' => 'academy']) }}" class="btn btn-outline-primary fw-semibold" style="border-radius:6px;">Academy / Faculty / ERP Login</a>
                     <div class="row g-1.5 small text-center">
-                        <div class="col-6"><a href="{{ $erpLoginBase }}?role=franchise" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Franchise Owner</a></div>
-                        <div class="col-6"><a href="{{ $erpLoginBase }}?role=super_admin" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Super Admin</a></div>
-                        <div class="col-6"><a href="{{ $erpLoginBase }}?role=exam" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Exam Controller</a></div>
-                        <div class="col-6"><a href="{{ $erpLoginBase }}?role=support" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Support Desk</a></div>
+                        <div class="col-6"><a href="{{ route('login', ['role' => 'franchise']) }}" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Franchise Owner</a></div>
+                        <div class="col-6"><a href="{{ route('login', ['role' => 'super_admin']) }}" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Super Admin</a></div>
+                        <div class="col-6"><a href="{{ route('login', ['role' => 'exam']) }}" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Exam Controller</a></div>
+                        <div class="col-6"><a href="{{ route('login', ['role' => 'support']) }}" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Support Desk</a></div>
                     </div>
                     <a href="{{ route('franchise.apply') }}" class="btn bsn-btn-franchise-pill">Apply for Franchise</a>
                 </div>

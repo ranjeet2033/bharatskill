@@ -71,13 +71,6 @@ use Illuminate\Support\Facades\Route;
 if (config('bharatskillnova.student_host')) {
     Route::domain(config('bharatskillnova.student_host'))->group(function () {
         Route::get('/', [StudentAuthController::class, 'showLoginForm']);
-        Route::get('/login', function (\Illuminate\Http\Request $request) {
-            $role = $request->query('role');
-            if ($role && $role !== 'student') {
-                return redirect()->away(config('bharatskillnova.destinations.portal') . '?role=' . urlencode($role));
-            }
-            return app(StudentAuthController::class)->showLoginForm();
-        });
     });
 }
 if (config('bharatskillnova.mocktest_host') && config('bharatskillnova.mocktest_host') !== config('bharatskillnova.study_host')) {
