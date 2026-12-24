@@ -279,7 +279,7 @@ class PublicMenuAndComplianceTest extends TestCase
             ->assertSee('#123456')
             ->assertSee('#abcdef')
             ->assertSee('centres/landing/favicons/test.png')
-            ->assertSee('Unified Study &amp; Mock Test Portal', false);
+            ->assertSee('Unified Study Portal (All Students)', false);
     }
 
     public function test_homepage_study_portal_banner_and_guest_portal_flow(): void

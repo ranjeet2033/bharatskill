@@ -600,23 +600,23 @@
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#courses">Courses</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link fw-semibold dropdown-toggle" href="#" id="centreStoreDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa-solid fa-book-open text-primary me-1"></i> E-Books &amp; Videos
+                            <i class="fa-solid fa-book-open text-primary me-1"></i> Study
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2" aria-labelledby="centreStoreDropdown">
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="#digital-store">
-                                    <i class="fa-solid fa-file-pdf text-danger me-2"></i>E-Books &amp; Video Courses
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-file-pdf text-danger me-2"></i>Study Materials (Free / Paid)
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="#mockTestsSection">
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-stopwatch-20 text-warning me-2"></i>Online Mock Tests
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold text-primary" href="{{ config('bharatskillnova.destinations.study', route('mock-tests.index')) }}" target="_blank" rel="noopener noreferrer">
-                                    <i class="fa-solid fa-layer-group me-2"></i>Unified Study &amp; Mock Test Portal
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold text-primary" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-layer-group me-2"></i>Unified Study Portal (All Students)
                                 </a>
                             </li>
                         </ul>
