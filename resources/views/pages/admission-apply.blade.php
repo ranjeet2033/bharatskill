@@ -54,6 +54,21 @@
                             </a>
                         </div>
 
+                        @if(!empty($isClosed))
+                            <div class="text-center py-5 px-3">
+                                <div class="rounded-circle bg-warning-subtle text-warning d-inline-flex align-items-center justify-content-center mb-3" style="width:68px;height:68px;font-size:1.75rem;">
+                                    <i class="fa-solid fa-lock"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2" style="color:#0B3D91;">Student Self-Registration Currently Closed</h3>
+                                <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+                                    Online self-registration is currently disabled by Head Office to prevent unverified entries. Please contact your nearest Authorized Study Centre for admission assistance.
+                                </p>
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+                                    <a href="{{ route('franchise.search') }}" class="btn bsn-btn-primary-pill px-4">Find Study Centre &rarr;</a>
+                                    <a href="{{ route('contact') }}" class="btn btn-outline-secondary rounded-pill px-4">Contact Head Office</a>
+                                </div>
+                            </div>
+                        @else
                         @if($errors->any())
                             <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius:8px;">
                                 <strong class="d-block mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> Please correct the following errors:</strong>
@@ -257,6 +272,7 @@
                                 </div>
                             </div>
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>

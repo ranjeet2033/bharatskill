@@ -25,6 +25,38 @@
     </div>
 </div>
 
+@if(auth()->user()?->isSuperAdmin())
+@php
+    $selfRegEnabled = \App\Models\Setting::get('student_self_registration_enabled', '1') === '1';
+@endphp
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body py-3 px-4 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="fw-bold small text-dark"><i class="fa-solid fa-link text-primary me-1"></i> Direct Student Self-Registration Link (Hidden from Public Website)</span>
+                <span class="badge {{ $selfRegEnabled ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                    {{ $selfRegEnabled ? 'ON (Active)' : 'OFF (Closed)' }}
+                </span>
+            </div>
+            <div class="small text-muted">Share this direct URL only when needed, or turn it OFF when admissions close to prevent fake/test entries.</div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="input-group input-group-sm" style="max-width: 300px;">
+                <input type="text" class="form-control bg-light font-monospace" id="superAdminStudentFormUrl" value="{{ route('admission.apply') }}" readonly>
+                <button type="button" class="btn btn-outline-primary" onclick="navigator.clipboard?.writeText(document.getElementById('superAdminStudentFormUrl').value); this.innerText='Copied!';">Copy Link</button>
+            </div>
+            <form method="POST" action="{{ route('admin.admissions.toggle-self-registration') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm {{ $selfRegEnabled ? 'btn-outline-danger' : 'btn-success' }} fw-semibold">
+                    <i class="fa-solid {{ $selfRegEnabled ? 'fa-power-off' : 'fa-circle-check' }} me-1"></i>
+                    {{ $selfRegEnabled ? 'Turn OFF' : 'Turn ON' }}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
+
 <!-- 5-Column KPI Stat Grid -->
 <section class="bsn-stat-grid" aria-label="Platform metrics">
     <a class="bsn-card bsn-stat-card" href="{{ route('admin.centres.index') }}">

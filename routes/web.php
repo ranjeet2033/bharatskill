@@ -352,6 +352,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
 
     // Module 3: Admissions & Applications
     Route::get('/admissions', [AdminAdmissionController::class, 'index'])->name('admissions.index');
+    Route::post('/admissions/toggle-self-registration', [AdminAdmissionController::class, 'toggleSelfRegistration'])->name('admissions.toggle-self-registration');
     Route::get('/admissions/create', [AdminAdmissionController::class, 'create'])->name('admissions.create');
     Route::post('/admissions', [AdminAdmissionController::class, 'store'])->name('admissions.store');
     Route::get('/admissions/applications/{application}', [AdminAdmissionController::class, 'showApplication'])->name('admissions.application.show');

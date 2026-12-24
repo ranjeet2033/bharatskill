@@ -344,4 +344,32 @@ class PublicMenuAndComplianceTest extends TestCase
             $this->actingAs($studentUser)->get('/login?role=academy')->assertOk();
         }
     }
+
+    public function test_super_admin_can_toggle_student_self_registration_on_and_off(): void
+    {
+        $admin = \App\Models\User::where('role', 'super_admin')->first();
+        $this->assertNotNull($admin);
+
+        // Turn OFF
+        $this->actingAs($admin)
+            ->post(route('admin.admissions.toggle-self-registration'))
+            ->assertRedirect();
+
+        $this->get(route('admission.apply'))
+            ->assertOk()
+            ->assertSee('Student Self-Registration Currently Closed');
+
+        $this->post(route('admission.apply.submit'), ['applicant_name' => 'Fake Tester'])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        // Turn back ON
+        $this->actingAs($admin)
+            ->post(route('admin.admissions.toggle-self-registration'))
+            ->assertRedirect();
+
+        $this->get(route('admission.apply'))
+            ->assertOk()
+            ->assertDontSee('Student Self-Registration Currently Closed');
+    }
 }

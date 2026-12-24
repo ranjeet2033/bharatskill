@@ -360,4 +360,22 @@ class AdminAdmissionController extends Controller
 
         return view('admin.admissions.print', compact('admission'));
     }
+
+    /**
+     * Toggle public student self-registration form ON / OFF (Super Admin only).
+     */
+    public function toggleSelfRegistration(Request $request)
+    {
+        if (!auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admin can toggle student self-registration.');
+        }
+
+        $current = \App\Models\Setting::get('student_self_registration_enabled', '1') === '1';
+        $next = $current ? '0' : '1';
+        \App\Models\Setting::set('student_self_registration_enabled', $next, 'admissions');
+
+        AuditLog::record('student_self_registration_toggled', null, ['enabled' => $current], ['enabled' => $next === '1']);
+
+        return back()->with('success', 'Student Self-Registration form is now ' . ($next === '1' ? 'ON (Open for shared link)' : 'OFF (Closed)') . '.');
+    }
 }

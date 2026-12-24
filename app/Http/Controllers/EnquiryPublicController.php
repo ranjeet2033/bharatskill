@@ -71,11 +71,12 @@ class EnquiryPublicController extends Controller
      */
     public function admissionApplyIndex()
     {
+        $isClosed = \App\Models\Setting::get('student_self_registration_enabled', '1') !== '1';
         $courses = Course::where('status', true)->orderBy('course_name')->get();
         $centres = Centre::where('status', 'active')->orderBy('centre_name')->get();
         $states = State::where('status', true)->orderBy('name')->get();
 
-        return view('pages.admission-apply', compact('courses', 'centres', 'states'));
+        return view('pages.admission-apply', compact('courses', 'centres', 'states', 'isClosed'));
     }
 
     /**
@@ -83,6 +84,10 @@ class EnquiryPublicController extends Controller
      */
     public function storeAdmissionApplication(Request $request)
     {
+        if (\App\Models\Setting::get('student_self_registration_enabled', '1') !== '1') {
+            return back()->with('error', 'Student self-registration is currently closed by Head Office. Please contact your nearest authorized study centre.');
+        }
+
         $validated = $request->validate([
             'centre_id'              => 'required|exists:centres,id',
             'course_id'              => 'required|exists:courses,id',

@@ -14,7 +14,16 @@
         <h3 class="fw-bold mb-0 text-dark">Admissions & Applications Management</h3>
         <p class="text-muted small mb-0">Review online applications, verify student KYC documents, approve admissions, and manage enrolled courses.</p>
     </div>
-    <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
+        @if(auth()->user()?->isSuperAdmin())
+            @php $selfRegEnabled = \App\Models\Setting::get('student_self_registration_enabled', '1') === '1'; @endphp
+            <form method="POST" action="{{ route('admin.admissions.toggle-self-registration') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm {{ $selfRegEnabled ? 'btn-outline-danger' : 'btn-success' }} fw-semibold">
+                    {{ $selfRegEnabled ? 'Self-Reg: ON (Turn OFF)' : 'Self-Reg: OFF (Turn ON)' }}
+                </button>
+            </form>
+        @endif
         <div class="input-group input-group-sm" style="max-width: 310px;">
             <span class="input-group-text bg-light fw-semibold text-primary">Student Form URL</span>
             <input type="text" class="form-control bg-white font-monospace" id="directStudentFormUrl" value="{{ route('admission.apply') }}" readonly>
