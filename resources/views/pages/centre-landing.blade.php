@@ -604,18 +604,18 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2" aria-labelledby="centreStoreDropdown">
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-file-pdf text-danger me-2"></i>Study Materials (Free / Paid)
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer">
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold" href="{{ (config('bharatskillnova.destinations.study') ?: route('study.index')) }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-stopwatch-20 text-warning me-2"></i>Online Mock Tests
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 small fw-semibold text-primary" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                                <a class="dropdown-item rounded-2 py-2 small fw-semibold text-primary" href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-layer-group me-2"></i>Unified Study Portal (All Students)
                                 </a>
                             </li>
@@ -625,7 +625,7 @@
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#gallery">Gallery</a></li>
                     <li class="nav-item"><a class="nav-link fw-semibold" href="#contact">Contact</a></li>
                     <li class="nav-item ms-lg-1">
-                        <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="btn btn-centre-accent rounded-pill px-3 fw-bold shadow-sm text-nowrap">
+                        <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="btn btn-centre-accent rounded-pill px-3 fw-bold shadow-sm text-nowrap">
                             <i class="fa-solid fa-user-graduate me-1"></i> Student Login
                         </a>
                     </li>
@@ -669,7 +669,7 @@
                                     <button type="button" class="btn btn-centre-accent btn-lg px-4 rounded-pill fw-bold shadow" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                                         {{ $banner->button_text ?? 'Enroll in New Batch' }} <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </button>
-                                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
+                                    <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
                                         <i class="fa-solid fa-user-graduate me-1"></i> Student Login
                                     </a>
                                     <a href="#courses" class="btn btn-outline-light btn-lg px-4 rounded-pill">
@@ -709,10 +709,10 @@
                             <button type="button" class="btn btn-centre-accent btn-lg px-4 rounded-pill fw-bold shadow" data-bs-toggle="modal" data-bs-target="#enquiryModal">
                                 <i class="fa-solid fa-file-pen me-2"></i> Join Our Batches
                             </button>
-                            <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
+                            <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="btn btn-light btn-lg px-4 rounded-pill fw-bold text-centre-primary shadow">
                                 <i class="fa-solid fa-user-graduate me-2"></i> Student Login
                             </a>
-                            <a href="{{ config('bharatskillnova.destinations.study', route('mock-tests.index')) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+                            <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-lg px-4 rounded-pill">
                                 Free Study &amp; Mock Tests
                             </a>
                         </div>
@@ -774,7 +774,7 @@
                 </div>
                 <!-- 2. Student Login -->
                 <div class="col">
-                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" class="dce-quick-ref-card border-amber">
+                    <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" class="dce-quick-ref-card border-amber">
                         <div class="dce-quick-ref-icon bg-warning-subtle text-warning-emphasis">
                             <i class="fa-solid fa-id-card"></i>
                         </div>

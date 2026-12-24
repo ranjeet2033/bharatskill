@@ -181,7 +181,7 @@
 
                     <!-- Right Side: Big Orange Click Now Button + No Login Needed -->
                     <div class="col-12 col-lg-2 text-center">
-                        <a href="{{ config('bharatskillnova.destinations.study', route('mock-tests.index')) }}"
+                        <a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="btn w-100 fw-bold rounded-pill py-2.5 px-3 d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none shadow"
@@ -215,7 +215,7 @@
                     </a>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer" class="bsn-feature-card">
+                    <a href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer" class="bsn-feature-card">
                         <span class="bsn-circle-icon green"><i class="fa-solid fa-user-graduate"></i></span>
                         <div>
                             <h2 class="h6 fw-bold mb-1">Student Portal</h2>
@@ -225,7 +225,7 @@
                     </a>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer" class="bsn-feature-card">
+                    <a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer" class="bsn-feature-card">
                         <span class="bsn-circle-icon orange"><i class="fa-solid fa-file-pen"></i></span>
                         <div>
                             <h2 class="h6 fw-bold mb-1">Online Exams &amp; Results</h2>
@@ -433,11 +433,11 @@
                     </div>
                     <div class="col-lg-9">
                         <div class="d-flex flex-wrap gap-2 justify-content-lg-end bsn-quick-access-grid">
-                            <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
+                            <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
                             <a href="{{ route('verify.admission') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-id-card text-success me-1"></i> Admit Card &rarr;</a>
-                            <a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-book-open text-warning me-1"></i> Study Portal &rarr;</a>
+                            <a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-book-open text-warning me-1"></i> Study Portal &rarr;</a>
                             <a href="{{ route('admission.status') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-chart-column text-purple me-1"></i> Results &amp; Status &rarr;</a>
-                            <a href="{{ config('bharatskillnova.destinations.verify', route('verify.certificate')) }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
+                            <a href="{{ config('bharatskillnova.destinations.verify') ?: route('verify.certificate') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
                         </div>
                     </div>
                 </div>

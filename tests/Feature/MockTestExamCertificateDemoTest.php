@@ -215,7 +215,7 @@ class MockTestExamCertificateDemoTest extends TestCase
             ->assertOk()
             ->assertSee('Study')
             ->assertSee('target="_blank"', false)
-            ->assertSee(config('bharatskillnova.destinations.study'), false);
+            ->assertSee(config('bharatskillnova.destinations.study') ?: route('study.index'), false);
 
         // 4. Guest / Not Registered status vs Registered status on Study & Mock Test Portal
         $this->get('/mock-tests')

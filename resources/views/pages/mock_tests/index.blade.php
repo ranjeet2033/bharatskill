@@ -122,7 +122,7 @@
                     <span class="small text-success fw-semibold">
                         <i class="fa-solid fa-unlock-keyhole me-1"></i> Full Access Unlocked
                     </span>
-                    <a href="{{ config('bharatskillnova.destinations.student_dashboard', route('student.dashboard')) }}" class="btn btn-sm btn-success fw-semibold text-nowrap" style="background:#0F9D58;border-color:#0F9D58;border-radius:6px;">
+                    <a href="{{ config('bharatskillnova.destinations.student_dashboard') ?: route('student.dashboard') }}" class="btn btn-sm btn-success fw-semibold text-nowrap" style="background:#0F9D58;border-color:#0F9D58;border-radius:6px;">
                         <i class="fa-solid fa-gauge-high me-1"></i> My Student Portal &rarr;
                     </a>
                 </div>

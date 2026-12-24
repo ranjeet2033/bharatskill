@@ -1282,7 +1282,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+                    <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
                         <div class="student-drawer-icon bg-warning-subtle text-warning-emphasis">
                             <i class="fa-solid fa-book-open"></i>
                         </div>
@@ -1321,7 +1321,7 @@
                 <div class="collapse show ps-3 border-start border-2 border-warning ms-3 mt-1" id="drawerStoreCollapse">
                     <ul class="list-unstyled mb-1">
                         <li>
-                            <a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link py-2 {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+                            <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link py-2 {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
                                 <i class="fa-solid fa-stopwatch-20 text-warning me-2"></i>
                                 <span>Study &amp; Online Mock Tests</span>
                             </a>
@@ -1475,7 +1475,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                        <a class="nav-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}" href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer">
                             <i class="fa-solid fa-book-open me-1.5 text-warning"></i> Study
                         </a>
                     </li>
@@ -1502,7 +1502,7 @@
                         </a>
                         <ul class="dropdown-menu shadow border-0" aria-labelledby="studentStoreDropdown">
                             <li>
-                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-stopwatch-20 text-primary me-3 fs-6"></i>
                                     <div>
                                         <div class="fw-bold">Study &amp; Online Mock Tests</div>
@@ -1612,7 +1612,7 @@
         </a>
 
         <!-- 3. Study -->
-        <a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer" class="mobile-nav-item {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+        <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="mobile-nav-item {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
             <i class="fa-solid fa-book-open"></i>
             <span>Study</span>
         </a>

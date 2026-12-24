@@ -71,15 +71,22 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('student*') || request()->routeIs('mock-tests*') || request()->routeIs('study.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Students</a>
                             <ul class="dropdown-menu bsn-dropdown-menu border-0 shadow-lg p-2">
-                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login <i class="fa-solid fa-arrow-up-right-from-square ms-1 small opacity-75"></i></a></li>
-                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-warning"></i>Study (Notes &amp; Mock Tests) <i class="fa-solid fa-arrow-up-right-from-square ms-1 small opacity-75"></i></a></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login <i class="fa-solid fa-arrow-up-right-from-square ms-1 small opacity-75"></i></a></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-warning"></i>Study (Notes &amp; Mock Tests) <i class="fa-solid fa-arrow-up-right-from-square ms-1 small opacity-75"></i></a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('admission.status') }}"><i class="fa-solid fa-magnifying-glass me-2 text-info"></i>Admission Status</a></li>
                             </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link bsn-nav-link text-nowrap {{ request()->routeIs('mock-tests*') || request()->routeIs('study.*') ? 'active' : '' }}" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link bsn-nav-link dropdown-toggle text-nowrap {{ request()->routeIs('mock-tests*') || request()->routeIs('study.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="fa-solid fa-book-open me-1 text-warning"></i>Study
                             </a>
+                            <ul class="dropdown-menu bsn-dropdown-menu border-0 shadow-lg p-2">
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i>Study Portal (All Students)</a></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ (config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index')) }}#studyNotesSection" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-file-lines me-2 text-success"></i>Study Materials &amp; Notes</a></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ (config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index')) }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-stopwatch-20 me-2 text-warning"></i>Online Mock Tests</a></li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study_login') : route('mocktest.login') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-right-to-bracket me-2 text-info"></i>Student Study Login</a></li>
+                            </ul>
                         </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('franchise*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Franchise</a>
@@ -99,7 +106,7 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('verify*') || request()->routeIs('exam*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Certificate Verification</a>
                             <ul class="dropdown-menu bsn-dropdown-menu border-0 shadow-lg p-2">
-                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.destinations.verify', route('verify.certificate')) }}"><i class="fa-solid fa-certificate me-2 text-primary"></i>Certificate &amp; Marksheet Verification</a></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.destinations.verify') ?: route('verify.certificate') }}"><i class="fa-solid fa-certificate me-2 text-primary"></i>Certificate &amp; Marksheet Verification</a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('verify.student.search') }}"><i class="fa-solid fa-id-card me-2 text-success"></i>Student ID Verification</a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('exam.guidelines') }}"><i class="fa-solid fa-book-open-reader me-2 text-info"></i>Exam &amp; Certificate Guidelines</a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('exam.schedule') }}"><i class="fa-solid fa-calendar-days me-2 text-warning"></i>Exam Schedule</a></li>
@@ -123,8 +130,8 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-2" style="min-width: 260px;">
                                 <li class="px-2 py-1 small fw-bold text-uppercase text-muted" style="font-size: 0.68rem; letter-spacing: 0.06em;">Student &amp; Study</li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</a></li>
-                                <li><a class="dropdown-item rounded-2 py-2" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-success"></i>Study (Notes &amp; Mock Tests)</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</a></li>
+                                <li><a class="dropdown-item rounded-2 py-2" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-success"></i>Study (Notes &amp; Mock Tests)</a></li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li class="px-2 py-1 small fw-bold text-uppercase text-muted" style="font-size: 0.68rem; letter-spacing: 0.06em;">Bharat SkillNova Portal</li>
                                 <li><a class="dropdown-item rounded-2 py-2" href="{{ route('login', ['role' => 'academy']) }}"><i class="fa-solid fa-building-columns me-2 text-warning"></i>Academy Admin Login</a></li>
@@ -205,8 +212,9 @@
                     </h2>
                     <div id="mobStudents" class="accordion-collapse collapse" data-bs-parent="#bsnMobileAccordion">
                         <div class="accordion-body bsn-mob-submenu">
-                            <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-right-to-bracket me-2 text-primary"></i>Student Login</a>
-                            <a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-warning"></i>Study (Notes &amp; Mock Tests)</a>
+                            <a href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-right-to-bracket me-2 text-primary"></i>Student Login</a>
+                            <a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book-open me-2 text-warning"></i>Study (Notes &amp; Mock Tests)</a>
+                            <a href="{{ (config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index')) }}#freeMockTestsSection" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-stopwatch-20 me-2 text-success"></i>Online Mock Tests</a>
                             <a href="{{ route('admission.status') }}"><i class="fa-solid fa-magnifying-glass me-2 text-info"></i>Admission Status</a>
                         </div>
                     </div>
@@ -248,8 +256,8 @@
                     </div>
                 </div>
 
-                <a class="bsn-mob-single-link" href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">
-                    <span><i class="fa-solid fa-book-open me-2 text-warning"></i>Study</span>
+                <a class="bsn-mob-single-link" href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer">
+                    <span><i class="fa-solid fa-book-open me-2 text-warning"></i>Study &amp; Mock Tests</span>
                     <i class="fa-solid fa-arrow-up-right-from-square small text-muted"></i>
                 </a>
                 <a class="bsn-mob-single-link" href="{{ route('payment.index') }}">
@@ -265,7 +273,7 @@
             <div class="p-3 mt-3 rounded-3" style="background:#F8FAFC; border:1px solid #dbe3ef;">
                 <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size:0.68rem; letter-spacing:0.06em;">Portals &amp; Role Logins</div>
                 <div class="d-grid gap-2">
-                    <a href="{{ config('bharatskillnova.destinations.student', route('student.login')) }}" target="_blank" rel="noopener noreferrer" class="btn bsn-btn-login-pill">Student Login</a>
+                    <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" target="_blank" rel="noopener noreferrer" class="btn bsn-btn-login-pill">Student Login</a>
                     <a href="{{ route('login', ['role' => 'academy']) }}" class="btn btn-outline-primary fw-semibold" style="border-radius:6px;">Academy / Faculty / ERP Login</a>
                     <div class="row g-1.5 small text-center">
                         <div class="col-6"><a href="{{ route('login', ['role' => 'franchise']) }}" class="btn btn-sm btn-light border w-100" style="border-radius:6px;">Franchise Owner</a></div>
@@ -324,7 +332,7 @@
                     <ul class="list-unstyled d-grid gap-2 mb-0">
                         <li><a href="{{ route('about') }}">About Us</a></li>
                         <li><a href="{{ route('courses.index') }}">Courses</a></li>
-                        <li><a href="{{ config('bharatskillnova.destinations.study', route('study.index')) }}" target="_blank" rel="noopener noreferrer">Study (Notes &amp; Mock Tests)</a></li>
+                        <li><a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer">Study (Notes &amp; Mock Tests)</a></li>
                         <li><a href="{{ route('downloads.public') }}">Downloads</a></li>
                         <li><a href="{{ route('help.centre') }}">Help Centre</a></li>
                         <li><a href="{{ Route::has('faqs') ? route('faqs') : route('contact') }}">FAQs</a></li>
