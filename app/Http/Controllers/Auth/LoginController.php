@@ -10,11 +10,30 @@ class LoginController extends Controller
 {
     public function showLoginForm(\Illuminate\Http\Request $request)
     {
-        if ($request->query('role') === 'student') {
+        $requestedRole = $request->query('role');
+        if ($requestedRole === 'student') {
             return redirect()->route('student.login');
         }
+
         if (Auth::check()) {
             $user = Auth::user();
+            if ($requestedRole) {
+                $roleMap = [
+                    'super_admin' => $user->isSuperAdmin() || $user->isAdmin(),
+                    'admin'       => $user->isSuperAdmin() || $user->isAdmin(),
+                    'academy'     => $user->isCentre(),
+                    'centre'      => $user->isCentre(),
+                    'franchise'   => $user->isFranchiseOwner(),
+                    'faculty'     => $user->isStaff(),
+                    'staff'       => $user->isStaff(),
+                    'exam'        => $user->isExamController(),
+                    'support'     => $user->isSupport(),
+                ];
+                if (empty($roleMap[$requestedRole])) {
+                    return view('pages.centre-login');
+                }
+            }
+
             if ($user->isSuperAdmin() || $user->isAdmin()) {
                 return redirect()->intended('/admin/dashboard');
             }

@@ -336,5 +336,12 @@ class PublicMenuAndComplianceTest extends TestCase
         $this->get('/mocktest/login')->assertOk()->assertSee('Registered Student Mock Test Login');
         $this->get('/login')->assertOk();
         $this->get('/login?role=student')->assertRedirect(route('student.login'));
+
+        // Logged-in student visiting Admin/Academy login (?role=super_admin) sees login form instead of redirecting to student dashboard
+        $studentUser = \App\Models\User::where('role', 'student')->where('is_active', true)->first();
+        if ($studentUser) {
+            $this->actingAs($studentUser)->get('/login?role=super_admin')->assertOk();
+            $this->actingAs($studentUser)->get('/login?role=academy')->assertOk();
+        }
     }
 }
