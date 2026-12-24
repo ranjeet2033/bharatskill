@@ -27,7 +27,7 @@
                 <a href="{{ config('bharatskillnova.student_host') ? config('bharatskillnova.destinations.student') : route('student.login') }}" class="bsn-subnav-link">
                     <i class="fa-solid fa-user-graduate text-primary"></i><span>Student Login</span>
                 </a>
-                @if(\App\Models\Setting::get('student_self_registration_enabled', '0') === '1')
+                @if(!empty($studentSelfRegEnabled))
                     <a href="{{ route('admission.apply') }}" class="bsn-subnav-link">
                         <i class="fa-solid fa-user-plus text-success"></i><span>New Registration</span>
                     </a>
@@ -216,7 +216,7 @@
                                 <h3 class="h5 fw-bold text-dark mb-2">No Application Found</h3>
                                 <p class="text-muted small mb-4">We could not locate any admission application matching "<strong>{{ request('application_no') }}</strong>". Please verify the application number or mobile number.</p>
                                 <div class="d-flex flex-wrap justify-content-center gap-2">
-                                    @if(\App\Models\Setting::get('student_self_registration_enabled', '0') === '1')
+                                    @if(!empty($studentSelfRegEnabled))
                                         <a href="{{ route('admission.apply') }}" class="btn bsn-btn-primary-pill px-4 py-2">
                                             <i class="fa-solid fa-plus me-1"></i> Apply for New Admission
                                         </a>

@@ -250,6 +250,8 @@ class AdminSettingController extends Controller
                 'ip'         => $request->ip(),
             ]);
 
+            \Illuminate\Support\Facades\Cache::forget('bsn_institute_settings');
+
             return redirect()->route('admin.settings.index')
                 ->with('success', 'System settings and institutional configuration updated successfully.');
         });
@@ -267,6 +269,13 @@ class AdminSettingController extends Controller
         \Illuminate\Support\Facades\Artisan::call('bsn:setup-subdomains');
         $output = trim(\Illuminate\Support\Facades\Artisan::output());
         \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        try {
+            \Illuminate\Support\Facades\Artisan::call('config:cache');
+            \Illuminate\Support\Facades\Artisan::call('route:cache');
+            \Illuminate\Support\Facades\Artisan::call('view:cache');
+        } catch (\Throwable $e) {
+            // Non-fatal if any route cannot be cached
+        }
 
         AuditLog::record('hostinger_subdomains_linked', null, null, [
             'triggered_by' => auth()->id(),

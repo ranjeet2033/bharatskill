@@ -86,7 +86,7 @@
                         </div>
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn bsn-btn-primary-pill py-2.5">Login &rarr;</button>
-                            @if(\App\Models\Setting::get('student_self_registration_enabled', '0') === '1')
+                            @if(!empty($studentSelfRegEnabled))
                                 <a href="{{ route('admission.apply') }}" class="btn bsn-btn-login-pill py-2 text-center">
                                     <i class="fa-solid fa-user-plus me-1"></i> New Student Registration
                                 </a>

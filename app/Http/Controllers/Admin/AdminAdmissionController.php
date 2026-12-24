@@ -373,6 +373,7 @@ class AdminAdmissionController extends Controller
         $current = \App\Models\Setting::get('student_self_registration_enabled', '0') === '1';
         $next = $current ? '0' : '1';
         \App\Models\Setting::set('student_self_registration_enabled', $next, 'admissions');
+        \Illuminate\Support\Facades\Cache::forget('bsn_institute_settings');
 
         AuditLog::record('student_self_registration_toggled', null, ['enabled' => $current], ['enabled' => $next === '1']);
 

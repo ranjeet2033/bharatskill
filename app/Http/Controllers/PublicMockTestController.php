@@ -694,6 +694,14 @@ class PublicMockTestController extends Controller
     }
 
     /**
+     * Redirect legacy mocktest subdomain requests to the unified Study portal.
+     */
+    public function redirectToStudy()
+    {
+        return redirect()->away(config('bharatskillnova.destinations.study'), 301);
+    }
+
+    /**
      * Download or open a Study Note (Free for Guests; Registered/Enrolled required for Paid/Locked Notes).
      */
     public function downloadFreeNote(Request $request, \App\Models\StudyMaterial $material)

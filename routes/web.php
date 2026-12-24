@@ -75,7 +75,7 @@ if (config('bharatskillnova.student_host')) {
 }
 if (config('bharatskillnova.mocktest_host') && config('bharatskillnova.mocktest_host') !== config('bharatskillnova.study_host')) {
     Route::domain(config('bharatskillnova.mocktest_host'))->group(function () {
-        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.study'), 301))
+        Route::any('/{any?}', [PublicMockTestController::class, 'redirectToStudy'])
             ->where('any', '.*');
     });
 }

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Setting;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -41,11 +42,14 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         View::composer('*', function ($view) {
-            static $cachedSettings = null;
+            $req = request();
+            $cachedSettings = $req ? $req->attributes->get('bsn_composer_settings') : null;
 
             if ($cachedSettings === null) {
                 try {
-                    $dbSettings = Schema::hasTable('settings') ? Setting::getAllKeyValues() : [];
+                    $dbSettings = Cache::remember('bsn_institute_settings', 300, function () {
+                        return Schema::hasTable('settings') ? Setting::getAllKeyValues() : [];
+                    });
                 } catch (\Throwable $e) {
                     $dbSettings = [];
                 }
@@ -110,6 +114,9 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 $cachedSettings = $merged;
+                if ($req) {
+                    $req->attributes->set('bsn_composer_settings', $cachedSettings);
+                }
             }
 
             $studentLoginUrl = config('bharatskillnova.student_host')
@@ -122,10 +129,13 @@ class AppServiceProvider extends ServiceProvider
                 ? config('bharatskillnova.destinations.verify')
                 : route('verify.certificate');
 
+            $studentSelfRegEnabled = ($cachedSettings['student_self_registration_enabled'] ?? '0') === '1';
+
             $view->with('instituteSettings', $cachedSettings)
                  ->with('studentLoginUrl', $studentLoginUrl)
                  ->with('studyPortalUrl', $studyPortalUrl)
-                 ->with('verifyPortalUrl', $verifyPortalUrl);
+                 ->with('verifyPortalUrl', $verifyPortalUrl)
+                 ->with('studentSelfRegEnabled', $studentSelfRegEnabled);
         });
     }
 }
