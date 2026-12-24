@@ -88,10 +88,6 @@
                             <button type="submit" class="btn bsn-btn-primary-pill py-2.5">Login &rarr;</button>
                         </div>
                     </form>
-                    <div class="mt-3 pt-3 border-top text-center small">
-                        <span class="text-muted">Academy, Faculty or Admin?</span>
-                        <a href="{{ route('login') }}" class="fw-semibold text-decoration-none ms-1" style="color:#0B3D91;">ERP Portal Login &rarr;</a>
-                    </div>
                 </div>
             </div>
         </div>
