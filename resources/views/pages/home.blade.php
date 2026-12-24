@@ -52,52 +52,10 @@
 
                 <div class="col-lg-6 position-relative">
                     <div class="position-relative rounded-4 overflow-hidden shadow-sm bg-white" style="border: 1px solid #e2e8f0;">
-                        @if(isset($banners) && $banners->isNotEmpty())
-                            <div id="bsnHomeHeroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
-                                <div class="carousel-inner">
-                                    @foreach($banners as $idx => $banner)
-                                        @php
-                                            $bannerImg = $banner->image_url ?? asset($banner->image_path);
-                                        @endphp
-                                        <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
-                                            @if(!empty($banner->link_url))
-                                                <a href="{{ $banner->link_url }}" target="{{ $banner->link_target ?? '_self' }}" class="d-block">
-                                            @endif
-                                            <img src="{{ $bannerImg }}"
-                                                 alt="{{ $banner->title ?? 'Bharat SkillNova Banner' }}"
-                                                 class="w-100 d-block bsn-hero-img"
-                                                 style="height: 360px; object-fit: cover; object-position: center;">
-                                            @if(!empty($banner->title) || !empty($banner->subtitle))
-                                                <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background: linear-gradient(0deg, rgba(11,61,145,0.85) 0%, rgba(11,61,145,0) 100%);">
-                                                    @if(!empty($banner->title))
-                                                        <div class="fw-bold small">{{ $banner->title }}</div>
-                                                    @endif
-                                                    @if(!empty($banner->subtitle))
-                                                        <div class="opacity-90" style="font-size: 0.75rem;">{{ $banner->subtitle }}</div>
-                                                    @endif
-                                                </div>
-                                            @endif
-                                            @if(!empty($banner->link_url))
-                                                </a>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                                @if($banners->count() > 1)
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#bsnHomeHeroCarousel" data-bs-slide="prev">
-                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                    </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#bsnHomeHeroCarousel" data-bs-slide="next">
-                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                    </button>
-                                @endif
-                            </div>
-                        @else
-                            <img src="{{ asset('images/bsn/hero-home.webp') }}"
-                                 alt="Bharat SkillNova Student"
-                                 class="w-100 d-block bsn-hero-img"
-                                 style="height: 360px; object-fit: cover; object-position: 70% top;">
-                        @endif
+                        <img src="{{ asset('images/bsn/hero-home.webp') }}"
+                             alt="Bharat SkillNova Student"
+                             class="w-100 d-block bsn-hero-img"
+                             style="height: 360px; object-fit: cover; object-position: 70% top;">
                         <!-- Handwritten Tagline Overlay (HTML/CSS, not baked into photo) -->
                         <div class="position-absolute top-0 end-0 m-3 px-3 py-1.5 rounded-3 bg-white bg-opacity-90 shadow-sm d-none d-sm-block" style="z-index: 3;">
                             <span class="bsn-accent-script fw-semibold" style="font-size: 1rem; color:#0B3D91;">Skills Create Better Tomorrow</span>
@@ -108,6 +66,43 @@
             </div>
         </div>
     </section>
+
+    @if(isset($banners) && $banners->isNotEmpty())
+    <!-- 1A. Dynamic Admin Hero Banners (Full-Width, Zero Cropping) -->
+    <section class="pt-3 pb-1">
+        <div class="container">
+            <div id="bsnHomeHeroCarousel" class="carousel slide carousel-fade rounded-4 overflow-hidden shadow-sm bg-white border" data-bs-ride="carousel" data-bs-interval="4000">
+                <div class="carousel-inner">
+                    @foreach($banners as $idx => $banner)
+                        @php
+                            $bannerImg = $banner->image_url ?? asset($banner->image_path);
+                        @endphp
+                        <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
+                            @if(!empty($banner->link_url))
+                                <a href="{{ $banner->link_url }}" target="{{ $banner->link_target ?? '_self' }}" class="d-block">
+                            @endif
+                            <img src="{{ $bannerImg }}"
+                                 alt="{{ $banner->title ?? 'Bharat SkillNova Banner' }}"
+                                 class="w-100 d-block"
+                                 style="height: auto; max-height: 420px; object-fit: contain; background: #f8fafc;">
+                            @if(!empty($banner->link_url))
+                                </a>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+                @if($banners->count() > 1)
+                    <button class="carousel-control-prev" type="button" data-bs-target="#bsnHomeHeroCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#bsnHomeHeroCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    </button>
+                @endif
+            </div>
+        </div>
+    </section>
+    @endif
 
     <!-- 1B. Study & Mock Test Portal Highlight Banner (Updated Developer Instructions) -->
     <section class="py-3 py-lg-4 position-relative" style="z-index: 3;">
