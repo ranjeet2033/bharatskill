@@ -87,8 +87,7 @@ if (config('bharatskillnova.study_host')) {
 }
 if (config('bharatskillnova.portal_host')) {
     Route::domain(config('bharatskillnova.portal_host'))->group(function () {
-        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.portal'), 301))
-            ->where('any', '.*');
+        Route::get('/', [LoginController::class, 'showLoginForm']);
     });
 }
 if (config('bharatskillnova.verify_host')) {
