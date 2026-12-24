@@ -15,8 +15,8 @@
                 </p>
             </div>
             <div class="mt-2.5 mt-md-0">
-                <a href="{{ route('mock-tests.index') }}" class="btn btn-outline-primary fw-bold rounded-pill px-3 px-md-4 shadow-sm btn-sm btn-md" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center;">
-                    View All Mock Tests <i class="fa-solid fa-arrow-right ms-2"></i>
+                <a href="{{ $studyPortalUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary fw-bold rounded-pill px-3 px-md-4 shadow-sm btn-sm btn-md" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center;">
+                    Open Study Portal <i class="fa-solid fa-arrow-right ms-2"></i>
                 </a>
             </div>
         </div>
@@ -27,13 +27,16 @@
                 @php
                     $isFree = $test->isFree();
                     $hasChapters = ($test->chapters_count ?? $test->chapters()->count()) > 0;
+                    $testStudyUrl = config('bharatskillnova.study_host')
+                        ? (rtrim((string) config('bharatskillnova.destinations.study'), '/') . '/mock-tests/' . $test->id)
+                        : route('mock-tests.show', $test->id);
                 @endphp
                 <div class="col-6 col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm rounded-3 rounded-md-4 overflow-hidden d-flex flex-column transition-hover dce-mock-card" style="border: 1px solid #e2e8f0 !important; background: #ffffff;">
                         
                         <!-- Thumbnail Cover Image (Clickable) -->
                         @if($test->thumbnail_url)
-                            <a href="{{ route('mock-tests.show', $test->id) }}" class="d-flex align-items-center justify-content-center overflow-hidden border-bottom position-relative" style="aspect-ratio: 16 / 10; background-color: #f8fafc;">
+                            <a href="{{ $testStudyUrl }}" target="_blank" rel="noopener noreferrer" class="d-flex align-items-center justify-content-center overflow-hidden border-bottom position-relative" style="aspect-ratio: 16 / 10; background-color: #f8fafc;">
                                 <img src="{{ $test->thumbnail_url }}" alt="{{ $test->title }}" class="w-100 h-100" style="object-fit: contain;">
                                 <span class="position-absolute top-0 end-0 m-1.5 badge {{ $isFree ? 'bg-success' : 'bg-primary' }} px-2 py-1 fw-bold rounded-pill shadow-sm" style="font-size: 0.65rem;">
                                     {{ $isFree ? 'FREE' : 'ENROLLED' }}
@@ -67,7 +70,7 @@
                             </div>
 
                             <h5 class="fw-bold text-dark mb-1.5 fs-6 line-clamp-2" title="{{ $test->title }}" style="font-size: clamp(0.82rem, 1.8vw, 1.05rem); min-height: 2.4em;">
-                                <a href="{{ route('mock-tests.show', $test->id) }}" class="text-dark text-decoration-none hover-primary">
+                                <a href="{{ $testStudyUrl }}" target="_blank" rel="noopener noreferrer" class="text-dark text-decoration-none hover-primary">
                                     {{ $test->title }}
                                 </a>
                             </h5>
@@ -96,7 +99,7 @@
 
                             <!-- Action Button -->
                             <div class="mt-auto">
-                                <a href="{{ route('mock-tests.show', $test->id) }}" class="btn btn-primary w-100 py-1.5 py-md-2 rounded-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-1.5" style="font-size: clamp(0.72rem, 1.4vw, 0.88rem);">
+                                <a href="{{ $testStudyUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100 py-1.5 py-md-2 rounded-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-1.5" style="font-size: clamp(0.72rem, 1.4vw, 0.88rem);">
                                     <i class="fa-solid fa-play" style="font-size: 0.70rem;"></i>
                                     <span>{{ $hasChapters ? 'Open Series' : ($isFree ? 'Start Test' : 'Buy & Start') }}</span>
                                 </a>

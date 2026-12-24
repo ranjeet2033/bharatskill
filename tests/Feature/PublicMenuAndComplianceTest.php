@@ -377,4 +377,17 @@ class PublicMenuAndComplianceTest extends TestCase
 
         $this->get('/')->assertOk()->assertDontSee('New Student Registration');
     }
+
+    public function test_student_subdomain_header_hides_admin_and_erp_logins(): void
+    {
+        config(['bharatskillnova.student_host' => 'student.bharatskillnova.com']);
+
+        $this->get('http://student.bharatskillnova.com/student')
+            ->assertOk()
+            ->assertSee('Student Login')
+            ->assertDontSee('Super Admin (Head Office)')
+            ->assertDontSee('Academy Admin Login')
+            ->assertDontSee('Exam Controller Login')
+            ->assertDontSee('Apply for Franchise');
+    }
 }
