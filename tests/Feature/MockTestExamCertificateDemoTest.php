@@ -208,7 +208,7 @@ class MockTestExamCertificateDemoTest extends TestCase
         $this->post(route('mocktest.login.submit'), [
             'login_id' => $studentUser->email,
             'password' => 'MockPass@123',
-        ])->assertRedirect(route('mock-tests.index'));
+        ])->assertRedirect(route('study.index'));
 
         // 3. Homepage & public header show Study & Mock Test Portal in new tab (target="_blank")
         $this->get('/')

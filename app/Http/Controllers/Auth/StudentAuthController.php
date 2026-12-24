@@ -92,7 +92,7 @@ class StudentAuthController extends Controller
     public function showMockTestLoginForm()
     {
         if (Auth::check() && Auth::user()->isStudent()) {
-            return redirect()->route('mock-tests.index');
+            return redirect()->route('study.index');
         }
 
         return view('pages.mocktest-login');
@@ -119,7 +119,7 @@ class StudentAuthController extends Controller
             $request->session()->regenerate();
 
             $name = $student?->full_name ?? $user->name;
-            return redirect()->route('mock-tests.index')
+            return redirect()->route('study.index')
                 ->with('success', "Welcome to the Study & Mock Test Portal, {$name}!");
         }
 

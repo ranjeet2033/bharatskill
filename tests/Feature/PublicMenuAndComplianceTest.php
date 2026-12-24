@@ -327,4 +327,14 @@ class PublicMenuAndComplianceTest extends TestCase
             \Illuminate\Support\Facades\File::deleteDirectory($tempBase);
         }
     }
+
+    public function test_all_login_urls_and_subdomain_route_order(): void
+    {
+        $this->get('/student')->assertOk()->assertSee('studentLoginId');
+        $this->get('/student/login')->assertOk()->assertSee('studentLoginId');
+        $this->get('/study/login')->assertOk()->assertSee('Registered Student Mock Test Login');
+        $this->get('/mocktest/login')->assertOk()->assertSee('Registered Student Mock Test Login');
+        $this->get('/login')->assertOk();
+        $this->get('/login?role=student')->assertRedirect(route('student.login'));
+    }
 }

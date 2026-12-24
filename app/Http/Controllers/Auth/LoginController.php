@@ -8,8 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    public function showLoginForm()
+    public function showLoginForm(\Illuminate\Http\Request $request)
     {
+        if ($request->query('role') === 'student') {
+            return redirect()->route('student.login');
+        }
         if (Auth::check()) {
             $user = Auth::user();
             if ($user->isSuperAdmin() || $user->isAdmin()) {

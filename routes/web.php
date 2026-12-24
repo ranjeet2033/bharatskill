@@ -67,6 +67,38 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// 0. Production Subdomain Entry Points (MUST be registered before '/' fallback route)
+if (config('bharatskillnova.student_host')) {
+    Route::domain(config('bharatskillnova.student_host'))->group(function () {
+        Route::get('/', [StudentAuthController::class, 'showLoginForm']);
+        Route::get('/login', [StudentAuthController::class, 'showLoginForm']);
+        Route::post('/login', [StudentAuthController::class, 'login'])->middleware('throttle:6,1');
+    });
+}
+if (config('bharatskillnova.mocktest_host') && config('bharatskillnova.mocktest_host') !== config('bharatskillnova.study_host')) {
+    Route::domain(config('bharatskillnova.mocktest_host'))->group(function () {
+        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.study'), 301))
+            ->where('any', '.*');
+    });
+}
+if (config('bharatskillnova.study_host')) {
+    Route::domain(config('bharatskillnova.study_host'))->group(function () {
+        Route::get('/', [PublicMockTestController::class, 'index']);
+        Route::get('/login', [StudentAuthController::class, 'showMockTestLoginForm']);
+    });
+}
+if (config('bharatskillnova.portal_host')) {
+    Route::domain(config('bharatskillnova.portal_host'))->group(function () {
+        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.portal'), 301))
+            ->where('any', '.*');
+    });
+}
+if (config('bharatskillnova.verify_host')) {
+    Route::domain(config('bharatskillnova.verify_host'))->group(function () {
+        Route::get('/', [VerificationController::class, 'certificateIndex']);
+    });
+}
+
 // 1. Core Public Informational Pages
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/about-us', [PublicController::class, 'about'])->name('about');
@@ -193,37 +225,8 @@ Route::get('/student', [StudentAuthController::class, 'showLoginForm'])->name('s
 Route::get('/student/login', [StudentAuthController::class, 'showLoginForm']);
 Route::post('/student/login', [StudentAuthController::class, 'login'])->middleware('throttle:6,1')->name('student.login.submit');
 
-// Optional Production Subdomain Entry Points (when BSN_STUDENT_HOST / BSN_MOCKTEST_HOST are set)
-if (config('bharatskillnova.student_host')) {
-    Route::domain(config('bharatskillnova.student_host'))->group(function () {
-        Route::get('/', [StudentAuthController::class, 'showLoginForm']);
-    });
-}
-if (config('bharatskillnova.mocktest_host') && config('bharatskillnova.mocktest_host') !== config('bharatskillnova.study_host')) {
-    Route::domain(config('bharatskillnova.mocktest_host'))->group(function () {
-        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.study'), 301))
-            ->where('any', '.*');
-    });
-}
-if (config('bharatskillnova.study_host')) {
-    Route::domain(config('bharatskillnova.study_host'))->group(function () {
-        Route::get('/', [PublicMockTestController::class, 'index']);
-        Route::get('/login', [StudentAuthController::class, 'showMockTestLoginForm']);
-    });
-}
-if (config('bharatskillnova.portal_host')) {
-    Route::domain(config('bharatskillnova.portal_host'))->group(function () {
-        Route::any('/{any?}', fn () => redirect()->away(config('bharatskillnova.destinations.portal'), 301))
-            ->where('any', '.*');
-    });
-}
-if (config('bharatskillnova.verify_host')) {
-    Route::domain(config('bharatskillnova.verify_host'))->group(function () {
-        Route::get('/', [VerificationController::class, 'certificateIndex']);
-    });
-}
-
-// Separate Study & Mock Test Portal Login + Guest Entry + Free Notes Download
+// Separate Study Login + Guest Entry + Free Notes Download
+Route::get('/study/login', [StudentAuthController::class, 'showMockTestLoginForm'])->name('study.login');
 Route::get('/mocktest/login', [StudentAuthController::class, 'showMockTestLoginForm'])->name('mocktest.login');
 Route::post('/mocktest/login', [StudentAuthController::class, 'mockTestLogin'])->middleware('throttle:6,1')->name('mocktest.login.submit');
 Route::post('/study/guest-enter', [PublicMockTestController::class, 'guestEnter'])->name('study.guest-enter');
