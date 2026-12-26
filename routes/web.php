@@ -83,6 +83,13 @@ if (config('bharatskillnova.study_host')) {
     Route::domain(config('bharatskillnova.study_host'))->group(function () {
         Route::get('/', [PublicMockTestController::class, 'index']);
         Route::get('/login', [StudentAuthController::class, 'showMockTestLoginForm']);
+        Route::get('/sso', [StudentAuthController::class, 'ssoLogin']);
+        Route::get('/study/sso', [StudentAuthController::class, 'ssoLogin']);
+        Route::get('/pdf-library', [\App\Http\Controllers\StudyPdfLibraryController::class, 'index']);
+        Route::post('/pdf-library/{studyPdf}/unlock', [\App\Http\Controllers\StudyPdfLibraryController::class, 'unlock']);
+        Route::get('/pdf-library/{studyPdf}/view', [\App\Http\Controllers\StudyPdfLibraryController::class, 'view']);
+        Route::post('/pdf-library/{studyPdf}/checkout/initiate', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutInitiate']);
+        Route::post('/pdf-library/{studyPdf}/checkout/verify', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutVerify']);
     });
 }
 if (config('bharatskillnova.portal_host')) {
@@ -222,12 +229,20 @@ Route::get('/student', [StudentAuthController::class, 'showLoginForm'])->name('s
 Route::get('/student/login', [StudentAuthController::class, 'showLoginForm']);
 Route::post('/student/login', [StudentAuthController::class, 'login'])->middleware('throttle:6,1')->name('student.login.submit');
 
-// Separate Study Login + Guest Entry + Free Notes Download
+// Separate Study Login + Seamless SSO + Guest Entry + Free Notes Download
 Route::get('/study/login', [StudentAuthController::class, 'showMockTestLoginForm'])->name('study.login');
+Route::get('/study/sso', [StudentAuthController::class, 'ssoLogin'])->name('study.sso');
 Route::get('/mocktest/login', [StudentAuthController::class, 'showMockTestLoginForm'])->name('mocktest.login');
 Route::post('/mocktest/login', [StudentAuthController::class, 'mockTestLogin'])->middleware('throttle:6,1')->name('mocktest.login.submit');
 Route::post('/study/guest-enter', [PublicMockTestController::class, 'guestEnter'])->name('study.guest-enter');
 Route::get('/study/notes/{material}/download', [PublicMockTestController::class, 'downloadFreeNote'])->name('study.notes.download');
+
+// Study Notes / PDF Library (Google Drive PDF Viewer with Fee + DOB Lock)
+Route::get('/study/pdf-library', [\App\Http\Controllers\StudyPdfLibraryController::class, 'index'])->name('study.pdf-library.index');
+Route::post('/study/pdf-library/{studyPdf}/unlock', [\App\Http\Controllers\StudyPdfLibraryController::class, 'unlock'])->name('study.pdf-library.unlock');
+Route::get('/study/pdf-library/{studyPdf}/view', [\App\Http\Controllers\StudyPdfLibraryController::class, 'view'])->name('study.pdf-library.view');
+Route::post('/study/pdf-library/{studyPdf}/checkout/initiate', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutInitiate'])->name('study.pdf-library.checkout.initiate');
+Route::post('/study/pdf-library/{studyPdf}/checkout/verify', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutVerify'])->name('study.pdf-library.checkout.verify');
 
 // Password Reset Routes (Rate limited)
 Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
@@ -252,6 +267,8 @@ Route::middleware(['role:super_admin,staff', 'centre.active'])->prefix('faculty'
     Route::get('/marks', [\App\Http\Controllers\PanelDashboardController::class, 'facultyMarks'])->name('marks');
     Route::post('/marks/{exam}', [\App\Http\Controllers\PanelDashboardController::class, 'facultyStoreMarks'])->name('marks.store');
     Route::post('/materials', [\App\Http\Controllers\PanelDashboardController::class, 'storeFacultyMaterial'])->name('materials.store');
+    Route::get('/study-pdfs', [\App\Http\Controllers\FacultyStudyPdfController::class, 'index'])->name('study-pdfs.index');
+    Route::post('/study-pdfs', [\App\Http\Controllers\FacultyStudyPdfController::class, 'store'])->name('study-pdfs.store');
     Route::post('/assignments/{submission}/grade', [\App\Http\Controllers\PanelDashboardController::class, 'gradeSubmission'])->name('assignments.grade');
 });
 
@@ -282,6 +299,13 @@ Route::middleware(['role:super_admin,admin,exam_controller'])->prefix('admin')->
 
     Route::get('/exams/course-subjects/{course}', [AdminExamController::class, 'getCourseSubjects'])->name('exams.course.subjects');
     Route::resource('exams', AdminExamController::class);
+
+    // Allow Exam Controller to view student profile & print documents (ID Card, Admission Form, Certificate, Marksheet)
+    Route::get('/students/{student}', [AdminStudentController::class, 'show'])->whereNumber('student')->name('students.show');
+    Route::get('/students/{student}/id-card', [AdminStudentController::class, 'idCard'])->whereNumber('student')->name('students.id-card');
+    Route::get('/admissions/{admission}/print', [AdminAdmissionController::class, 'printAdmissionForm'])->whereNumber('admission')->name('admissions.print');
+    Route::get('/certificates/{certificate}/print', [AdminCertificateController::class, 'print'])->whereNumber('certificate')->name('certificates.print');
+    Route::get('/marksheets/{marksheet}/print', [AdminCertificateController::class, 'printMarksheet'])->whereNumber('marksheet')->name('marksheets.print');
 });
 
 // Support & Admin Shared Support Routes
@@ -344,10 +368,9 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
 
     // Module 2: Students
     Route::get('/students/export', [AdminStudentController::class, 'export'])->name('students.export');
-    Route::get('/students/{student}/id-card', [AdminStudentController::class, 'idCard'])->name('students.id-card');
     Route::post('/students/{student}/add-course', [AdminStudentController::class, 'addCourse'])->name('students.add-course');
     Route::post('/students/{student}/admissions/{admission}/date', [AdminStudentController::class, 'updateAdmissionDate'])->name('students.admissions.date');
-    Route::resource('students', AdminStudentController::class);
+    Route::resource('students', AdminStudentController::class)->except(['show']);
 
     // Module 3: Admissions & Applications
     Route::get('/admissions', [AdminAdmissionController::class, 'index'])->name('admissions.index');
@@ -359,7 +382,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::post('/admissions/applications/{application}/reject', [AdminAdmissionController::class, 'rejectApplication'])->name('admissions.application.reject');
     Route::get('/admissions/{admission}/edit', [AdminAdmissionController::class, 'edit'])->name('admissions.edit');
     Route::put('/admissions/{admission}', [AdminAdmissionController::class, 'update'])->name('admissions.update');
-    Route::get('/admissions/{admission}/print', [AdminAdmissionController::class, 'printAdmissionForm'])->name('admissions.print');
+    // Admissions Print (moved to shared read-only group with Exam Controller)
     Route::delete('/admissions/{admission}', [AdminAdmissionController::class, 'destroy'])->name('admissions.destroy');
 
     // Module 4: Courses & Curriculum
@@ -396,9 +419,9 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::resource('materials', AdminMaterialController::class);
 
     // Module 8: Certificates & Marksheets
-    Route::get('/certificates/{certificate}/print', [AdminCertificateController::class, 'print'])->name('certificates.print');
+    // Certificates & Marksheets Print (moved to shared read-only group with Exam Controller)
     Route::get('/certificates/{certificate}/marksheet', [AdminCertificateController::class, 'marksheet'])->name('certificates.marksheet');
-    Route::get('/marksheets/{marksheet}/print', [AdminCertificateController::class, 'printMarksheet'])->name('marksheets.print');
+    // Marksheet Print (moved to shared read-only group with Exam Controller)
     Route::post('/certificates/{certificate}/revoke', [AdminCertificateController::class, 'revoke'])->name('certificates.revoke');
     Route::post('/certificates/{certificate}/reissue', [AdminCertificateController::class, 'reissue'])->name('certificates.reissue');
     Route::resource('certificates', AdminCertificateController::class);
@@ -523,6 +546,25 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/setup-subdomains', [AdminSettingController::class, 'setupSubdomains'])->name('settings.setup-subdomains');
 
+    // Authority & Staff Signature / Position / Logo Management
+    Route::get('/authority-management', [\App\Http\Controllers\Admin\AdminAuthorityController::class, 'index'])->name('authority.index');
+    Route::post('/authority-management', [\App\Http\Controllers\Admin\AdminAuthorityController::class, 'update'])->name('authority.update');
+
+    // Franchise & Course-wise Admission Fee Deduction Setup
+    Route::get('/franchise-fees', [\App\Http\Controllers\Admin\AdminFranchiseFeeController::class, 'index'])->name('franchise-fees.index');
+    Route::post('/franchise-fees/courses', [\App\Http\Controllers\Admin\AdminFranchiseFeeController::class, 'updateCourseFees'])->name('franchise-fees.courses');
+    Route::post('/franchise-fees/overrides', [\App\Http\Controllers\Admin\AdminFranchiseFeeController::class, 'storeOverride'])->name('franchise-fees.override.store');
+    Route::delete('/franchise-fees/overrides/{franchiseCourseFee}', [\App\Http\Controllers\Admin\AdminFranchiseFeeController::class, 'destroyOverride'])->name('franchise-fees.override.destroy');
+
+    // Study Notes / PDF Library (Google Drive PDF Viewer Management & Faculty Approval)
+    Route::get('/study-pdfs', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'index'])->name('study-pdfs.index');
+    Route::post('/study-pdfs', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'store'])->name('study-pdfs.store');
+    Route::put('/study-pdfs/{studyPdf}', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'update'])->name('study-pdfs.update');
+    Route::post('/study-pdfs/{studyPdf}/toggle', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'toggleStatus'])->name('study-pdfs.toggle');
+    Route::post('/study-pdfs/{studyPdf}/approve', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'approve'])->name('study-pdfs.approve');
+    Route::post('/study-pdfs/{studyPdf}/reject', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'reject'])->name('study-pdfs.reject');
+    Route::delete('/study-pdfs/{studyPdf}', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'destroy'])->name('study-pdfs.destroy');
+
     // Student ID Card Design & Management Approval Gate
     Route::get('/id-card-design', [AdminIdCardDesignController::class, 'index'])->name('id-card-design.index');
     Route::post('/id-card-design/draft', [AdminIdCardDesignController::class, 'saveDraft'])->name('id-card-design.draft');
@@ -544,7 +586,6 @@ Route::middleware(['role:super_admin,franchise_owner,centre,staff', 'centre.acti
     Route::post('/students', [CentreStudentController::class, 'store'])->name('students.store');
     Route::get('/students/{student}', [CentreStudentController::class, 'show'])->name('students.show');
     Route::post('/students/{student}/add-course', [CentreStudentController::class, 'addCourse'])->name('students.add-course');
-    Route::post('/students/{student}/admissions/{admission}/date', [CentreStudentController::class, 'updateAdmissionDate'])->name('students.admissions.date');
     Route::get('/students/{student}/edit', [CentreStudentController::class, 'edit'])->name('students.edit');
     Route::put('/students/{student}', [CentreStudentController::class, 'update'])->name('students.update');
     Route::get('/students/{student}/id-card', [CentreStudentController::class, 'idCard'])->name('students.id-card');
@@ -666,6 +707,7 @@ Route::middleware(['role:super_admin,student'])->prefix('student')->name('studen
     Route::get('/certificates/{id}/print', [StudentAcademicController::class, 'printCertificate'])->name('certificates.print');
 
     // Online Mock Tests & Practice Exams (Unified Portal & Guest Experience)
+    Route::get('/study-portal-sso/{section?}', [StudentDashboardController::class, 'redirectToStudyPortal'])->name('study-portal.sso');
     Route::get('/study', [PublicMockTestController::class, 'index'])->name('study.index');
 Route::get('/mock-tests', [PublicMockTestController::class, 'index'])->name('mock-tests.index');
     Route::get('/mock-tests/{mock_test}', [PublicMockTestController::class, 'show'])->name('mock-tests.show');

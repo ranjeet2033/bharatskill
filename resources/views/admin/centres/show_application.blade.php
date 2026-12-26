@@ -124,6 +124,91 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Uploaded Franchise Documents Card -->
+            @php
+                $uploadedDocs = is_array($application->documents_json) ? array_filter($application->documents_json) : [];
+            @endphp
+            <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="card-title fw-bold mb-0 text-dark">
+                        <i class="fa-solid fa-folder-open text-primary me-2"></i>Uploaded Franchise Documents ({{ count($uploadedDocs) }})
+                    </h5>
+                    <span class="badge {{ count($uploadedDocs) > 0 ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }} px-3 py-1">
+                        {{ count($uploadedDocs) > 0 ? 'Documents Received' : 'No Documents Uploaded' }}
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    @if(!empty($application->missing_documents_note))
+                        <div class="alert alert-warning border-0 small mb-3">
+                            <i class="fa-solid fa-file-circle-exclamation me-1"></i>
+                            <strong>Requested Missing Documents:</strong> {{ $application->missing_documents_note }}
+                        </div>
+                    @endif
+
+                    @if(count($uploadedDocs) > 0)
+                        <div class="row g-3">
+                            @foreach($uploadedDocs as $idx => $docPath)
+                                @php
+                                    $ext = strtolower(pathinfo($docPath, PATHINFO_EXTENSION));
+                                    $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+                                    $docUrl = str_starts_with($docPath, 'http') ? $docPath : asset('storage/' . ltrim($docPath, '/'));
+                                    $fileName = basename($docPath);
+                                @endphp
+                                <div class="col-md-6">
+                                    <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column">
+                                        @if($isImage)
+                                            <a href="{{ $docUrl }}" target="_blank" class="d-block mb-2 text-center bg-white rounded border p-1">
+                                                <img src="{{ $docUrl }}" alt="{{ $fileName }}" class="img-fluid rounded" style="max-height: 150px; object-fit: contain;">
+                                            </a>
+                                        @else
+                                            <div class="d-flex align-items-center justify-content-center bg-white rounded border mb-2" style="height: 110px;">
+                                                <i class="fa-solid fa-file-pdf fa-3x text-danger"></i>
+                                            </div>
+                                        @endif
+                                        <div class="small fw-bold text-dark text-truncate mb-1" title="{{ $fileName }}">
+                                            Document #{{ $idx + 1 }}: {{ $fileName }}
+                                        </div>
+                                        <div class="mt-auto d-flex gap-2">
+                                            <a href="{{ $docUrl }}" target="_blank" class="btn btn-sm btn-primary flex-grow-1">
+                                                <i class="fa-solid fa-eye me-1"></i> View Document
+                                            </a>
+                                            <a href="{{ $docUrl }}" download class="btn btn-sm btn-outline-secondary" title="Download">
+                                                <i class="fa-solid fa-download"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-4 text-muted small">
+                            <i class="fa-solid fa-folder-open fa-2x opacity-25 mb-2 d-block"></i>
+                            No documents have been uploaded with this application yet.
+                        </div>
+                    @endif
+
+                    @if(!empty($application->approval_history) && is_array($application->approval_history))
+                        <div class="border-top mt-4 pt-3">
+                            <h6 class="fw-bold small text-uppercase text-muted mb-2">
+                                <i class="fa-solid fa-clock-rotate-left me-1"></i> Application Activity &amp; Document History
+                            </h6>
+                            <div class="d-flex flex-column gap-2">
+                                @foreach(array_reverse($application->approval_history) as $entry)
+                                    <div class="p-2 rounded bg-light border small d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <strong class="text-primary">{{ ucwords(str_replace('_', ' ', $entry['stage'] ?? 'update')) }}</strong>
+                                            &mdash; {{ $entry['note'] ?? '' }}
+                                            <div class="text-muted" style="font-size:0.72rem;">By {{ $entry['actor'] ?? 'System' }}</div>
+                                        </div>
+                                        <span class="text-muted text-nowrap" style="font-size:0.72rem;">{{ $entry['timestamp'] ?? '' }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
 
         <!-- Infrastructure Verification Summary Card -->

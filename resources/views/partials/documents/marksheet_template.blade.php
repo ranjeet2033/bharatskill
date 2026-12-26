@@ -25,12 +25,11 @@
     $franchiseAddress = $cnt?->address ?? (($cnt?->city ?? 'Sasbahana, Sheikhpura') . ', ' . ($cnt?->state?->name ?? 'Bihar'));
     $franchiseLogo = $cnt?->centre_logo_url ?? asset('images/bsn-logo.png');
     $techEraLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
-    $_sealSetting = \App\Models\Setting::get('institute_seal');
-    $_sigSetting = \App\Models\Setting::get('authorized_signature');
-    $_examSigSetting = \App\Models\Setting::get('exam_controller_signature');
-    $masterSeal = !empty($_sealSetting) ? asset('storage/' . $_sealSetting) : asset('images/bsn-logo.png');
-    $masterSignature = !empty($_sigSetting) ? asset('storage/' . $_sigSetting) : asset('images/deepak-kumar-signature.png');
-    $examControllerSignature = !empty($_examSigSetting) ? asset('storage/' . $_examSigSetting) : asset('images/exam-controller-signature.png');
+    $masterSeal = $instituteSettings['seal_url'] ?? asset('images/bsn-logo.png');
+    $masterSignature = $instituteSettings['head_office_signature_url'] ?? asset('images/deepak-kumar-signature.png');
+    $examControllerSignature = $instituteSettings['upper_admin_signature_url'] ?? asset('images/exam-controller-signature.png');
+    $headOfficePosition = $instituteSettings['head_office_position'] ?? 'Authorised Signature';
+    $upperAdminPosition = $instituteSettings['upper_admin_position'] ?? 'Exam Controller';
     $parentFoundation = 'BHARAT SKILLNOVA DEVELOPMENT MISSION';
     $cinNumber = 'U85499BR2026OPC090202';
     $regOffice = $instituteSettings['corporate_address'] ?? 'New Delhi, India';
@@ -310,17 +309,17 @@
                                 <img src="{{ $cnt?->director_signature_url ?: $examControllerSignature }}" alt="Exam Controller Signature" class="ms-sig-img ms-sig-blend">
                             </div>
                             <div class="ms-sign-rule"></div>
-                            <div class="ms-sign-label">Exam Controller</div>
+                            <div class="ms-sign-label">{{ $upperAdminPosition }}</div>
                             <div class="ms-sign-org">{{ Str::limit(strtoupper($franchiseName), 28) }}</div>
                         </div>
 
-                        <!-- Right: Authorised Signature (Deepak) -->
+                        <!-- Right: Authorised Signature -->
                         <div class="ms-signature-cell">
                             <div class="ms-sig-box">
-                                <img src="{{ $masterSignature }}" alt="Deepak Authorised Signature" class="ms-sig-img">
+                                <img src="{{ $masterSignature }}" alt="{{ $headOfficePosition }}" class="ms-sig-img">
                             </div>
                             <div class="ms-sign-rule"></div>
-                            <div class="ms-sign-label">Authorised Signature</div>
+                            <div class="ms-sign-label">{{ $headOfficePosition }}</div>
                             <div class="ms-sign-org">BHARAT SKILLNOVA</div>
                         </div>
 
@@ -357,7 +356,7 @@
 
 <style>
 /* FONT IMPORTS */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap');
 
 /* MARKSHEET A4 PORTRAIT SHEET (210mm x 297mm) */
 .ms-outer-sheet {
@@ -371,7 +370,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
     color: #0f172a;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -380,7 +379,7 @@
 .ms-gold-frame {
     width: 100%;
     flex: 1;
-    border: 4px solid #a16207;
+    border: 4px solid #0B3D91;
     padding: 3px;
     box-sizing: border-box;
     position: relative;
@@ -392,7 +391,7 @@
 .ms-inner-frame {
     width: 100%;
     flex: 1;
-    border: 2px solid #b45309;
+    border: 2px solid #FF8A00;
     padding: 14px 18px 12px 18px;
     box-sizing: border-box;
     position: relative;
@@ -409,7 +408,7 @@
     position: absolute;
     width: 24px;
     height: 24px;
-    border: 3px solid #78350f;
+    border: 3px solid #0B3D91;
     z-index: 3;
     pointer-events: none;
 }
@@ -418,7 +417,7 @@
     position: absolute;
     width: 15px;
     height: 15px;
-    border: 2px solid #ca8a04;
+    border: 2px solid #0F9D58;
 }
 .ms-corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
 .ms-corner-tl::after { top: 2px; left: 2px; border-right: none; border-bottom: none; }
@@ -481,17 +480,17 @@
     gap: 8px;
 }
 .ms-title-franchise {
-    font-family: 'Cinzel', 'Playfair Display', serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.58rem;
     font-weight: 900;
-    color: #b91c1c;
+    color: #0B3D91;
     letter-spacing: 0.4px;
     margin: 0;
     text-transform: uppercase;
     line-height: 1.1;
 }
 .ms-tagline-script {
-    font-family: 'Great Vibes', cursive;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.38rem;
     color: #1d4ed8;
     line-height: 1;
@@ -513,7 +512,7 @@
     align-items: center;
     background: #0f172a;
     color: #f8fafc;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 800;
     font-size: 0.66rem;
     letter-spacing: 1.1px;
@@ -532,7 +531,7 @@
     display: inline-block;
     background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
     color: #ffffff;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.12rem;
     font-weight: 800;
     letter-spacing: 2.2px;
@@ -708,7 +707,7 @@
     top: 42%;
     left: 45%;
     transform: translate(-50%, -50%) rotate(-12deg);
-    font-family: 'Great Vibes', cursive;
+    font-family: 'Poppins', sans-serif;
     color: #1e3a8a;
     font-size: 1.15rem;
     font-weight: 700;
@@ -753,7 +752,7 @@
 }
 
 .ms-grading-strip {
-    background: #b91c1c;
+    background: #0B3D91;
     color: #ffffff;
     font-size: 0.64rem;
     font-weight: 700;
@@ -933,7 +932,12 @@
 @media print {
     @page {
         size: A4 portrait;
-        margin: 4mm;
+        margin: 0;
+    }
+    *, *::before, *::after {
+        box-sizing: border-box !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     html, body, .student-main-content, .container-fluid, .overflow-x-auto {
         margin: 0 !important;
@@ -946,14 +950,17 @@
     .ms-outer-sheet {
         box-shadow: none !important;
         margin: 0 auto !important;
-        padding: 0 !important;
-        width: 202mm !important;
-        max-width: 100% !important;
-        height: 288mm !important;
-        min-height: 288mm !important;
+        padding: 5mm !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        height: 296mm !important;
+        min-height: 296mm !important;
+        max-height: 296mm !important;
+        overflow: hidden !important;
         page-break-inside: avoid !important;
         page-break-after: avoid !important;
-        page-break-before: avoid !important;
+        break-inside: avoid !important;
+        break-after: avoid !important;
     }
     .ms-gold-frame {
         height: 100% !important;

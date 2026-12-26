@@ -88,8 +88,11 @@
                         <select name="role" id="role" class="form-select @error('role') is-invalid @enderror" required onchange="toggleCentreField(this.value)">
                             <option value="super_admin" {{ old('role', $user->role) == 'super_admin' ? 'selected' : '' }}>Super Administrator</option>
                             <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>Administrator</option>
+                            <option value="exam_controller" {{ old('role', $user->role) == 'exam_controller' ? 'selected' : '' }}>Examination Controller</option>
+                            <option value="franchise_owner" {{ old('role', $user->role) == 'franchise_owner' ? 'selected' : '' }}>Franchise Owner</option>
                             <option value="centre" {{ old('role', $user->role) == 'centre' ? 'selected' : '' }}>Centre / Franchise Director</option>
                             <option value="staff" {{ old('role', $user->role) == 'staff' ? 'selected' : '' }}>Faculty / Branch Staff</option>
+                            <option value="support" {{ old('role', $user->role) == 'support' ? 'selected' : '' }}>Support / Verification Officer</option>
                             <option value="student" {{ old('role', $user->role) == 'student' ? 'selected' : '' }}>Student</option>
                         </select>
                         @error('role')

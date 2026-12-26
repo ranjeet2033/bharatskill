@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Bharat SkillNova - Unified Print / Save-as-PDF Stylesheet
+   Fixes: blank page 2 overflow, dark background leaks, hidden toolbars,
+          missing border/fill colors in Chrome/Edge/Safari Print-to-PDF.
+   ========================================================================== */
+@media print {
+    *, *::before, *::after {
+        box-sizing: border-box !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+
+    html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .no-print,
+    .no-print-bar,
+    .print-toolbar,
+    .bsn-sidebar,
+    .bsn-topbar {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    .overflow-x-auto,
+    .table-responsive {
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}

@@ -150,15 +150,18 @@
         </div>
     </div>
 
+    <!-- Mandatory 90% Mock Test Completion & Score Progress -->
+    @include('partials.student_mock_test_progress', ['progress' => $mockTestProgress ?? []])
+
     <!-- 2. Quick Action Shortcuts Row -->
     <div class="row g-2 g-md-3 mb-4">
         <div class="col-6 col-sm-4 col-md-3">
-            <a href="{{ route('student.mock-tests.index') }}" class="card border border-light-subtle shadow-sm rounded-3 p-2.5 p-md-3 bg-white text-decoration-none text-center h-100 hover-scale">
+            <a href="{{ route('student.study-portal.sso', 'mock-tests') }}" class="card border border-light-subtle shadow-sm rounded-3 p-2.5 p-md-3 bg-white text-decoration-none text-center h-100 hover-scale">
                 <div class="rounded-2 bg-warning-subtle text-warning-emphasis mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
                     <i class="fa-solid fa-stopwatch-20 fs-5"></i>
                 </div>
                 <div class="fw-bold text-dark small">Mock Tests</div>
-                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">Practice exams</div>
+                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">Direct Study Portal</div>
             </a>
         </div>
         <div class="col-6 col-sm-4 col-md-3">
@@ -189,12 +192,21 @@
             </a>
         </div>
         <div class="col-6 col-sm-4 col-md-3">
-            <a href="{{ route('student.study-materials') }}" class="card border border-light-subtle shadow-sm rounded-3 p-2.5 p-md-3 bg-white text-decoration-none text-center h-100 hover-scale">
+            <a href="{{ route('student.study-portal.sso', 'pdf-library') }}" class="card border border-light-subtle shadow-sm rounded-3 p-2.5 p-md-3 bg-white text-decoration-none text-center h-100 hover-scale">
+                <div class="rounded-2 mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background:#fff7ed; color:#FF8A00;">
+                    <i class="fa-solid fa-file-pdf fs-5"></i>
+                </div>
+                <div class="fw-bold text-dark small">PDF Library</div>
+                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">DOB Locked Viewer</div>
+            </a>
+        </div>
+        <div class="col-6 col-sm-4 col-md-3">
+            <a href="{{ route('student.study-portal.sso', 'materials') }}" class="card border border-light-subtle shadow-sm rounded-3 p-2.5 p-md-3 bg-white text-decoration-none text-center h-100 hover-scale">
                 <div class="rounded-2 bg-warning-subtle text-warning mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
                     <i class="fa-solid fa-book-bookmark fs-5"></i>
                 </div>
                 <div class="fw-bold text-dark small">Study Materials</div>
-                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">Notes & PDFs</div>
+                <div class="text-muted d-none d-sm-block" style="font-size: 0.70rem;">Direct Study Portal</div>
             </a>
         </div>
         <div class="col-6 col-sm-4 col-md-3">
@@ -437,7 +449,7 @@
                 </h5>
                 <div class="text-muted small">Real-time timer assessment tests with instant scoring and explanations</div>
             </div>
-            <a href="{{ route('mock-tests.index') }}" class="btn btn-sm btn-outline-primary rounded-2 px-3 py-1.5 fw-semibold">
+            <a href="{{ route('student.study-portal.sso', 'mock-tests') }}" class="btn btn-sm btn-outline-primary rounded-2 px-3 py-1.5 fw-semibold">
                 Explore All Tests ({{ $totalMockTestsCount ?? count($availableMockTests) }}) <i class="fa-solid fa-arrow-right ms-1"></i>
             </a>
         </div>
@@ -499,7 +511,7 @@
 
             @if(isset($totalMockTestsCount) && $totalMockTestsCount > 6)
                 <div class="text-center mt-4 pt-2 border-top">
-                    <a href="{{ route('mock-tests.index') }}" class="btn btn-primary px-4 py-2 rounded-2 fw-bold shadow-sm">
+                    <a href="{{ route('student.study-portal.sso', 'mock-tests') }}" class="btn btn-primary px-4 py-2 rounded-2 fw-bold shadow-sm">
                         View All Mock Tests ({{ $totalMockTestsCount }} Available) <i class="fa-solid fa-arrow-right ms-2"></i>
                     </a>
                 </div>
@@ -516,7 +528,7 @@
                     <h5 class="fw-bold mb-0 text-dark fs-6 fs-md-5">
                         <i class="fa-solid fa-folder-open text-primary me-2"></i> Study Materials & Notes
                     </h5>
-                    <a href="{{ route('student.study-materials') }}" class="small fw-semibold text-primary text-decoration-none">
+                    <a href="{{ route('student.study-portal.sso', 'materials') }}" class="small fw-semibold text-primary text-decoration-none">
                         View All ({{ $studyMaterials->count() }}) <i class="fa-solid fa-arrow-right ms-1"></i>
                     </a>
                 </div>

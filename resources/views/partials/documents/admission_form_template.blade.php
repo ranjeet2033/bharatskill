@@ -1,4 +1,4 @@
-﻿@php
+@php
     $adm = $admission ?? ($student?->admissions?->first() ?? null);
     $stu = $student ?? ($adm?->student ?? null);
     $crs = $course ?? ($adm?->course ?? ($stu?->course ?? null));
@@ -1013,7 +1013,12 @@
 @media print {
     @page {
         size: A4 portrait;
-        margin: 4mm;
+        margin: 0;
+    }
+    *, *::before, *::after {
+        box-sizing: border-box !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     .student-header,
     .student-subnav,
@@ -1038,14 +1043,17 @@
     .adm-outer-sheet {
         box-shadow: none !important;
         margin: 0 auto !important;
-        padding: 0 !important;
-        width: 202mm !important;
-        max-width: 100% !important;
-        min-height: 288mm !important;
-        height: 288mm !important;
+        padding: 5mm !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        min-height: 296mm !important;
+        height: 296mm !important;
+        max-height: 296mm !important;
+        overflow: hidden !important;
         page-break-inside: avoid !important;
         page-break-after: avoid !important;
-        page-break-before: avoid !important;
+        break-inside: avoid !important;
+        break-after: avoid !important;
     }
     .adm-gold-frame {
         height: 100% !important;

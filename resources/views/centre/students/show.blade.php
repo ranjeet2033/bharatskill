@@ -92,14 +92,17 @@
         </div>
     </div>
 
-    <!-- Right Column: Academic Course, Fee Ledger & Attendance -->
+    <!-- Right Column: Mock Test Progress, Academic Course, Fee Ledger & Attendance -->
     <div class="col-lg-8">
+        <!-- 0. Mandatory 90% Mock Test Completion & Score Progress -->
+        @include('partials.student_mock_test_progress', ['progress' => $mockTestProgress ?? []])
+
         <!-- 1. Enrolled Courses & Add Course Card -->
         <div class="card border-0 rounded-3 shadow-sm mb-4">
             <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-graduation-cap text-primary me-2"></i>Enrolled Courses ({{ $student->admissions->count() }})</h6>
                 <button type="button" class="btn btn-sm btn-primary rounded-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addCourseModal">
-                    <i class="fa-solid fa-plus me-1"></i> Add Another Course (₹200)
+                    <i class="fa-solid fa-plus me-1"></i> Add Another Course
                 </button>
             </div>
             <div class="card-body p-4">
@@ -111,9 +114,6 @@
                                 <span class="badge bg-light text-dark border">
                                     <i class="fa-regular fa-calendar me-1 text-primary"></i> Adm Date: <strong>{{ $admission->admission_date ? \Carbon\Carbon::parse($admission->admission_date)->format('d M, Y') : 'N/A' }}</strong>
                                 </span>
-                                <button type="button" class="btn btn-sm btn-outline-secondary py-0.5 px-2 rounded-2" data-bs-toggle="modal" data-bs-target="#editAdmDateModal{{ $admission->id }}" title="Change Admission Date for this course">
-                                    <i class="fa-solid fa-pen-to-square me-1"></i>Change Date
-                                </button>
                             </div>
                             <span class="badge bg-primary-subtle text-primary rounded-2">{{ ucfirst($admission->status) }}</span>
                         </div>
@@ -179,32 +179,6 @@
                                 </a>
                             @endif
                         </div>
-
-                        <!-- Modal: Edit Admission Date for this Admission -->
-                        <div class="modal fade" id="editAdmDateModal{{ $admission->id }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-sm">
-                                <div class="modal-content rounded-4 border-0 shadow">
-                                    <form action="{{ route('centre.students.admissions.date', [$student->id, $admission->id]) }}" method="POST">
-                                        @csrf
-                                        <div class="modal-header border-bottom py-2.5">
-                                            <h6 class="modal-title fw-bold text-dark">
-                                                <i class="fa-solid fa-calendar-day text-primary me-1"></i>Change Admission Date
-                                            </h6>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body p-3">
-                                            <div class="small text-muted mb-2">Course: <strong>{{ $admission->course?->course_name }}</strong></div>
-                                            <label class="form-label small fw-semibold">New Admission Date <span class="text-danger">*</span></label>
-                                            <input type="date" name="admission_date" class="form-control" value="{{ $admission->admission_date ? \Carbon\Carbon::parse($admission->admission_date)->toDateString() : date('Y-m-d') }}" required>
-                                        </div>
-                                        <div class="modal-footer border-top py-2">
-                                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
-                                            <button type="submit" class="btn btn-sm btn-primary fw-bold">Update Date</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 @empty
                     <div class="text-center py-3 text-muted">No course admission record found for this candidate.</div>
@@ -226,7 +200,7 @@
                         </div>
                         <div class="modal-body p-4">
                             <div class="alert alert-info border-0 rounded-3 mb-3 small">
-                                <i class="fa-solid fa-circle-info me-1"></i> Student ek se zyada course kar sakte hain. Is course ko add karne par centre wallet se <strong>₹200.00</strong> fee deduct hogi.
+                                <i class="fa-solid fa-circle-info me-1"></i> Student ek se zyada course kar sakte hain. Is course ko add karne par centre wallet se <strong>applicable course registration fee</strong> automatically deduct hogi.
                                 <div class="mt-1">Current Wallet Balance: <strong>₹{{ number_format($walletBalance ?? 0, 2) }}</strong></div>
                             </div>
 
@@ -254,7 +228,7 @@
                         </div>
                         <div class="modal-footer border-top">
                             <button type="button" class="btn btn-light rounded-2" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary rounded-2 px-4 fw-bold">Confirm &amp; Pay ₹200</button>
+                            <button type="submit" class="btn btn-primary rounded-2 px-4 fw-bold">Confirm &amp; Add Course</button>
                         </div>
                     </form>
                 </div>

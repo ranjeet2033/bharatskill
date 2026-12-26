@@ -171,7 +171,9 @@ class AdminStudentController extends Controller
             ->orderBy('batch_name')
             ->get();
 
-        return view('admin.students.show', compact('student', 'courses', 'batches'));
+        $mockTestProgress = \App\Services\StudentMockTestProgressService::getProgress($student);
+
+        return view('admin.students.show', compact('student', 'courses', 'batches', 'mockTestProgress'));
     }
 
     /**

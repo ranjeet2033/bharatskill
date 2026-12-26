@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin ERP - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))</title>
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/bsn-logo.png') }}">
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
@@ -119,6 +119,9 @@
                 <a class="nav-link {{ request()->routeIs('faculty.marks*') ? 'active' : '' }}" href="{{ route('faculty.marks') }}">
                     <i class="fa-solid fa-pen-nib c-rose"></i> <span>Marks Entry</span>
                 </a>
+                <a class="nav-link {{ request()->routeIs('faculty.study-pdfs*') ? 'active' : '' }}" href="{{ route('faculty.study-pdfs.index') }}">
+                    <i class="fa-solid fa-file-pdf c-amber"></i> <span>PDF Library</span>
+                </a>
             </div>
             @else
             <div class="bsn-nav-group">
@@ -165,6 +168,13 @@
                 <a class="nav-link {{ request()->routeIs('admin.mock-tests*') ? 'active' : '' }}" href="{{ route('admin.mock-tests.index') }}">
                     <i class="fa-solid fa-clipboard-question c-violet"></i> <span>Mock Tests</span>
                 </a>
+                <a class="nav-link {{ request()->routeIs('admin.study-pdfs*') ? 'active' : '' }} d-flex justify-content-between align-items-center" href="{{ route('admin.study-pdfs.index') }}">
+                    <span class="d-flex align-items-center gap-2"><i class="fa-solid fa-book-open-reader c-amber"></i> <span>PDF Library (Drive)</span></span>
+                    @php $pendingPdfCount = \Illuminate\Support\Facades\Schema::hasTable('study_pdfs') ? \App\Models\StudyPdf::where('approval_status', 'pending')->count() : 0; @endphp
+                    @if($pendingPdfCount > 0)
+                        <span class="badge bg-warning text-dark rounded-pill px-2">{{ $pendingPdfCount }}</span>
+                    @endif
+                </a>
                 <a class="nav-link {{ request()->routeIs('admin.materials*') ? 'active' : '' }}" href="{{ Route::has('admin.materials.index') ? route('admin.materials.index') : '#' }}">
                     <i class="fa-solid fa-file-pdf c-rose"></i> <span>Study Materials (LMS)</span>
                 </a>
@@ -180,6 +190,9 @@
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.wallet*') ? 'active' : '' }}" href="{{ Route::has('admin.wallet.index') ? route('admin.wallet.index') : '#' }}">
                     <i class="fa-solid fa-coins c-blue"></i> <span>Coin Wallet &amp; Cash</span>
+                </a>
+                <a class="nav-link {{ request()->routeIs('admin.franchise-fees*') ? 'active' : '' }}" href="{{ route('admin.franchise-fees.index') }}">
+                    <i class="fa-solid fa-layer-group c-amber"></i> <span>Franchise Course Fees</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.expenses*') ? 'active' : '' }}" href="{{ Route::has('admin.expenses.index') ? route('admin.expenses.index') : '#' }}">
                     <i class="fa-solid fa-calculator c-amber"></i> <span>Expenses</span>
@@ -212,6 +225,9 @@
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}" href="{{ Route::has('admin.users.index') ? route('admin.users.index') : '#' }}">
                     <i class="fa-solid fa-users-gear c-violet"></i> <span>Users &amp; Roles</span>
+                </a>
+                <a class="nav-link {{ request()->routeIs('admin.authority*') ? 'active' : '' }}" href="{{ Route::has('admin.authority.index') ? route('admin.authority.index') : '#' }}">
+                    <i class="fa-solid fa-signature c-blue"></i> <span>Authority &amp; Staff</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ Route::has('admin.settings.index') ? route('admin.settings.index') : '#' }}">
                     <i class="fa-solid fa-sliders c-amber"></i> <span>Settings</span>

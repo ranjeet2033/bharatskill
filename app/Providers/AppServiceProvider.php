@@ -87,31 +87,55 @@ class AppServiceProvider extends ServiceProvider
 
                 $merged = array_merge($defaults, $dbSettings);
 
-                $logoPath = $merged['institute_logo'] ?? 'images/bsn-logo.png';
-                if (file_exists(public_path($logoPath))) {
-                    $merged['logo_url'] = asset($logoPath);
-                } elseif (file_exists(public_path('storage/' . $logoPath))) {
-                    $merged['logo_url'] = asset('storage/' . $logoPath);
-                } elseif (file_exists(storage_path('app/public/' . $logoPath))) {
-                    $merged['logo_url'] = asset('storage/' . $logoPath);
-                } else {
-                    $merged['logo_url'] = asset('images/bsn-logo.png');
-                }
-
-                $favPath = $merged['institute_favicon'] ?? null;
-                if (!empty($favPath)) {
-                    if (file_exists(public_path($favPath))) {
-                        $merged['favicon_url'] = asset($favPath);
-                    } elseif (file_exists(public_path('storage/' . $favPath))) {
-                        $merged['favicon_url'] = asset('storage/' . $favPath);
-                    } elseif (file_exists(storage_path('app/public/' . $favPath))) {
-                        $merged['favicon_url'] = asset('storage/' . $favPath);
+                $resolveSettingMedia = function (?string $path, ?string $fallback = null): ?string {
+                    if (!empty($path)) {
+                        if (file_exists(public_path($path))) {
+                            return asset($path);
+                        }
+                        if (file_exists(public_path('storage/' . $path)) || file_exists(storage_path('app/public/' . $path))) {
+                            return asset('storage/' . $path);
+                        }
                     }
-                }
+                    return $fallback ? asset($fallback) : null;
+                };
 
-                if (empty($merged['favicon_url'])) {
-                    $merged['favicon_url'] = file_exists(public_path('favicon.ico')) ? asset('favicon.ico') : ($merged['logo_url'] ?? asset('images/bsn-logo.png'));
+                $merged['logo_url'] = $resolveSettingMedia($merged['institute_logo'] ?? 'images/bsn-logo.png', 'images/bsn-logo.png');
+
+                $rawFavicon = $merged['institute_favicon'] ?? null;
+                if ($rawFavicon === 'images/bsn-logo.png') {
+                    $rawFavicon = null;
                 }
+                $merged['favicon_url'] = $resolveSettingMedia(
+                    $rawFavicon,
+                    file_exists(public_path('images/bsn-favicon.png')) ? 'images/bsn-favicon.png' : 'favicon.ico'
+                ) . '?v=bsn2026';
+
+                // Authority & Staff Signatures, Positions & Head Office Staff Logo
+                $merged['staff_signatory_name'] = $merged['staff_signatory_name'] ?? 'Academic Staff';
+                $merged['staff_position'] = $merged['staff_position'] ?? 'Academic Coordinator';
+                $merged['staff_signature_url'] = $resolveSettingMedia($merged['staff_signature'] ?? null, 'images/exam-controller-signature.png');
+
+                $merged['upper_admin_name'] = $merged['upper_admin_name'] ?? 'Exam Controller';
+                $merged['upper_admin_position'] = $merged['upper_admin_position'] ?? 'Controller of Examinations';
+                $merged['upper_admin_signature_url'] = $resolveSettingMedia(
+                    !empty($merged['upper_admin_signature']) ? $merged['upper_admin_signature'] : ($merged['exam_controller_signature'] ?? null),
+                    'images/exam-controller-signature.png'
+                );
+
+                $merged['head_office_signatory_name'] = $merged['head_office_signatory_name']
+                    ?? ($merged['authorized_signatory_name'] ?? 'Authorised Signatory');
+                $merged['head_office_position'] = $merged['head_office_position'] ?? 'Director / Head Office';
+                $merged['head_office_signature_url'] = $resolveSettingMedia(
+                    !empty($merged['head_office_signature']) ? $merged['head_office_signature'] : ($merged['authorized_signature'] ?? null),
+                    'images/deepak-kumar-signature.png'
+                );
+
+                $merged['head_office_staff_name'] = $merged['head_office_staff_name'] ?? 'Head Office Staff';
+                $merged['head_office_staff_position'] = $merged['head_office_staff_position'] ?? 'Head Office Executive';
+                $merged['head_office_staff_logo_url'] = $resolveSettingMedia($merged['head_office_staff_logo'] ?? null, null);
+                $merged['head_office_staff_signature_url'] = $resolveSettingMedia($merged['head_office_staff_signature'] ?? null, null);
+
+                $merged['seal_url'] = $resolveSettingMedia($merged['institute_seal'] ?? null, 'images/bsn-logo.png');
 
                 $cachedSettings = $merged;
                 if ($req) {

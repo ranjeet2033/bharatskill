@@ -150,6 +150,11 @@ class PublicMockTestController extends Controller
             ->take(8)
             ->get();
 
+        $studyPdfs = \Illuminate\Support\Facades\Schema::hasTable('study_pdfs')
+            ? \App\Models\StudyPdf::visibleToStudents()->with('course')->orderBy('sort_order')->latest()->take(6)->get()
+            : collect();
+        $isFeePaid = $student ? \App\Models\StudyPdf::isStudentFeePaid($student) : false;
+
         $guestSession = $request->session()->get('study_guest_user');
         $layout = $this->getLayout();
 
@@ -164,6 +169,8 @@ class PublicMockTestController extends Controller
             'isRegistered',
             'leaderboard',
             'studyNotes',
+            'studyPdfs',
+            'isFeePaid',
             'guestSession',
             'layout'
         ));

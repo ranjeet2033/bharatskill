@@ -79,8 +79,11 @@
                             <option value="">-- Select Primary Role --</option>
                             <option value="super_admin" {{ old('role') == 'super_admin' ? 'selected' : '' }}>Super Administrator</option>
                             <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Administrator</option>
+                            <option value="exam_controller" {{ old('role') == 'exam_controller' ? 'selected' : '' }}>Examination Controller</option>
+                            <option value="franchise_owner" {{ old('role') == 'franchise_owner' ? 'selected' : '' }}>Franchise Owner</option>
                             <option value="centre" {{ old('role') == 'centre' ? 'selected' : '' }}>Centre / Franchise Director</option>
                             <option value="staff" {{ old('role') == 'staff' ? 'selected' : '' }}>Faculty / Branch Staff</option>
+                            <option value="support" {{ old('role') == 'support' ? 'selected' : '' }}>Support / Verification Officer</option>
                             <option value="student" {{ old('role') == 'student' ? 'selected' : '' }}>Student</option>
                         </select>
                         @error('role')

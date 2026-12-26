@@ -8,7 +8,7 @@
     <meta name="description" content="@yield('meta_description', 'Bharat SkillNova Development Mission — Franchise Management, Academy ERP, Student Portal, Study & Mock Test Platform, and QR Certificate Verification.')">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/bsn-logo.png') }}">
+    @include('partials.favicon')
 
     <!-- Google Fonts: Poppins + Inter + Playfair Display (Locked Brand Fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

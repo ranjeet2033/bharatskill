@@ -8,6 +8,7 @@ use App\Models\Certificate;
 use App\Models\Marksheet;
 use App\Models\Student;
 use App\Models\StudyMaterial;
+use App\Services\StudentMockTestProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,6 +41,33 @@ class StudentDashboardController extends Controller
         $totalPaid = (float) $student->payments()->sum('amount');
         $totalDues = max(0.00, $totalFees - $totalPaid);
 
-        return view('student.dashboard', compact('student', 'admission', 'fees', 'payments', 'attendances', 'certificate', 'marksheet', 'studyMaterials', 'totalFees', 'totalPaid', 'totalDues'));
+        $mockTestProgress = StudentMockTestProgressService::getProgress($student);
+
+        return view('student.dashboard', compact('student', 'admission', 'fees', 'payments', 'attendances', 'certificate', 'marksheet', 'studyMaterials', 'totalFees', 'totalPaid', 'totalDues', 'mockTestProgress'));
+    }
+
+    /**
+     * Redirect logged-in student seamlessly to Study Portal (study.bharatskillnova.com) via signed SSO.
+     */
+    public function redirectToStudyPortal(string $section = 'mock-tests')
+    {
+        $user = Auth::user();
+        $section = in_array($section, ['mock-tests', 'materials', 'pdf-library'], true) ? $section : 'mock-tests';
+        $exp = now()->addMinutes(5)->timestamp;
+        $payload = "{$user->id}|{$exp}|{$section}";
+        $sig = hash_hmac('sha256', $payload, (string) config('app.key'));
+
+        $studyBase = config('bharatskillnova.study_host')
+            ? rtrim((string) config('bharatskillnova.destinations.study'), '/')
+            : url('/study');
+
+        $ssoUrl = $studyBase . '/sso?' . http_build_query([
+            'uid'     => $user->id,
+            'exp'     => $exp,
+            'section' => $section,
+            'sig'     => $sig,
+        ]);
+
+        return redirect()->away($ssoUrl);
     }
 }

@@ -18,6 +18,7 @@ class Course extends Model
         'duration',
         'eligibility',
         'default_course_fee',
+        'franchise_registration_fee',
         'registration_fee',
         'exam_fee',
         'certificate_fee',

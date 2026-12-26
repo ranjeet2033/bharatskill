@@ -25,6 +25,9 @@
 
                 <!-- Exam Category Filter Pills -->
                 <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a href="{{ route('study.pdf-library.index') }}" class="badge px-3 py-2 fw-bold text-white text-decoration-none shadow-sm" style="background:#FF8A00;">
+                        <i class="fa-solid fa-file-pdf me-1"></i> Study Notes / PDF Library
+                    </a>
                     @foreach(['SSC', 'Banking', 'Railway', 'Police', 'Computer', 'Spoken English'] as $cat)
                         <a href="{{ route('mock-tests.index', ['q' => $cat]) }}" class="badge bg-white bg-opacity-10 border border-white border-opacity-25 px-3 py-2 fw-normal text-white text-decoration-none">{{ $cat }}</a>
                     @endforeach
@@ -319,6 +322,78 @@
                             <div class="text-center text-muted small py-4">No completed test scores recorded yet. Attempt a free test to rank!</div>
                         @endforelse
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3.5 Study Notes / PDF Library (Google Drive PDF Viewer) - Always Visible -->
+        <div class="mt-5" id="pdfLibrarySection">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div class="p-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: linear-gradient(115deg, #0B3D91 0%, #07265C 100%); border-bottom: 4px solid #FF8A00;">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#FF8A00; color:#fff;">
+                                <i class="fa-brands fa-google-drive me-1"></i> Google Drive PDF Viewer
+                            </span>
+                            @if(!empty($isRegistered))
+                                @if(!empty($isFeePaid))
+                                    <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#0F9D58; color:#fff;">
+                                        <i class="fa-solid fa-circle-check me-1"></i> Fee Paid
+                                    </span>
+                                @else
+                                    <span class="badge bg-danger rounded-pill px-3 py-1 fw-bold">
+                                        <i class="fa-solid fa-lock me-1"></i> Fee Pending / Due
+                                    </span>
+                                @endif
+                            @else
+                                <span class="badge bg-light text-dark rounded-pill px-3 py-1 fw-semibold">
+                                    <i class="fa-solid fa-lock text-warning me-1"></i> Registered Students Only
+                                </span>
+                            @endif
+                        </div>
+                        <h2 class="h4 fw-bold mb-1" style="font-family:'Poppins',sans-serif;">
+                            Study Notes / <span style="color:#FF8A00;">PDF Library</span>
+                        </h2>
+                        <p class="small text-white-50 mb-0">
+                            Protected in-portal PDF viewer with Date of Birth (<strong>DD-MM-YYYY</strong>) password &amp; watermark. No download required.
+                        </p>
+                    </div>
+                    <a href="{{ route('study.pdf-library.index') }}" class="btn btn-lg fw-bold text-white rounded-3 px-4 shadow-sm" style="background:#FF8A00;">
+                        <i class="fa-solid fa-book-open-reader me-2"></i> Open PDF Library &rarr;
+                    </a>
+                </div>
+
+                <div class="p-4">
+                    @if(!empty($studyPdfs) && $studyPdfs->isNotEmpty())
+                        <div class="row g-3">
+                            @foreach($studyPdfs as $pdf)
+                                <div class="col-md-6 col-lg-4">
+                                    <a href="{{ route('study.pdf-library.index') }}" class="text-decoration-none">
+                                        <div class="border rounded-3 p-3 h-100 d-flex align-items-center gap-3 bg-light-subtle" style="transition:all .15s;">
+                                            <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0 text-white fw-bold" style="width:42px;height:48px;background:#dc2626;font-size:0.65rem;">
+                                                <div class="text-center lh-1"><i class="fa-solid fa-file-pdf fs-6 d-block mb-1"></i>PDF</div>
+                                            </div>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-bold text-dark small text-truncate">{{ $pdf->title }}</div>
+                                                <div class="text-muted text-truncate" style="font-size:0.72rem;">
+                                                    {{ $pdf->course?->course_name ?? 'All Courses' }}
+                                                    @if($pdf->subject_name) &bull; {{ $pdf->subject_name }} @endif
+                                                </div>
+                                                <span class="badge bg-warning-subtle text-dark rounded-pill mt-1" style="font-size:0.66rem;">
+                                                    <i class="fa-solid fa-lock text-warning me-1"></i> DOB Locked
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-3 text-muted small">
+                            <i class="fa-solid fa-file-pdf fa-2x opacity-25 mb-2 d-block"></i>
+                            Course-wise, subject-wise, and chapter-wise PDFs will appear here as soon as Head Office adds them from <strong>Admin &rarr; PDF Library (Drive)</strong>.
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

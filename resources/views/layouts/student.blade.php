@@ -11,8 +11,7 @@
     <title>@yield('title', 'Student Portal - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))</title>
 
     <!-- Browser Favicon & Touch Icons -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/bsn-logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/bsn-logo.png') }}">
+    @include('partials.favicon')
 
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1282,7 +1281,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+                    <a href="{{ route('student.study-portal.sso', 'mock-tests') }}" class="student-drawer-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
                         <div class="student-drawer-icon bg-warning-subtle text-warning-emphasis">
                             <i class="fa-solid fa-book-open"></i>
                         </div>
@@ -1321,13 +1320,19 @@
                 <div class="collapse show ps-3 border-start border-2 border-warning ms-3 mt-1" id="drawerStoreCollapse">
                     <ul class="list-unstyled mb-1">
                         <li>
-                            <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="student-drawer-link py-2 {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+                            <a href="{{ route('student.study-portal.sso', 'mock-tests') }}" class="student-drawer-link py-2 {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
                                 <i class="fa-solid fa-stopwatch-20 text-warning me-2"></i>
                                 <span>Study &amp; Online Mock Tests</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('student.study-materials') }}" class="student-drawer-link py-2 {{ request()->routeIs('student.study-materials*') ? 'active' : '' }}">
+                            <a href="{{ route('student.study-portal.sso', 'pdf-library') }}" class="student-drawer-link py-2">
+                                <i class="fa-solid fa-file-pdf text-danger me-2"></i>
+                                <span>Study Notes / PDF Library</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('student.study-portal.sso', 'materials') }}" class="student-drawer-link py-2 {{ request()->routeIs('student.study-materials*') ? 'active' : '' }}">
                                 <i class="fa-solid fa-folder-open text-info me-2"></i>
                                 <span>Study Materials &amp; Notes</span>
                             </a>
@@ -1475,7 +1480,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}" href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer">
+                        <a class="nav-link {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}" href="{{ route('student.study-portal.sso', 'mock-tests') }}">
                             <i class="fa-solid fa-book-open me-1.5 text-warning"></i> Study
                         </a>
                     </li>
@@ -1502,17 +1507,27 @@
                         </a>
                         <ul class="dropdown-menu shadow border-0" aria-labelledby="studentStoreDropdown">
                             <li>
-                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer">
+                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.study-portal.sso', 'mock-tests') }}">
                                     <i class="fa-solid fa-stopwatch-20 text-primary me-3 fs-6"></i>
                                     <div>
                                         <div class="fw-bold">Study &amp; Online Mock Tests</div>
-                                        <div class="text-muted" style="font-size: 0.70rem;">Notes, practice tests &amp; instant results</div>
+                                        <div class="text-muted" style="font-size: 0.70rem;">Direct SSO login to Study Portal</div>
                                     </div>
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.study-materials') }}">
+                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.study-portal.sso', 'pdf-library') }}">
+                                    <i class="fa-solid fa-file-pdf text-danger me-3 fs-6"></i>
+                                    <div>
+                                        <div class="fw-bold">Study Notes / PDF Library</div>
+                                        <div class="text-muted" style="font-size: 0.70rem;">DOB-locked Google Drive PDF Viewer</div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item py-2 d-flex align-items-center" href="{{ route('student.study-portal.sso', 'materials') }}">
                                     <i class="fa-solid fa-folder-open text-info me-3 fs-6"></i>
                                     <div>
                                         <div class="fw-bold">Study Materials &amp; Notes</div>
@@ -1612,7 +1627,7 @@
         </a>
 
         <!-- 3. Study -->
-        <a href="{{ config('bharatskillnova.destinations.study') ?: route('study.index') }}" target="_blank" rel="noopener noreferrer" class="mobile-nav-item {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
+        <a href="{{ route('student.study-portal.sso', 'mock-tests') }}" class="mobile-nav-item {{ request()->routeIs('student.mock-tests*') ? 'active' : '' }}">
             <i class="fa-solid fa-book-open"></i>
             <span>Study</span>
         </a>

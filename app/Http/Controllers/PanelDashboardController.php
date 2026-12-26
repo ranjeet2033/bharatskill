@@ -458,14 +458,15 @@ class PanelDashboardController extends Controller
                     'student_id' => (int) $studentId,
                 ],
                 [
-                    'centre_id'      => $centre->id,
-                    'course_id'      => $exam->course_id,
-                    'marks_obtained' => $score,
-                    'max_marks'      => $maxMarks,
-                    'percentage'     => $pct,
-                    'grade'          => $pct >= 85 ? 'A+' : ($pct >= 70 ? 'A' : ($pct >= 55 ? 'B' : ($passed ? 'C' : 'F'))),
-                    'result_status'  => $passed ? 'passed' : 'failed',
-                    'evaluated_by'   => $user->id,
+                    'centre_id'            => $centre->id,
+                    'course_id'            => $exam->course_id,
+                    'total_marks_obtained' => $score,
+                    'total_max_marks'      => $maxMarks,
+                    'percentage'           => $pct,
+                    'grade'                => $pct >= 85 ? 'A+' : ($pct >= 70 ? 'A' : ($pct >= 55 ? 'B' : ($passed ? 'C' : 'F'))),
+                    'result_status'        => $passed ? 'passed' : 'failed',
+                    'approved_by'          => $user->id,
+                    'approved_at'          => now(),
                 ]
             );
         }

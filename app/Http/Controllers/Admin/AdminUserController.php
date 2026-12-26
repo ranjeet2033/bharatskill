@@ -88,7 +88,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'name'       => ['required', 'string', 'max:191'],
             'email'      => ['required', 'string', 'email', 'max:191', 'unique:users,email'],
-            'mobile'     => ['nullable', 'string', 'max:20'],
+            'mobile'     => ['nullable', 'string', 'max:20', 'unique:users,mobile'],
             'password'   => ['required', 'string', 'min:8', 'confirmed'],
             'role'       => ['required', 'string', Rule::in(['super_admin', 'admin', 'franchise_owner', 'centre', 'staff', 'exam_controller', 'support', 'student'])],
             'centre_id'  => ['nullable', 'exists:centres,id'],
@@ -175,7 +175,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'name'       => ['required', 'string', 'max:191'],
             'email'      => ['required', 'string', 'email', 'max:191', Rule::unique('users', 'email')->ignore($user->id)],
-            'mobile'     => ['nullable', 'string', 'max:20'],
+            'mobile'     => ['nullable', 'string', 'max:20', Rule::unique('users', 'mobile')->ignore($user->id)],
             'password'   => ['nullable', 'string', 'min:8', 'confirmed'],
             'role'       => ['required', 'string', Rule::in(['super_admin', 'admin', 'franchise_owner', 'centre', 'staff', 'exam_controller', 'support', 'student'])],
             'centre_id'  => ['nullable', 'exists:centres,id'],

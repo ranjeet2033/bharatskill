@@ -7,8 +7,7 @@
     <title>@yield('title', 'Academy Portal - ' . ($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'))</title>
 
     <!-- Browser Favicon & Touch Icons -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/bsn-logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/bsn-logo.png') }}">
+    @include('partials.favicon')
 
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1440,6 +1439,10 @@
                 <a class="nav-link {{ request()->routeIs('centre.downloads.index') ? 'active' : '' }}" href="{{ route('centre.downloads.index') }}">
                     <i class="fa-solid fa-cloud-arrow-down"></i>
                     <span>Study Materials</span>
+                </a>
+                <a class="nav-link" href="{{ route('study.pdf-library.index') }}" target="_blank">
+                    <i class="fa-solid fa-file-pdf text-warning"></i>
+                    <span>PDF Library (Drive)</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('centre.downloads.student-certificates*') ? 'active' : '' }}" href="{{ route('centre.downloads.student-certificates') }}">
                     <i class="fa-solid fa-graduation-cap"></i>

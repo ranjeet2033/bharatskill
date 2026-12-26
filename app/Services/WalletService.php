@@ -18,8 +18,30 @@ class WalletService
     /**
      * Get configured franchise admission fee deduction per student (Default ₹200).
      */
-    public static function getRequiredAdmissionFee(): float
+    /**
+     * Resolve required franchise wallet deduction fee using 3-level priority:
+     * 1. Specific Franchise + Course override (franchise_course_fees)
+     * 2. Course-wise default fee (courses.franchise_registration_fee)
+     * 3. Global fallback setting (franchise_admission_commission, default ₹200)
+     */
+    public static function getRequiredAdmissionFee(?int $centreId = null, ?int $courseId = null): float
     {
+        if ($centreId && $courseId) {
+            $override = \App\Models\FranchiseCourseFee::where('centre_id', $centreId)
+                ->where('course_id', $courseId)
+                ->value('admission_fee');
+            if ($override !== null) {
+                return (float) $override;
+            }
+        }
+
+        if ($courseId) {
+            $courseFee = \App\Models\Course::where('id', $courseId)->value('franchise_registration_fee');
+            if ($courseFee !== null) {
+                return (float) $courseFee;
+            }
+        }
+
         return (float) Setting::get('franchise_admission_commission', 200.00);
     }
 
@@ -82,8 +104,8 @@ class WalletService
                 return false;
             }
 
-            // Configurable admission deduction from Admin Panel (Default ₹200)
-            $feeAmount = self::getRequiredAdmissionFee();
+            // 3-level priority admission deduction: Franchise+Course > Course Default > Global Default
+            $feeAmount = self::getRequiredAdmissionFee($freshAdmission->centre_id, $freshAdmission->course_id);
             if ($feeAmount <= 0) {
                 return false;
             }

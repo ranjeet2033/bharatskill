@@ -6,10 +6,15 @@
 <!-- Header & Navigation -->
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
     <div>
+        @php $isAdminUser = auth()->user()?->isAdmin(); @endphp
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb dce-breadcrumb mb-1">
-                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.students.index') }}" class="text-decoration-none">Students</a></li>
+                <li class="breadcrumb-item"><a href="{{ $isAdminUser ? route('admin.dashboard') : route('exam-controller.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+                @if($isAdminUser)
+                    <li class="breadcrumb-item"><a href="{{ route('admin.students.index') }}" class="text-decoration-none">Students</a></li>
+                @else
+                    <li class="breadcrumb-item"><a href="{{ route('admin.exams.results') }}" class="text-decoration-none">Results</a></li>
+                @endif
                 <li class="breadcrumb-item active" aria-current="page">{{ $student->roll_no }}</li>
             </ol>
         </nav>
@@ -20,14 +25,16 @@
         <a href="{{ route('admin.students.id-card', $student->id) }}" target="_blank" class="btn btn-primary btn-sm px-3 shadow-sm">
             <i class="fa-solid fa-id-card me-1"></i> Print ID Card
         </a>
-        <a href="{{ route('admin.students.edit', $student->id) }}" class="btn btn-outline-primary btn-sm px-3 shadow-sm">
-            <i class="fa-solid fa-pen me-1"></i> Edit Profile
-        </a>
+        @if($isAdminUser)
+            <a href="{{ route('admin.students.edit', $student->id) }}" class="btn btn-outline-primary btn-sm px-3 shadow-sm">
+                <i class="fa-solid fa-pen me-1"></i> Edit Profile
+            </a>
+        @endif
         <button onclick="window.print()" class="btn btn-outline-secondary btn-sm px-3 shadow-sm">
             <i class="fa-solid fa-print me-1"></i> Print Record
         </button>
-        <a href="{{ route('admin.students.index') }}" class="btn btn-light btn-sm px-3 shadow-sm border">
-            <i class="fa-solid fa-arrow-left me-1"></i> Back to Roster
+        <a href="{{ $isAdminUser ? route('admin.students.index') : route('admin.exams.results') }}" class="btn btn-light btn-sm px-3 shadow-sm border">
+            <i class="fa-solid fa-arrow-left me-1"></i> {{ $isAdminUser ? 'Back to Roster' : 'Back to Results' }}
         </a>
     </div>
 </div>
@@ -140,6 +147,9 @@
         </div>
     </div>
 </div>
+
+<!-- Mandatory 90% Mock Test Completion & Score Progress -->
+@include('partials.student_mock_test_progress', ['progress' => $mockTestProgress ?? []])
 
 <!-- Details Tab System -->
 <ul class="nav nav-tabs dce-tabs mb-3" id="studentTab" role="tablist">
@@ -290,9 +300,11 @@
                 <h6 class="fw-bold mb-0 text-dark">
                     <i class="fa-solid fa-graduation-cap text-primary me-2"></i>Course Enrollments & Admission History ({{ $student->admissions->count() }})
                 </h6>
-                <button type="button" class="btn btn-sm btn-primary rounded-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#adminAddCourseModal">
-                    <i class="fa-solid fa-plus-circle me-1"></i> Enroll Additional Course
-                </button>
+                @if($isAdminUser)
+                    <button type="button" class="btn btn-sm btn-primary rounded-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#adminAddCourseModal">
+                        <i class="fa-solid fa-plus-circle me-1"></i> Enroll Additional Course
+                    </button>
+                @endif
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -330,9 +342,11 @@
                                 </td>
                                 <td>
                                     <div class="fw-semibold text-dark">{{ $adm->admission_date ? \Carbon\Carbon::parse($adm->admission_date)->format('d M Y') : '—' }}</div>
-                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary small" data-bs-toggle="modal" data-bs-target="#adminEditAdmDateModal{{ $adm->id }}" title="Change Admission Date">
-                                        <i class="fa-solid fa-pen-to-square me-1"></i>Change Date
-                                    </button>
+                                    @if($isAdminUser)
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary small" data-bs-toggle="modal" data-bs-target="#adminEditAdmDateModal{{ $adm->id }}" title="Change Admission Date">
+                                            <i class="fa-solid fa-pen-to-square me-1"></i>Change Date
+                                        </button>
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="small fw-bold text-dark">Agreed: ₹{{ number_format($adm->net_fee, 2) }}</div>
@@ -363,16 +377,18 @@
                                                     <i class="fa-solid fa-file-invoice text-dark me-2"></i> Print Admission Form
                                                 </a>
                                             </li>
-                                            <li>
-                                                <a class="dropdown-item py-1.5" href="{{ route('admin.admissions.edit', $adm->id) }}">
-                                                    <i class="fa-solid fa-pen text-info me-2"></i> Edit Admission Details
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <button type="button" class="dropdown-item py-1.5 text-warning-emphasis" data-bs-toggle="modal" data-bs-target="#adminEditAdmDateModal{{ $adm->id }}">
-                                                    <i class="fa-solid fa-calendar-day me-2"></i> Change Admission Date
-                                                </button>
-                                            </li>
+                                            @if($isAdminUser)
+                                                <li>
+                                                    <a class="dropdown-item py-1.5" href="{{ route('admin.admissions.edit', $adm->id) }}">
+                                                        <i class="fa-solid fa-pen text-info me-2"></i> Edit Admission Details
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item py-1.5 text-warning-emphasis" data-bs-toggle="modal" data-bs-target="#adminEditAdmDateModal{{ $adm->id }}">
+                                                        <i class="fa-solid fa-calendar-day me-2"></i> Change Admission Date
+                                                    </button>
+                                                </li>
+                                            @endif
                                         </ul>
                                     </div>
                                 </td>

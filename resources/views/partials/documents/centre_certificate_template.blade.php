@@ -8,14 +8,17 @@
     $officialEmail = $instituteSettings['official_email'] ?? 'info@bharatskillnova.com';
     $websiteUrl = $instituteSettings['website'] ?? 'www.bharatskillnova.com';
 
-    $techEraLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
+    $bsnLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
     $centreLogo = $centre->centre_logo_url ?? null;
-    $_sealSetting = \App\Models\Setting::get('institute_seal');
-    $_sigSetting = \App\Models\Setting::get('authorized_signature');
-    $_examSigSetting = \App\Models\Setting::get('exam_controller_signature');
-    $masterSeal = !empty($_sealSetting) ? asset('storage/' . $_sealSetting) : asset('images/bsn-logo.png');
-    $masterSignature = !empty($_sigSetting) ? asset('storage/' . $_sigSetting) : asset('images/deepak-kumar-signature.png');
-    $examControllerSignature = !empty($_examSigSetting) ? asset('storage/' . $_examSigSetting) : asset('images/exam-controller-signature.png');
+    $masterSeal = $instituteSettings['seal_url'] ?? asset('images/bsn-logo.png');
+
+    $upperAdminSignature = $instituteSettings['upper_admin_signature_url'] ?? asset('images/exam-controller-signature.png');
+    $upperAdminPosition = $instituteSettings['upper_admin_position'] ?? 'Controller of Examinations';
+
+    $headOfficeSignature = $instituteSettings['head_office_signature_url'] ?? asset('images/deepak-kumar-signature.png');
+    $headOfficePosition = $instituteSettings['head_office_position'] ?? ($instituteSettings['head_office_signatory_name'] ?? 'Authorised Signatory');
+
+    $hoStaffLogo = $instituteSettings['head_office_staff_logo_url'] ?? null;
 
     $verifyUrl = route('franchise.search', ['centre_code' => $centre->centre_code]);
     $qrSvg = \App\Services\QrCodeService::generateSvg($verifyUrl, 120);
@@ -32,9 +35,9 @@
 @endphp
 
 <div class="ccert-outer-sheet">
-    <div class="ccert-gold-frame">
+    <div class="ccert-brand-frame">
         <div class="ccert-inner-frame">
-            <!-- CORNER ORNAMENTS -->
+            <!-- BRAND CORNER ORNAMENTS -->
             <div class="ccert-corner ccert-corner-tl"></div>
             <div class="ccert-corner ccert-corner-tr"></div>
             <div class="ccert-corner ccert-corner-bl"></div>
@@ -46,38 +49,42 @@
             <div class="ccert-content">
                 <!-- 1. HEADER SECTION -->
                 <div class="ccert-header-layout">
-                    <!-- Left: Bharat SkillNova Transparent Logo -->
+                    <!-- Left: Official Bharat SkillNova Logo -->
                     <div class="ccert-logo-box">
-                        <img src="{{ $techEraLogo }}"
+                        <img src="{{ $bsnLogo }}"
                              alt="{{ $instName }}"
                              class="ccert-main-logo"
                              onerror="this.onerror=null;this.src='{{ asset('images/bsn-logo.png') }}';">
                     </div>
 
-                    <!-- Center: Institute Legal & Brand Info -->
+                    <!-- Center: Bharat SkillNova Brand Identity -->
                     <div class="ccert-brand-box">
                         <div class="ccert-brand-title-row">
-                            <h1 class="ccert-title-inst">{{ $instName }}</h1>
-                            <span class="ccert-tagline-script">Learn &amp; Grow</span>
+                            <h1 class="ccert-title-inst">
+                                <span class="bsn-navy">BHARAT</span>
+                                <span class="bsn-orange">SKILL</span><span class="bsn-green">NOVA</span>
+                            </h1>
                         </div>
+                        <div class="ccert-brand-sub-tagline">Learn &bull; Skill &bull; Grow &bull; Excel</div>
 
                         <div class="ccert-legal-text">
-                            <div class="fw-bold">Run under: {{ $parentFoundation }}</div>
+                            <div class="fw-bold">{{ $parentFoundation }}</div>
                             <div class="ccert-cin-line">
                                 <strong>CIN :- {{ $cinNumber }}</strong> &nbsp;&bull;&nbsp;
-                                
+                                <span>Empowering India Through Skill Education</span>
                             </div>
                         </div>
 
                         <div class="ccert-auth-badge">
-                            <i class="fa-solid fa-shield-halved me-1 text-warning"></i>
                             NATIONAL FRANCHISE ACCREDITATION BOARD
                         </div>
                     </div>
 
-                    <!-- Right: Centre Logo (or Centre Code Seal Box) -->
+                    <!-- Right: Centre Logo / H.O. Staff Logo / Centre Code -->
                     <div class="ccert-right-box">
-                        @if(!empty($centreLogo))
+                        @if(!empty($hoStaffLogo))
+                            <img src="{{ $hoStaffLogo }}" alt="Head Office Staff Logo" class="ccert-centre-logo me-1">
+                        @elseif(!empty($centreLogo))
                             <img src="{{ $centreLogo }}" alt="{{ $centre->centre_name }}" class="ccert-centre-logo">
                         @else
                             <div class="ccert-code-badge">
@@ -102,14 +109,14 @@
                     <div class="ccert-centre-name">{{ strtoupper($centre->centre_name) }}</div>
 
                     <p class="ccert-prose">
-                        Under the Directorship of <strong class="text-primary">{{ strtoupper($centre->director_name) }}</strong>, located at <strong>{{ $fullLocation ?: 'Authorized Campus' }}</strong>, having fulfilled the prescribed standards of computer laboratory infrastructure, qualified faculty, and institutional ethics, is hereby formally accredited and recognized as an <strong class="text-dark">Authorized Study Centre (ASC)</strong> to conduct approved Computer Software, Hardware, Accounting &amp; Vocational Courses.
+                        Under the Directorship of <strong class="bsn-navy">{{ strtoupper($centre->director_name) }}</strong>, located at <strong>{{ $fullLocation ?: 'Authorized Campus' }}</strong>, having fulfilled the prescribed standards of computer laboratory infrastructure, qualified faculty, and institutional ethics, is hereby formally accredited and recognized as an <strong class="bsn-green">Authorized Study Centre (ASC)</strong> to conduct approved Computer Software, Hardware, Accounting &amp; Vocational Courses.
                     </p>
 
                     <!-- 4. META GRID -->
                     <div class="ccert-meta-grid">
                         <div class="ccert-meta-card">
                             <span class="ccert-meta-lbl">Affiliation Code</span>
-                            <span class="ccert-meta-val text-primary font-monospace">{{ $centre->centre_code }}</span>
+                            <span class="ccert-meta-val bsn-navy">{{ $centre->centre_code }}</span>
                         </div>
                         <div class="ccert-meta-card">
                             <span class="ccert-meta-lbl">Grant Date</span>
@@ -135,7 +142,7 @@
                             <div class="ccert-qr-caption">Scan to Verify</div>
                         </div>
 
-                        <!-- Transparent Mohar -->
+                        <!-- Official Seal / Mohar -->
                         <div class="ccert-verified-cell">
                             <div class="ccert-seal-wrap">
                                 <img src="{{ $masterSeal }}" alt="Bharat SkillNova Official Mohar" class="ccert-verified-seal-img">
@@ -144,15 +151,15 @@
                             <div class="ccert-sign-org">H.O. SEAL</div>
                         </div>
 
-                        <!-- Center: 8 Accreditation Badges & Corporate Contact -->
+                        <!-- Center: Accreditation Badges & Corporate Contact -->
                         <div class="ccert-accreditation-cell">
                             @include('partials.documents.accreditation_badges', [
-                                'height' => '27px',
-                                'gap' => '10px',
+                                'height' => '26px',
+                                'gap' => '8px',
                                 'class' => 'mb-1',
                             ])
                             <div class="ccert-corporate-address">
-                                Regional Office : {{ $regOffice }}
+                                Head Office : {{ $regOffice }}
                             </div>
                             <div class="ccert-contact-strip">
                                 <span><i class="fa-solid fa-globe me-1"></i> {{ $websiteUrl }}</span>
@@ -161,23 +168,23 @@
                             </div>
                         </div>
 
-                        <!-- Director of Affiliations -->
+                        <!-- Upper Admin Signature -->
                         <div class="ccert-signature-cell">
                             <div class="ccert-sig-box">
-                                <img src="{{ $examControllerSignature }}" alt="Director of Affiliations Sign" class="ccert-sig-img">
+                                <img src="{{ $upperAdminSignature }}" alt="{{ $upperAdminPosition }}" class="ccert-sig-img">
                             </div>
                             <div class="ccert-sign-rule"></div>
-                            <div class="ccert-sign-label">Director of Affiliations</div>
+                            <div class="ccert-sign-label">{{ $upperAdminPosition }}</div>
                             <div class="ccert-sign-org">CENTRAL BOARD</div>
                         </div>
 
-                        <!-- Authorized Signatory (CMD) -->
+                        <!-- Head Office Signature -->
                         <div class="ccert-signature-cell">
                             <div class="ccert-sig-box">
-                                <img src="{{ $masterSignature }}" alt="Authorised Signatory" class="ccert-sig-img">
+                                <img src="{{ $headOfficeSignature }}" alt="{{ $headOfficePosition }}" class="ccert-sig-img">
                             </div>
                             <div class="ccert-sign-rule"></div>
-                            <div class="ccert-sign-label">Authorised Signatory</div>
+                            <div class="ccert-sign-label">{{ $headOfficePosition }}</div>
                             <div class="ccert-sign-org">{{ $instName }}</div>
                         </div>
                     </div>
@@ -188,7 +195,11 @@
 </div>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap');
+
+.bsn-navy { color: #0B3D91 !important; }
+.bsn-orange { color: #FF8A00 !important; }
+.bsn-green { color: #0F9D58 !important; }
 
 .ccert-outer-sheet {
     width: 297mm;
@@ -197,8 +208,8 @@
     margin: 0 auto;
     background: #ffffff;
     padding: 4mm;
-    box-shadow: 0 12px 38px rgba(15, 36, 71, 0.16);
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-shadow: 0 12px 36px rgba(11, 61, 145, 0.14);
+    font-family: 'Inter', sans-serif;
     color: #0f172a;
     display: flex;
     flex-direction: column;
@@ -207,10 +218,10 @@
     print-color-adjust: exact !important;
 }
 
-.ccert-gold-frame {
-    border: 4.5px solid #b48528;
+.ccert-brand-frame {
+    border: 4px solid #0B3D91;
     padding: 3px;
-    background: linear-gradient(135deg, #fffcf5 0%, #ffffff 50%, #fffdf7 100%);
+    background: #ffffff;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -218,29 +229,40 @@
 }
 
 .ccert-inner-frame {
-    border: 2px solid #0f2447;
-    padding: 16px 26px 14px 26px;
+    border: 2px solid #FF8A00;
+    padding: 16px 24px 14px 24px;
     position: relative;
     overflow: hidden;
     flex: 1;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    background: #ffffff;
 }
 
 .ccert-corner {
     position: absolute;
-    width: 30px;
-    height: 30px;
-    border-color: #b48528;
-    border-style: solid;
+    width: 28px;
+    height: 28px;
+    border: 4px solid #0B3D91;
     z-index: 3;
     pointer-events: none;
 }
-.ccert-corner-tl { top: 5px; left: 5px; border-width: 3.5px 0 0 3.5px; }
-.ccert-corner-tr { top: 5px; right: 5px; border-width: 3.5px 3.5px 0 0; }
-.ccert-corner-bl { bottom: 5px; left: 5px; border-width: 0 0 3.5px 3.5px; }
-.ccert-corner-br { bottom: 5px; right: 5px; border-width: 0 3.5px 3.5px 0; }
+.ccert-corner::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #0F9D58;
+}
+.ccert-corner-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+.ccert-corner-tl::after { top: 3px; left: 3px; border-right: none; border-bottom: none; }
+.ccert-corner-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+.ccert-corner-tr::after { top: 3px; right: 3px; border-left: none; border-bottom: none; }
+.ccert-corner-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+.ccert-corner-bl::after { bottom: 3px; left: 3px; border-right: none; border-top: none; }
+.ccert-corner-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+.ccert-corner-br::after { bottom: 3px; right: 3px; border-left: none; border-top: none; }
 
 .ccert-content {
     position: relative;
@@ -266,10 +288,9 @@
     align-items: center;
     justify-content: center;
 }
-
 .ccert-main-logo {
-    max-width: 116px;
-    max-height: 88px;
+    max-width: 118px;
+    max-height: 86px;
     object-fit: contain;
 }
 
@@ -277,56 +298,43 @@
     flex-grow: 1;
     text-align: center;
 }
-
-.ccert-brand-title-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
 .ccert-title-inst {
-    font-family: 'Cinzel', serif;
-    font-size: 2.05rem;
-    font-weight: 900;
-    color: #0f2447;
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
     margin: 0;
-    letter-spacing: 0.9px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
     line-height: 1.05;
 }
-
-.ccert-tagline-script {
-    font-family: 'Great Vibes', cursive;
-    font-size: 1.65rem;
-    color: #b48528;
-    font-weight: 600;
-}
-
-.ccert-legal-text {
+.ccert-brand-sub-tagline {
+    font-family: 'Poppins', sans-serif;
     font-size: 0.78rem;
+    font-weight: 600;
+    color: #0B3D91;
+    letter-spacing: 1px;
+    margin-top: 2px;
+}
+.ccert-legal-text {
+    font-size: 0.74rem;
     color: #334155;
-    margin-top: 3px;
-    line-height: 1.35;
+    margin-top: 2px;
+    line-height: 1.3;
 }
-
-.ccert-cin-line {
-    font-size: 0.80rem;
-    color: #0f172a;
-}
+.ccert-cin-line { font-size: 0.74rem; color: #0f172a; }
 
 .ccert-auth-badge {
     display: inline-block;
     margin-top: 5px;
-    padding: 3.5px 18px;
-    background: linear-gradient(90deg, #0f2447 0%, #1e3a8a 50%, #0f2447 100%);
+    padding: 4px 18px;
+    background: #0B3D91;
     color: #ffffff;
+    font-family: 'Poppins', sans-serif;
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 1.1px;
-    border-radius: 3px;
-    border: 1px solid #d4af37;
+    border-radius: 4px;
+    border-bottom: 2px solid #FF8A00;
     text-transform: uppercase;
 }
 
@@ -337,16 +345,15 @@
     align-items: center;
     justify-content: center;
 }
-
 .ccert-centre-logo {
     max-width: 108px;
-    max-height: 84px;
+    max-height: 82px;
     object-fit: contain;
 }
-
 .ccert-code-badge {
-    border: 1.5px solid #b48528;
-    background: #fffbeb;
+    border: 1.5px solid #0B3D91;
+    border-top: 3px solid #FF8A00;
+    background: #f8fafc;
     border-radius: 6px;
     padding: 6px 10px;
     text-align: center;
@@ -354,16 +361,16 @@
 .ccert-code-lbl {
     display: block;
     font-size: 0.56rem;
-    font-weight: 800;
-    color: #92400e;
+    font-weight: 700;
+    color: #0B3D91;
     letter-spacing: 0.6px;
 }
 .ccert-code-val {
     display: block;
+    font-family: 'Poppins', sans-serif;
     font-size: 0.85rem;
-    font-weight: 900;
-    color: #0f2447;
-    font-family: monospace;
+    font-weight: 800;
+    color: #0f172a;
 }
 
 .ccert-title-wrap {
@@ -373,19 +380,17 @@
     gap: 12px;
     margin: 4px 0 8px 0;
 }
-
 .ccert-title-divider {
     flex-grow: 1;
     height: 2px;
-    background: linear-gradient(90deg, transparent, #b48528, transparent);
+    background: linear-gradient(90deg, transparent, #FF8A00, #0F9D58, transparent);
 }
-
 .ccert-award-title {
-    font-family: 'Cinzel', serif;
-    font-size: 1.45rem;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.38rem;
     font-weight: 800;
-    color: #92400e;
-    letter-spacing: 1.8px;
+    color: #0B3D91;
+    letter-spacing: 1.4px;
     margin: 0;
     text-transform: uppercase;
     white-space: nowrap;
@@ -395,29 +400,26 @@
     text-align: center;
     padding: 0 22px;
 }
-
 .ccert-lead {
-    font-size: 0.98rem;
-    color: #475569;
+    font-size: 0.96rem;
+    color: #334155;
     font-weight: 500;
     margin-bottom: 6px;
 }
-
 .ccert-centre-name {
-    font-family: 'Cinzel', serif;
-    font-size: 1.85rem;
-    font-weight: 900;
-    color: #0f2447;
-    border-bottom: 2.5px solid #b48528;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0B3D91;
+    border-bottom: 2.5px solid #FF8A00;
     display: inline-block;
     padding: 0 22px 4px 22px;
     margin-bottom: 10px;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.5px;
 }
-
 .ccert-prose {
-    font-size: 0.96rem;
-    line-height: 1.65;
+    font-size: 0.94rem;
+    line-height: 1.62;
     color: #1e293b;
     max-width: 920px;
     margin: 0 auto 14px auto;
@@ -430,35 +432,35 @@
     max-width: 920px;
     margin: 0 auto 10px auto;
 }
-
 .ccert-meta-card {
-    background: #fdfbf4;
-    border: 1.5px solid #d4af37;
+    background: #f8fafc;
+    border: 1.5px solid #0B3D91;
+    border-top: 3px solid #0F9D58;
     border-radius: 6px;
     padding: 7px 10px;
     text-align: center;
 }
 .ccert-meta-lbl {
     display: block;
-    font-size: 0.66rem;
-    font-weight: 800;
+    font-size: 0.65rem;
+    font-weight: 700;
     text-transform: uppercase;
-    color: #92400e;
-    letter-spacing: 0.6px;
+    color: #0B3D91;
+    letter-spacing: 0.5px;
 }
 .ccert-meta-val {
     display: block;
-    font-size: 0.92rem;
-    font-weight: 800;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.90rem;
+    font-weight: 700;
     color: #0f172a;
 }
 
 .ccert-footer-wrap {
     margin-top: 8px;
-    border-top: 1px dashed #d4af37;
+    border-top: 1.5px solid #FF8A00;
     padding-top: 8px;
 }
-
 .ccert-bottom-action-grid {
     display: grid;
     grid-template-columns: 88px 94px 1fr 136px 136px;
@@ -471,18 +473,15 @@
     display: inline-block;
     padding: 3px;
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 1.5px solid #0B3D91;
     border-radius: 4px;
     line-height: 0;
 }
-.ccert-qr-box svg {
-    width: 74px;
-    height: 74px;
-}
+.ccert-qr-box svg { width: 74px; height: 74px; }
 .ccert-qr-caption {
     font-size: 0.62rem;
-    font-weight: 800;
-    color: #0f2447;
+    font-weight: 700;
+    color: #0B3D91;
     margin-top: 2px;
     text-transform: uppercase;
 }
@@ -509,7 +508,7 @@
 }
 .ccert-corporate-address {
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #334155;
     margin-top: 3px;
 }
@@ -518,9 +517,9 @@
     justify-content: center;
     gap: 14px;
     flex-wrap: wrap;
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: #0f2447;
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: #0B3D91;
 }
 
 .ccert-signature-cell { text-align: center; }
@@ -538,19 +537,20 @@
     mix-blend-mode: multiply;
 }
 .ccert-sign-rule {
-    border-top: 1.5px solid #0f2447;
+    border-top: 1.5px solid #0B3D91;
     margin: 0 6px;
 }
 .ccert-sign-label {
+    font-family: 'Poppins', sans-serif;
     font-size: 0.72rem;
-    font-weight: 800;
-    color: #0f172a;
+    font-weight: 700;
+    color: #0B3D91;
     margin-top: 2px;
 }
 .ccert-sign-org {
     font-size: 0.60rem;
-    font-weight: 700;
-    color: #64748b;
+    font-weight: 600;
+    color: #475569;
 }
 
 @media screen and (max-width: 991px) {
@@ -559,40 +559,22 @@
         min-height: auto !important;
         padding: 3px !important;
     }
-    .ccert-inner-frame {
-        padding: 12px 10px !important;
-    }
-    .ccert-header-layout {
-        flex-direction: column !important;
-        gap: 6px !important;
-    }
-    .ccert-title-inst {
-        font-size: 1.15rem !important;
-    }
-    .ccert-award-title {
-        font-size: 0.9rem !important;
-        white-space: normal !important;
-        text-align: center !important;
-    }
-    .ccert-centre-name {
-        font-size: 1.1rem !important;
-    }
-    .ccert-meta-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
-    .ccert-bottom-action-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 10px !important;
-    }
-    .ccert-accreditation-cell {
-        grid-column: 1 / -1 !important;
-    }
+    .ccert-inner-frame { padding: 12px 10px !important; }
+    .ccert-header-layout { flex-direction: column !important; gap: 6px !important; }
+    .ccert-title-inst { font-size: 1.15rem !important; }
+    .ccert-award-title { font-size: 0.9rem !important; white-space: normal !important; text-align: center !important; }
+    .ccert-centre-name { font-size: 1.1rem !important; }
+    .ccert-meta-grid { grid-template-columns: 1fr 1fr !important; }
+    .ccert-bottom-action-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+    .ccert-accreditation-cell { grid-column: 1 / -1 !important; }
 }
 
 @media print {
-    @page {
-        size: A4 landscape;
-        margin: 4mm;
+    @page { size: A4 landscape; margin: 0; }
+    *, *::before, *::after {
+        box-sizing: border-box !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     html, body, .container-fluid {
         margin: 0 !important;
@@ -602,33 +584,25 @@
         background: #ffffff !important;
         overflow: visible !important;
     }
-    .no-print, .no-print-bar {
-        display: none !important;
-    }
+    .no-print, .no-print-bar { display: none !important; }
     .ccert-outer-sheet {
         box-shadow: none !important;
         margin: 0 auto !important;
-        padding: 0 !important;
-        width: 289mm !important;
-        max-width: 100% !important;
-        height: 200mm !important;
-        min-height: 200mm !important;
+        padding: 5mm !important;
+        width: 297mm !important;
+        max-width: 297mm !important;
+        height: 209mm !important;
+        min-height: 209mm !important;
+        max-height: 209mm !important;
+        overflow: hidden !important;
         page-break-inside: avoid !important;
         page-break-after: avoid !important;
+        break-inside: avoid !important;
+        break-after: avoid !important;
     }
-    .ccert-gold-frame {
+    .ccert-brand-frame, .ccert-inner-frame {
         height: 100% !important;
         min-height: 100% !important;
-        display: flex !important;
-        flex-direction: column !important;
-    }
-    .ccert-inner-frame {
-        flex: 1 !important;
-        height: 100% !important;
-        min-height: 100% !important;
-        padding: 12px 22px 10px 22px !important;
-        display: flex !important;
-        flex-direction: column !important;
     }
 }
 </style>

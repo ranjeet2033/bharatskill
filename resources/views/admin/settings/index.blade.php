@@ -311,7 +311,10 @@
                             <span class="input-group-text bg-light fw-bold">₹</span>
                             <input type="number" step="1" min="0" name="franchise_admission_commission" id="franchise_admission_commission" class="form-control @error('franchise_admission_commission') is-invalid @enderror" value="{{ old('franchise_admission_commission', $settings['franchise_admission_commission'] ?? '200.00') }}" placeholder="200.00">
                         </div>
-                        <div class="form-text small">Amount automatically debited from Franchise Wallet upon eligible student admission (Default: ₹200).</div>
+                        <div class="form-text small">Global default amount debited from Franchise Wallet upon student admission (Default: ₹200).</div>
+                        <a href="{{ route('admin.franchise-fees.index') }}" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="fa-solid fa-layer-group me-1"></i> Setup Course-wise &amp; Franchise-wise Fees &rarr;
+                        </a>
                         @error('franchise_admission_commission')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

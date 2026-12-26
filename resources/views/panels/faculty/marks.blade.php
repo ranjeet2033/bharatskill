@@ -60,7 +60,7 @@
                         <td class="font-monospace fw-semibold">{{ $stu->roll_no }}</td>
                         <td class="fw-semibold">{{ $stu->full_name }}</td>
                         <td>
-                            <input type="number" step="0.5" min="0" max="{{ $selectedExam->total_marks ?? 100 }}" name="marks[{{ $stu->id }}]" class="form-control form-control-sm" style="max-width: 140px;" value="{{ $res?->marks_obtained }}">
+                            <input type="number" step="0.5" min="0" max="{{ $selectedExam->total_marks ?? 100 }}" name="marks[{{ $stu->id }}]" class="form-control form-control-sm" style="max-width: 140px;" value="{{ $res?->total_marks_obtained }}">
                         </td>
                         <td>
                             @if($res)

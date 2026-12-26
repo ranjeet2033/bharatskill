@@ -104,8 +104,8 @@ class CentreStudentController extends Controller
     {
         $centre = $this->getAuthCentre();
 
-        // 1. Enforce sufficient wallet balance for admission fee deduction
-        $requiredAdmissionFee = WalletService::getRequiredAdmissionFee();
+        // 1. Enforce sufficient wallet balance using 3-level fee priority (Franchise+Course > Course > Global)
+        $requiredAdmissionFee = WalletService::getRequiredAdmissionFee($centre->id, (int) $request->input('course_id'));
         $walletBalance = WalletService::getCentreBalance($centre->id);
 
         if ($requiredAdmissionFee > 0 && $walletBalance < $requiredAdmissionFee) {
@@ -266,12 +266,14 @@ class CentreStudentController extends Controller
 
         $availableCourses = Course::where('status', true)->orderBy('course_name')->get();
         $walletBalance = $centre->wallet ? (float) $centre->wallet->balance : 0.00;
+        $mockTestProgress = \App\Services\StudentMockTestProgressService::getProgress($studentModel);
 
         return view('centre.students.show', [
             'centre'           => $centre,
             'student'          => $studentModel,
             'availableCourses' => $availableCourses,
             'walletBalance'    => $walletBalance,
+            'mockTestProgress' => $mockTestProgress,
         ]);
     }
 
@@ -298,8 +300,8 @@ class CentreStudentController extends Controller
             return back()->with('error', "Student is already actively enrolled in {$course->course_name}.");
         }
 
-        // Deduction check: 200 INR from wallet
-        $admissionFee = WalletService::getRequiredAdmissionFee(); // defaults to 200
+        // Deduction check using 3-level fee priority (Franchise+Course > Course > Global)
+        $admissionFee = WalletService::getRequiredAdmissionFee($centre->id, $course->id);
         $centreWallet = CentreWallet::firstOrCreate(['centre_id' => $centre->id]);
         if ((float) $centreWallet->balance < $admissionFee) {
             return back()->with('error', "Insufficient wallet balance (₹" . number_format($centreWallet->balance, 2) . "). ₹" . number_format($admissionFee, 2) . " is required to enroll into a new course.");
@@ -346,6 +348,7 @@ class CentreStudentController extends Controller
 
     public function updateAdmissionDate(Request $request, $student, $admission)
     {
+        abort(403, 'Changing admission date (backdate) is restricted to Super Admin only.');
         $centre = $this->getAuthCentre();
         $studentModel = $student instanceof Student ? $student : Student::withoutGlobalScope('centre_isolation')->findOrFail($student);
 

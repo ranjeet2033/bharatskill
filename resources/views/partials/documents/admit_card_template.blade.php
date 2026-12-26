@@ -6,11 +6,11 @@
     $franchiseAddr = $cnt?->address ?: trim(collect([$cnt?->city, $cnt?->district?->name, $cnt?->state?->name])->filter()->implode(', '));
     $franchiseLogo = $cnt?->centre_logo_url ?? ($instituteSettings['logo_url'] ?? asset('images/bsn-logo.png'));
     $techEraLogo = $instituteSettings['logo_url'] ?? asset('images/bsn-logo.png');
-    $_sealSetting = \App\Models\Setting::get('institute_seal');
-    $_sigSetting = \App\Models\Setting::get('authorized_signature');
-    $masterSeal = !empty($_sealSetting) ? asset('storage/' . $_sealSetting) : asset('images/bsn-logo.png');
-    $masterSignature = !empty($_sigSetting) ? asset('storage/' . $_sigSetting) : asset('images/deepak-kumar-signature.png');
-    $examControllerSign = asset('images/exam-controller-signature.png');
+    $masterSeal = $instituteSettings['seal_url'] ?? asset('images/bsn-logo.png');
+    $masterSignature = $instituteSettings['head_office_signature_url'] ?? asset('images/deepak-kumar-signature.png');
+    $examControllerSign = $instituteSettings['upper_admin_signature_url'] ?? asset('images/exam-controller-signature.png');
+    $headOfficePosition = $instituteSettings['head_office_position'] ?? 'Authorised Signature';
+    $upperAdminPosition = $instituteSettings['upper_admin_position'] ?? 'Exam Controller';
     $subjectsCount = is_countable($subjects ?? ($exam?->course?->subjects ?? [])) ? count($subjects ?? ($exam?->course?->subjects ?? [])) : 0;
 
     $parentFoundation = 'BHARAT SKILLNOVA DEVELOPMENT MISSION';
@@ -245,16 +245,16 @@
                                 <img src="{{ $cnt?->director_signature_url ?: $examControllerSign }}" alt="Exam Controller Sign" class="adm-card-sign-img adm-card-sig-blend">
                             </div>
                             <div class="adm-card-sign-rule"></div>
-                            <div class="adm-card-sign-lbl">Exam Controller</div>
+                            <div class="adm-card-sign-lbl">{{ $upperAdminPosition }}</div>
                             <div class="adm-card-sign-sub">{{ Str::limit(strtoupper($franchiseName), 22) }}</div>
                         </div>
 
                         <div class="adm-card-sign-cell">
                             <div class="adm-card-sign-img-box">
-                                <img src="{{ $masterSignature }}" alt="Authorised Signature Deepak" class="adm-card-sign-img">
+                                <img src="{{ $masterSignature }}" alt="{{ $headOfficePosition }}" class="adm-card-sign-img">
                             </div>
                             <div class="adm-card-sign-rule"></div>
-                            <div class="adm-card-sign-lbl">Authorised Signature</div>
+                            <div class="adm-card-sign-lbl">{{ $headOfficePosition }}</div>
                             <div class="adm-card-sign-sub">{{ $instName }}</div>
                         </div>
                     </div>
@@ -617,7 +617,12 @@
 @media print {
     @page {
         size: A4 portrait;
-        margin: 4mm;
+        margin: 0;
+    }
+    *, *::before, *::after {
+        box-sizing: border-box !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     .student-header,
     .student-subnav,
@@ -642,14 +647,15 @@
     .adm-card-sheet {
         box-shadow: none !important;
         margin: 0 auto !important;
-        padding: 0 !important;
-        width: 202mm !important;
-        max-width: 100% !important;
-        height: 288mm !important;
-        min-height: 288mm !important;
-        max-height: 289mm !important;
+        padding: 5mm !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        height: 296mm !important;
+        min-height: 296mm !important;
+        max-height: 296mm !important;
         overflow: hidden !important;
         page-break-inside: avoid !important;
+        break-inside: avoid !important;
     }
     .adm-card-gold-frame {
         height: 100% !important;
