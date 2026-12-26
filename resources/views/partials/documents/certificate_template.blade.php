@@ -141,8 +141,15 @@
                     </div>
 
                     <div class="cert-ribbon-col">
+                        <div class="cert-ribbon-eyebrow">
+                            <span class="cert-eyebrow-line"></span>
+                            <span>OF COURSE COMPLETION</span>
+                            <span class="cert-eyebrow-line"></span>
+                        </div>
                         <div class="cert-badge-ribbon">
-                            CERTIFICATE
+                            <i class="fa-solid fa-award cert-ribbon-icon"></i>
+                            <span>CERTIFICATE</span>
+                            <i class="fa-solid fa-award cert-ribbon-icon"></i>
                         </div>
                     </div>
 
@@ -308,10 +315,10 @@
     width: 100%;
     flex: 1;
     border: 2px solid #FF8A00;
-    padding: 14px 22px 12px 22px;
+    padding: 18px 28px 14px 28px;
     box-sizing: border-box;
     position: relative;
-    background: #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -322,26 +329,26 @@
 /* BRAND CORNER ORNAMENTS (#0B3D91 + #0F9D58) */
 .cert-corner {
     position: absolute;
-    width: 28px;
-    height: 28px;
-    border: 4px solid #0B3D91;
+    width: 24px;
+    height: 24px;
+    border: 3.5px solid #0B3D91;
     z-index: 3;
     pointer-events: none;
 }
 .cert-corner::after {
     content: '';
     position: absolute;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     border: 2px solid #0F9D58;
 }
-.corner-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+.corner-tl { top: 6px; left: 6px; border-right: none; border-bottom: none; }
 .corner-tl::after { top: 3px; left: 3px; border-right: none; border-bottom: none; }
-.corner-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+.corner-tr { top: 6px; right: 6px; border-left: none; border-bottom: none; }
 .corner-tr::after { top: 3px; right: 3px; border-left: none; border-bottom: none; }
-.corner-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+.corner-bl { bottom: 6px; left: 6px; border-right: none; border-top: none; }
 .corner-bl::after { bottom: 3px; left: 3px; border-right: none; border-top: none; }
-.corner-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+.corner-br { bottom: 6px; right: 6px; border-left: none; border-top: none; }
 .corner-br::after { bottom: 3px; right: 3px; border-left: none; border-top: none; }
 
 .cert-watermark-bg {
@@ -372,14 +379,16 @@
 /* 1. HEADER */
 .cert-header-grid {
     display: grid;
-    grid-template-columns: 120px 1fr 120px;
+    grid-template-columns: 155px 1fr 155px;
     align-items: center;
     gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid #e2e8f0;
 }
 .cert-logo-box { text-align: left; }
 .cert-bsn-logo {
-    max-height: 84px;
-    max-width: 118px;
+    max-height: 92px;
+    max-width: 150px;
     object-fit: contain;
 }
 .cert-brand-box {
@@ -428,14 +437,16 @@
     text-transform: uppercase;
 }
 
-.cert-photo-box { text-align: right; }
+.cert-photo-box { text-align: right; padding-right: 6px; }
 .cert-student-photo-frame {
     display: inline-block;
-    width: 100px;
-    height: 124px;
-    border: 2px solid #0B3D91;
+    width: 96px;
+    height: 118px;
+    border: 2.5px solid #0B3D91;
+    border-radius: 4px;
     padding: 2px;
     background: #ffffff;
+    box-shadow: 0 3px 10px rgba(11, 61, 145, 0.12);
 }
 .cert-student-photo-img {
     width: 100%;
@@ -468,19 +479,58 @@
 .cert-meta-sep { width: 10px; font-weight: 700; color: #0B3D91; }
 .cert-meta-val { font-family: 'Poppins', sans-serif; font-weight: 700; color: #0f172a; }
 
-.cert-ribbon-col { text-align: center; }
-.cert-badge-ribbon {
+.cert-ribbon-col {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.cert-ribbon-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: #0F9D58;
+    text-transform: uppercase;
+}
+.cert-eyebrow-line {
     display: inline-block;
-    background: #0B3D91;
+    width: 28px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #FF8A00);
+}
+.cert-eyebrow-line:last-child {
+    background: linear-gradient(90deg, #FF8A00, transparent);
+}
+.cert-badge-ribbon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #082a63 0%, #0B3D91 50%, #082a63 100%);
     color: #ffffff;
     font-family: 'Poppins', sans-serif;
-    font-size: 1.45rem;
+    font-size: 1.48rem;
     font-weight: 800;
-    letter-spacing: 4px;
-    padding: 5px 40px;
-    border-radius: 6px;
+    letter-spacing: 6px;
+    padding: 7px 34px;
+    border-radius: 50px;
     border: 2px solid #FF8A00;
+    outline: 2px solid #0B3D91;
+    outline-offset: 2px;
+    box-shadow: 0 5px 14px rgba(11, 61, 145, 0.22);
     text-transform: uppercase;
+}
+.cert-ribbon-icon {
+    color: #FF8A00;
+    font-size: 1.15rem;
+    letter-spacing: 0;
 }
 .cert-serial-spacer { text-align: right; }
 .cert-ho-staff-logo {
@@ -491,12 +541,12 @@
 
 /* 3. MAIN STATEMENT */
 .cert-body-statement {
-    padding: 4px 6px;
+    padding: 6px 10px;
     text-align: left;
 }
 .cert-statement-row {
     font-size: 1rem;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -511,14 +561,15 @@
 .cert-fill-student, .cert-fill-father, .cert-fill-course {
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
-    font-size: 1.08rem;
+    font-size: 1.1rem;
     color: #0B3D91;
-    letter-spacing: 0.3px;
-    border-bottom: 1.5px solid #0F9D58;
-    padding-bottom: 1px;
+    letter-spacing: 0.4px;
+    border-bottom: 2px solid #0F9D58;
+    padding: 0 6px 1px 4px;
 }
 .cert-fill-student {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
+    font-weight: 800;
 }
 .cert-fill-course {
     color: #0B3D91;
@@ -528,9 +579,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     font-size: 0.92rem;
-    margin-top: 6px;
-    margin-bottom: 4px;
-    padding: 4px 0;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 8px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0B3D91;
+    border-right: 4px solid #0F9D58;
+    border-radius: 6px;
 }
 .cert-grid-lbl {
     font-weight: 600;
