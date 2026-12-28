@@ -384,7 +384,22 @@ class AdminCmsController extends Controller
     {
         $settings = Setting::all()->pluck('value', 'key')->toArray();
 
-        return view('admin.cms.content', compact('settings'));
+        $defaultMembers = [
+            ['name' => 'Er. Rajesh Kumar',   'role' => 'Managing Director',           'bio' => 'Senior IT Consultant & Pioneer of grassroots vocational education networks in North India.', 'color' => 'primary', 'icon' => 'fa-user-tie'],
+            ['name' => 'Dr. S. K. Pathak',   'role' => 'Director - Academic Affairs', 'bio' => 'Former University Dean overseeing standardized curriculum, examinations, and board grading.', 'color' => 'info', 'icon' => 'fa-user-doctor'],
+            ['name' => 'Smt. Vandana Singh', 'role' => 'Head - Franchise Relations',  'bio' => 'Directing affiliate onboarding, compliance auditing, and centre growth enablement.', 'color' => 'success', 'icon' => 'fa-user-gear'],
+            ['name' => 'Sri Amit Verma',     'role' => 'Controller of Examinations',  'bio' => 'Overseeing national digital examination schedules, marks approvals, and anti-counterfeit QR security.', 'color' => 'warning', 'icon' => 'fa-user-shield'],
+        ];
+
+        $members = $defaultMembers;
+        if (!empty($settings['corporate_members'])) {
+            $decoded = json_decode($settings['corporate_members'], true);
+            if (is_array($decoded) && count($decoded) > 0) {
+                $members = $decoded;
+            }
+        }
+
+        return view('admin.cms.content', compact('settings', 'members'));
     }
 
     public function updateContent(Request $request)
@@ -392,6 +407,7 @@ class AdminCmsController extends Controller
         $validated = $request->validate([
             'site_helpline'           => 'nullable|string|max:50',
             'site_whatsapp'           => 'nullable|string|max:50',
+            'whatsapp_hello_message'  => 'nullable|string|max:255',
             'site_email'              => 'nullable|email|max:100',
             'site_address'            => 'nullable|string',
             'site_office_hours'       => 'nullable|string|max:100',
@@ -406,8 +422,18 @@ class AdminCmsController extends Controller
             'social_facebook'         => 'nullable|url|max:191',
             'social_instagram'        => 'nullable|url|max:191',
             'social_youtube'          => 'nullable|url|max:191',
+            'social_linkedin'         => 'nullable|url|max:191',
             'social_twitter'          => 'nullable|url|max:191',
+            'members'                 => 'nullable|array',
+            'members.*.name'          => 'nullable|string|max:120',
+            'members.*.role'          => 'nullable|string|max:120',
+            'members.*.bio'           => 'nullable|string|max:400',
+            'members.*.color'         => 'nullable|in:primary,info,success,warning,danger,dark',
+            'members.*.icon'          => 'nullable|in:fa-user-tie,fa-user-doctor,fa-user-gear,fa-user-shield,fa-user-graduate,fa-chalkboard-user,fa-briefcase,fa-user',
         ]);
+
+        $membersInput = $validated['members'] ?? null;
+        unset($validated['members']);
 
         foreach ($validated as $key => $val) {
             Setting::updateOrCreate(
@@ -416,8 +442,42 @@ class AdminCmsController extends Controller
             );
         }
 
+        if (!empty($validated['site_whatsapp'])) {
+            Setting::updateOrCreate(['key' => 'whatsapp_number'], ['value' => $validated['site_whatsapp'], 'group' => 'contact']);
+        }
+        if (!empty($validated['site_helpline'])) {
+            Setting::updateOrCreate(['key' => 'contact_phone'], ['value' => $validated['site_helpline'], 'group' => 'contact']);
+        }
+        if (!empty($validated['site_email'])) {
+            Setting::updateOrCreate(['key' => 'contact_email'], ['value' => $validated['site_email'], 'group' => 'contact']);
+        }
+        if (!empty($validated['site_address'])) {
+            Setting::updateOrCreate(['key' => 'corporate_address'], ['value' => $validated['site_address'], 'group' => 'contact']);
+        }
+
+        if (is_array($membersInput)) {
+            $cleanMembers = collect($membersInput)
+                ->filter(fn ($m) => !empty(trim((string) ($m['name'] ?? ''))))
+                ->map(fn ($m) => [
+                    'name'  => trim($m['name']),
+                    'role'  => trim((string) ($m['role'] ?? 'Board Member')),
+                    'bio'   => trim((string) ($m['bio'] ?? '')),
+                    'color' => $m['color'] ?? 'primary',
+                    'icon'  => $m['icon'] ?? 'fa-user-tie',
+                ])
+                ->values()
+                ->all();
+
+            Setting::updateOrCreate(
+                ['key' => 'corporate_members'],
+                ['value' => json_encode($cleanMembers), 'group' => 'cms']
+            );
+        }
+
+        \Illuminate\Support\Facades\Cache::forget('bsn_institute_settings');
+
         AuditLog::record('cms_content_updated', null, null, ['updated_keys' => array_keys($validated)]);
 
-        return back()->with('success', 'Website CMS content settings saved successfully.');
+        return back()->with('success', 'Website CMS content, social links, WhatsApp message, and corporate members saved successfully.');
     }
 }

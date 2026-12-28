@@ -128,7 +128,12 @@
 
                             <div class="col-sm-6">
                                 <label for="site_whatsapp" class="form-label small fw-semibold">Official WhatsApp Number</label>
-                                <input type="text" class="form-control" id="site_whatsapp" name="site_whatsapp" value="{{ old('site_whatsapp', $settings['site_whatsapp'] ?? '9162384660') }}">
+                                <input type="text" class="form-control" id="site_whatsapp" name="site_whatsapp" value="{{ old('site_whatsapp', $settings['site_whatsapp'] ?? ($settings['whatsapp_number'] ?? '919651125382')) }}">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="whatsapp_hello_message" class="form-label small fw-semibold"><i class="fa-brands fa-whatsapp text-success me-1"></i>WhatsApp Greeting Message</label>
+                                <input type="text" class="form-control" id="whatsapp_hello_message" name="whatsapp_hello_message" value="{{ old('whatsapp_hello_message', $settings['whatsapp_hello_message'] ?? 'Hello Bharat SkillNova') }}" placeholder="Hello Bharat SkillNova">
                             </div>
 
                             <div class="col-sm-6">
@@ -170,12 +175,113 @@
                             <input type="url" class="form-control" id="social_youtube" name="social_youtube" value="{{ old('social_youtube', $settings['social_youtube'] ?? '') }}" placeholder="https://youtube.com/...">
                         </div>
 
+                        <div class="mb-3">
+                            <label for="social_linkedin" class="form-label small fw-semibold"><i class="fa-brands fa-linkedin text-primary me-1"></i>LinkedIn Page</label>
+                            <input type="url" class="form-control" id="social_linkedin" name="social_linkedin" value="{{ old('social_linkedin', $settings['social_linkedin'] ?? '') }}" placeholder="https://linkedin.com/company/...">
+                        </div>
+
                         <div>
                             <label for="social_twitter" class="form-label small fw-semibold"><i class="fa-brands fa-x-twitter text-dark me-1"></i>X (Twitter)</label>
                             <input type="url" class="form-control" id="social_twitter" name="social_twitter" value="{{ old('social_twitter', $settings['social_twitter'] ?? '') }}" placeholder="https://x.com/...">
                         </div>
                     </div>
                 </div>
+
+                <!-- Corporate Board & Advisory Members -->
+                <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark"><i class="fa-solid fa-users-gear me-2 text-primary"></i>Corporate Board &amp; Advisory Members</h6>
+                            <small class="text-muted">Updates the <a href="{{ route('members') }}" target="_blank" class="text-decoration-none">Corporate Members</a> page immediately.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0" onclick="addCmsMemberRow()">
+                            <i class="fa-solid fa-plus me-1"></i> Add Member
+                        </button>
+                    </div>
+                    @php
+                        $memberIconOptions = [
+                            'fa-user-tie'       => 'Executive / Tie',
+                            'fa-user-doctor'    => 'Academic / Dean',
+                            'fa-user-gear'      => 'Operations / Gear',
+                            'fa-user-shield'    => 'Exam / Shield',
+                            'fa-user-graduate'  => 'Scholar / Graduate',
+                            'fa-chalkboard-user'=> 'Faculty / Educator',
+                            'fa-briefcase'      => 'Management',
+                            'fa-user'           => 'Standard User',
+                        ];
+                    @endphp
+                    <div class="card-body p-3" id="cmsMembersContainer">
+                        @foreach($members ?? [] as $idx => $m)
+                            <div class="border rounded-3 p-3 mb-2 bg-light cms-member-row">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-primary-subtle text-primary fw-bold">Member #{{ $idx + 1 }}</span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.cms-member-row').remove()" title="Remove Member">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-6">
+                                        <input type="text" name="members[{{ $idx }}][name]" class="form-control form-control-sm" value="{{ $m['name'] ?? '' }}" placeholder="Member Name" required>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <input type="text" name="members[{{ $idx }}][role]" class="form-control form-control-sm" value="{{ $m['role'] ?? '' }}" placeholder="Designation / Role" required>
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-sm-6">
+                                        <input type="text" name="members[{{ $idx }}][bio]" class="form-control form-control-sm" value="{{ $m['bio'] ?? '' }}" placeholder="Short bio / description">
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <select name="members[{{ $idx }}][color]" class="form-select form-select-sm" title="Badge Color">
+                                            @foreach(['primary' => 'Blue', 'info' => 'Cyan', 'success' => 'Green', 'warning' => 'Orange/Yellow', 'danger' => 'Red', 'dark' => 'Dark'] as $cKey => $cLabel)
+                                                <option value="{{ $cKey }}" {{ ($m['color'] ?? 'primary') === $cKey ? 'selected' : '' }}>{{ $cLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <select name="members[{{ $idx }}][icon]" class="form-select form-select-sm" title="Member Icon">
+                                            @foreach($memberIconOptions as $iKey => $iLabel)
+                                                <option value="{{ $iKey }}" {{ ($m['icon'] ?? 'fa-user-tie') === $iKey ? 'selected' : '' }}>{{ $iLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <script>
+                let cmsMemberIdx = {{ count($members ?? []) }};
+                function addCmsMemberRow() {
+                    const i = cmsMemberIdx++;
+                    const html = `
+                    <div class="border rounded-3 p-3 mb-2 bg-light cms-member-row">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary-subtle text-primary fw-bold">New Member</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.closest('.cms-member-row').remove()"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-sm-6"><input type="text" name="members[${i}][name]" class="form-control form-control-sm" placeholder="Member Name" required></div>
+                            <div class="col-sm-6"><input type="text" name="members[${i}][role]" class="form-control form-control-sm" placeholder="Designation / Role" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-sm-6"><input type="text" name="members[${i}][bio]" class="form-control form-control-sm" placeholder="Short bio / description"></div>
+                            <div class="col-sm-3">
+                                <select name="members[${i}][color]" class="form-select form-select-sm" title="Badge Color">
+                                    <option value="primary">Blue</option><option value="info">Cyan</option><option value="success">Green</option><option value="warning">Orange/Yellow</option><option value="danger">Red</option><option value="dark">Dark</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select name="members[${i}][icon]" class="form-select form-select-sm" title="Member Icon">
+                                    <option value="fa-user-tie">Executive / Tie</option><option value="fa-user-doctor">Academic / Dean</option><option value="fa-user-gear">Operations / Gear</option><option value="fa-user-shield">Exam / Shield</option><option value="fa-user-graduate">Scholar / Graduate</option><option value="fa-chalkboard-user">Faculty / Educator</option><option value="fa-briefcase">Management</option><option value="fa-user">Standard User</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>`;
+                    document.getElementById('cmsMembersContainer').insertAdjacentHTML('beforeend', html);
+                }
+                </script>
 
                 <!-- Submit Bar -->
                 <div class="card border-0 shadow-sm rounded-3 bg-white">

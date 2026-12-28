@@ -108,7 +108,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="file" class="form-label fw-semibold">Replace Digital Document (Optional)</label>
+                                <label for="file" class="form-label fw-semibold">Upload / Replace PDF / Document (Option 1)</label>
                                 <input type="file" class="form-control @error('file') is-invalid @enderror" id="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip">
                                 @if($material->file_path)
                                     <div class="form-text text-success small">Current File: {{ $material->file_size ?: 'Uploaded' }}</div>
@@ -119,8 +119,8 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="external_url" class="form-label fw-semibold">External Resource / Video URL</label>
-                                <input type="url" class="form-control @error('external_url') is-invalid @enderror" id="external_url" name="external_url" value="{{ old('external_url', $material->external_url) }}" placeholder="https://youtube.com/watch?v=...">
+                                <label for="external_url" class="form-label fw-semibold">Google Drive Link / Video URL (Option 2)</label>
+                                <input type="url" class="form-control @error('external_url') is-invalid @enderror" id="external_url" name="external_url" value="{{ old('external_url', $material->external_url) }}" placeholder="https://drive.google.com/file/d/.../view or https://youtube.com/...">
                                 @error('external_url')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -134,8 +134,6 @@
                                 @enderror
                             </div>
 
-                            <div class="col-md-12">
-                                <div class="form-check form-switch mt-2">
                             <div class="col-12 mt-3">
                                 <label for="category" class="form-label fw-semibold">Study Portal Category</label>
                                 <select class="form-select" id="category" name="category">

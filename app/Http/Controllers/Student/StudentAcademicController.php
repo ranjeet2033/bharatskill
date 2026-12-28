@@ -102,6 +102,16 @@ class StudentAcademicController extends Controller
             abort(403, 'Unauthorized: this study material is restricted to another batch.');
         }
 
+        $ext = strtolower(pathinfo((string) $material->file_path, PATHINFO_EXTENSION));
+        $isPdfOrDrive = $material->material_type === 'pdf'
+            || $ext === 'pdf'
+            || ($material->external_url && \App\Models\StudyPdf::extractDriveFileId($material->external_url));
+
+        if ($isPdfOrDrive && ($material->file_path || $material->external_url)) {
+            $request->merge(['material_id' => $material->id]);
+            return app(StudentDashboardController::class)->redirectToStudyPortal($request, 'note');
+        }
+
         if ($material->external_url && empty($material->file_path)) {
             return redirect()->away($material->external_url);
         }

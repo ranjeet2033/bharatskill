@@ -135,6 +135,9 @@ class StudentAuthController extends Controller
         $uid = (int) $request->query('uid', 0);
         $exp = (int) $request->query('exp', 0);
         $section = (string) $request->query('section', 'mock-tests');
+        $testId = (int) $request->query('test_id', 0);
+        $materialId = (int) $request->query('material_id', 0);
+        $attemptId = (int) $request->query('attempt_id', 0);
         $sig = (string) $request->query('sig', '');
 
         if ($uid <= 0 || $exp < time() || empty($sig)) {
@@ -142,7 +145,10 @@ class StudentAuthController extends Controller
                 ->with('error', 'Your Study Portal session link has expired. Please click Study Portal from your dashboard again.');
         }
 
-        $payload = "{$uid}|{$exp}|{$section}";
+        $payload = "{$uid}|{$exp}|{$section}|{$testId}";
+        if ($materialId > 0 || $attemptId > 0) {
+            $payload .= "|{$materialId}|{$attemptId}";
+        }
         $expected = hash_hmac('sha256', $payload, (string) config('app.key'));
 
         if (!hash_equals($expected, $sig)) {
@@ -165,13 +171,37 @@ class StudentAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        $baseStudyUrl = config('bharatskillnova.study_host')
-            ? rtrim((string) config('bharatskillnova.destinations.study'), '/')
-            : route('study.index');
+        $configuredStudy = rtrim((string) config('bharatskillnova.destinations.study'), '/');
+        $studyHostBase = config('bharatskillnova.study_host')
+            ? $configuredStudy
+            : null;
+
+        if ($section === 'mock-test' && $testId > 0) {
+            $testUrl = $studyHostBase
+                ? ($studyHostBase . '/mock-tests/' . $testId)
+                : route('mock-tests.show', $testId);
+            return redirect()->to($testUrl);
+        }
+
+        if ($section === 'mock-test-result' && $attemptId > 0) {
+            $resUrl = $studyHostBase
+                ? ($studyHostBase . '/mock-tests/attempts/' . $attemptId . '/result')
+                : route('mock-tests.result', $attemptId);
+            return redirect()->to($resUrl);
+        }
+
+        if ($section === 'note' && $materialId > 0) {
+            $noteUrl = $studyHostBase
+                ? ($studyHostBase . '/notes/' . $materialId . '/download')
+                : route('study.notes.download', $materialId);
+            return redirect()->to($noteUrl);
+        }
+
+        $baseStudyUrl = $studyHostBase ?? route('study.index');
 
         if ($section === 'pdf-library') {
-            $pdfUrl = config('bharatskillnova.study_host')
-                ? rtrim((string) config('bharatskillnova.destinations.study'), '/') . '/pdf-library'
+            $pdfUrl = $studyHostBase
+                ? ($studyHostBase . '/pdf-library')
                 : route('study.pdf-library.index');
             return redirect()->to($pdfUrl);
         }

@@ -9,7 +9,7 @@
             <h2 class="h3 fw-bold text-dark mb-1">
                 <i class="fa-solid fa-file-pdf text-danger me-2"></i>Study Notes / PDF Library
             </h2>
-            <p class="text-muted small mb-0">Add Google Drive PDF links (auto-converted to preview viewer mode), toggle ON/OFF, and approve Faculty submissions.</p>
+            <p class="text-muted small mb-0">Add Google Drive PDF links or upload PDF files directly (view-only inside Study Portal, no download), choose Guest View or Paid/Registered access, and approve Faculty submissions.</p>
         </div>
         <button type="button" class="btn btn-primary fw-bold px-4" data-bs-toggle="modal" data-bs-target="#addPdfModal">
             <i class="fa-solid fa-plus me-1"></i> Add Study PDF
@@ -18,38 +18,38 @@
 
     <!-- Stats -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-primary">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-primary h-100">
                 <div class="small text-muted fw-semibold">TOTAL PDFs</div>
                 <div class="h4 fw-bold mb-0">{{ $stats['total'] }}</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-success">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-success h-100">
                 <div class="small text-muted fw-semibold">ACTIVE &amp; LIVE</div>
                 <div class="h4 fw-bold mb-0 text-success">{{ $stats['active'] }}</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-warning">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-warning h-100">
                 <div class="small text-muted fw-semibold">PENDING APPROVAL</div>
                 <div class="h4 fw-bold mb-0 text-warning">{{ $stats['pending'] }}</div>
             </div>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-secondary">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-secondary h-100">
                 <div class="small text-muted fw-semibold">HIDDEN (OFF)</div>
                 <div class="h4 fw-bold mb-0 text-secondary">{{ $stats['hidden'] }}</div>
             </div>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-info">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-info h-100">
                 <div class="small text-muted fw-semibold">PDF SALES</div>
                 <div class="h4 fw-bold mb-0 text-info">{{ $stats['purchases'] ?? 0 }}</div>
             </div>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-success">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-success h-100">
                 <div class="small text-muted fw-semibold">REVENUE</div>
                 <div class="h5 fw-bold mb-0 text-success">₹{{ number_format($stats['revenue'] ?? 0, 0) }}</div>
             </div>
@@ -98,8 +98,10 @@
                     <tr>
                         <th class="ps-3">Title</th>
                         <th>Course</th>
+                        <th>Source</th>
                         <th>Subject / Chapter</th>
                         <th>Price (₹)</th>
+                        <th>Guest Access</th>
                         <th>Approval</th>
                         <th>Visibility</th>
                         <th class="text-end pe-3">Actions</th>
@@ -107,12 +109,24 @@
                 </thead>
                 <tbody>
                     @forelse($pdfs as $pdf)
+                        @php $srcType = $pdf->sourceType(); @endphp
                         <tr>
                             <td class="ps-3">
                                 <div class="fw-bold text-dark">{{ $pdf->title }}</div>
                                 <div class="text-muted" style="font-size:0.7rem;">By {{ $pdf->creator?->name ?? 'Admin' }}</div>
                             </td>
                             <td>{{ $pdf->course?->course_name ?? 'All Courses' }}</td>
+                            <td>
+                                @if($srcType === 'both')
+                                    <span class="badge bg-primary-subtle text-primary">Drive + PDF</span>
+                                @elseif($srcType === 'drive')
+                                    <span class="badge bg-success-subtle text-success"><i class="fa-brands fa-google-drive me-1"></i>Drive Link</span>
+                                @elseif($srcType === 'upload')
+                                    <span class="badge bg-danger-subtle text-danger"><i class="fa-solid fa-file-pdf me-1"></i>Uploaded</span>
+                                @else
+                                    <span class="badge bg-secondary-subtle text-secondary">Missing</span>
+                                @endif
+                            </td>
                             <td>
                                 <div>{{ $pdf->subject_name ?: '—' }}</div>
                                 <div class="text-muted" style="font-size:0.72rem;">{{ $pdf->chapter_name ?: '' }}</div>
@@ -122,6 +136,18 @@
                                     <span class="badge bg-warning text-dark fw-bold">₹{{ number_format((float) $pdf->price, 2) }}</span>
                                 @else
                                     <span class="badge bg-success-subtle text-success">FREE</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if((float) $pdf->price > 0)
+                                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle" title="Paid PDFs cannot be viewed by guests">PAID ONLY</span>
+                                @else
+                                    <form method="POST" action="{{ route('admin.study-pdfs.toggle-guest', $pdf) }}" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm py-0 px-2 {{ $pdf->is_guest_allowed ? 'btn-info text-white' : 'btn-outline-secondary' }}">
+                                            {{ $pdf->is_guest_allowed ? 'GUEST ON' : 'REG ONLY' }}
+                                        </button>
+                                    </form>
                                 @endif
                             </td>
                             <td>
@@ -153,8 +179,8 @@
                                             <button class="btn btn-sm btn-outline-danger py-0 px-2" title="Reject"><i class="fa-solid fa-xmark"></i></button>
                                         </form>
                                     @endif
-                                    @if($pdf->preview_url)
-                                        <a href="{{ $pdf->preview_url }}" target="_blank" class="btn btn-sm btn-outline-info py-0 px-2" title="Test Drive Preview"><i class="fa-solid fa-eye"></i></a>
+                                    @if($pdf->preview_url || $pdf->hasUploadedFile())
+                                        <a href="{{ route('admin.study-pdfs.preview', $pdf) }}" target="_blank" class="btn btn-sm btn-outline-info py-0 px-2" title="Preview in Viewer"><i class="fa-solid fa-eye"></i></a>
                                     @endif
                                     <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" data-bs-toggle="modal" data-bs-target="#editPdfModal{{ $pdf->id }}" title="Edit"><i class="fa-solid fa-pen"></i></button>
                                     <form method="POST" action="{{ route('admin.study-pdfs.destroy', $pdf) }}" onsubmit="return confirm('Delete this PDF?');">
@@ -170,7 +196,7 @@
                         <div class="modal fade" id="editPdfModal{{ $pdf->id }}" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content border-0 shadow rounded-4">
-                                    <form method="POST" action="{{ route('admin.study-pdfs.update', $pdf) }}">
+                                    <form method="POST" action="{{ route('admin.study-pdfs.update', $pdf) }}" enctype="multipart/form-data">
                                         @csrf
                                         @method('PUT')
                                         <div class="modal-header">
@@ -203,12 +229,28 @@
                                             </div>
                                             <div class="mb-2">
                                                 <label class="form-label small fw-bold">Separate PDF Price (₹) — Optional</label>
-                                                <input type="number" step="0.01" min="0" name="price" class="form-control form-control-sm" value="{{ $pdf->price ?? 0 }}" placeholder="0 = Free for Fee Paid Students">
+                                                <input type="number" step="0.01" min="0" name="price" class="form-control form-control-sm pdf-price-input" data-guest-target="editGuestAllowed{{ $pdf->id }}" data-guest-note="editGuestNote{{ $pdf->id }}" value="{{ $pdf->price ?? 0 }}" placeholder="0 = Free / Guest Option">
                                             </div>
                                             <div class="mb-2">
-                                                <label class="form-label small fw-bold">Google Drive Link *</label>
-                                                <input type="text" name="drive_url" class="form-control form-control-sm" value="{{ $pdf->drive_url }}" required>
-                                                <div class="form-text small">Auto-converted to preview viewer mode.</div>
+                                                <label class="form-label small fw-bold">Google Drive PDF Link (Option 1)</label>
+                                                <input type="text" name="drive_url" class="form-control form-control-sm" value="{{ $pdf->drive_url }}" placeholder="https://drive.google.com/file/d/XXXX/view">
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-bold">Or Upload / Replace PDF File (Option 2)</label>
+                                                <input type="file" name="pdf_file" class="form-control form-control-sm" accept="application/pdf">
+                                                @if($pdf->file_path)
+                                                    <div class="d-flex justify-content-between align-items-center form-text small text-success mt-1">
+                                                        <span><i class="fa-solid fa-check me-1"></i>Uploaded PDF attached (private storage)</span>
+                                                        <label class="text-danger mb-0" style="cursor:pointer;">
+                                                            <input type="checkbox" name="remove_file" value="1" class="form-check-input me-1">Remove file
+                                                        </label>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                            <div class="form-check form-switch mt-2">
+                                                <input class="form-check-input" type="checkbox" name="is_guest_allowed" value="1" id="editGuestAllowed{{ $pdf->id }}" {{ $pdf->is_guest_allowed && (float) $pdf->price <= 0 ? 'checked' : '' }} {{ (float) $pdf->price > 0 ? 'disabled' : '' }}>
+                                                <label class="form-check-label small fw-semibold" for="editGuestAllowed{{ $pdf->id }}">Allow Guest View? (Yes = Guest login par bhi dikhega)</label>
+                                                <div class="form-text small text-warning {{ (float) $pdf->price > 0 ? '' : 'd-none' }}" id="editGuestNote{{ $pdf->id }}">Paid PDFs (₹ &gt; 0) are restricted to paying students. Set price to 0 to allow Guests.</div>
                                             </div>
                                             <div class="form-check form-switch mt-2">
                                                 <input class="form-check-input" type="checkbox" name="is_active" value="1" {{ $pdf->is_active ? 'checked' : '' }}>
@@ -224,7 +266,7 @@
                             </div>
                         </div>
                     @empty
-                        <tr><td colspan="7" class="text-center py-4 text-muted">No Study PDFs added yet.</td></tr>
+                        <tr><td colspan="9" class="text-center py-4 text-muted">No Study PDFs added yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -273,10 +315,10 @@
 <div class="modal fade" id="addPdfModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow rounded-4">
-            <form method="POST" action="{{ route('admin.study-pdfs.store') }}">
+            <form method="POST" action="{{ route('admin.study-pdfs.store') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header">
-                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-plus-circle text-primary me-1"></i>Add Google Drive Study PDF</h6>
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-plus-circle text-primary me-1"></i>Add Study PDF (Drive Link / Upload PDF)</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -304,14 +346,24 @@
                         </div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-bold">Separate PDF Price (₹) — Optional</label>
-                        <input type="number" step="0.01" min="0" name="price" class="form-control form-control-sm" value="0" placeholder="0 = Free for Fee Paid Students">
-                        <div class="form-text small">Leave <strong>0</strong> for Free (for Fee Paid students), or enter amount (e.g. 99) for Paid PDF.</div>
+                        <label class="form-label small fw-bold">Access Price (₹) — Optional</label>
+                        <input type="number" step="0.01" min="0" name="price" class="form-control form-control-sm pdf-price-input" data-guest-target="addGuestAllowed" data-guest-note="addGuestNote" value="0" placeholder="0 = Free / Guest Option">
+                        <div class="form-text small">Leave <strong>0</strong> for Free (Registered or Guest View), or enter amount (e.g. 99) for Paid PDF.</div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-bold">Google Drive PDF Link *</label>
-                        <input type="text" name="drive_url" class="form-control form-control-sm" placeholder="https://drive.google.com/file/d/XXXX/view?usp=sharing" required>
+                        <label class="form-label small fw-bold">Google Drive PDF Link (Option 1)</label>
+                        <input type="text" name="drive_url" class="form-control form-control-sm" placeholder="https://drive.google.com/file/d/XXXX/view?usp=sharing">
                         <div class="form-text small">Automatically converted to <code>/preview</code> embedded viewer mode.</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Or Upload PDF File Directly (Option 2)</label>
+                        <input type="file" name="pdf_file" class="form-control form-control-sm" accept="application/pdf">
+                        <div class="form-text small">PDF max 20MB — stored privately &amp; viewed inline inside Study Portal (no download).</div>
+                    </div>
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" name="is_guest_allowed" value="1" id="addGuestAllowed">
+                        <label class="form-check-label small fw-semibold" for="addGuestAllowed">Allow Guest View? (Yes = Guest login par bhi dikhega)</label>
+                        <div class="form-text small text-warning d-none" id="addGuestNote">Paid PDFs (₹ &gt; 0) are restricted to paying students. Set price to 0 to allow Guests.</div>
                     </div>
                     <div class="form-check form-switch mt-2">
                         <input class="form-check-input" type="checkbox" name="is_active" value="1" checked>
@@ -327,3 +379,23 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('input', function (e) {
+    if (!e.target.classList.contains('pdf-price-input')) return;
+    const price = parseFloat(e.target.value || '0');
+    const toggle = document.getElementById(e.target.dataset.guestTarget);
+    const note = document.getElementById(e.target.dataset.guestNote);
+    if (!toggle) return;
+    if (price > 0) {
+        toggle.checked = false;
+        toggle.disabled = true;
+        if (note) note.classList.remove('d-none');
+    } else {
+        toggle.disabled = false;
+        if (note) note.classList.add('d-none');
+    }
+});
+</script>
+@endpush

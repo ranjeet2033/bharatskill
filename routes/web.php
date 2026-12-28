@@ -71,6 +71,30 @@ use Illuminate\Support\Facades\Route;
 if (config('bharatskillnova.student_host')) {
     Route::domain(config('bharatskillnova.student_host'))->group(function () {
         Route::get('/', [StudentAuthController::class, 'showLoginForm']);
+
+        // Never open Study Portal / Mock Tests on the Student Login subdomain when a separate Study host exists
+        if (config('bharatskillnova.study_host') && config('bharatskillnova.study_host') !== config('bharatskillnova.student_host')) {
+            $redirectStudyFromStudentHost = function (\Illuminate\Http\Request $request, ?string $any = null) {
+                $studyBase = rtrim((string) config('bharatskillnova.destinations.study'), '/');
+                if (\Illuminate\Support\Facades\Auth::check() && \Illuminate\Support\Facades\Auth::user()->isStudent()) {
+                    $path = trim($request->path(), '/');
+                    if (preg_match('#^mock-tests/(\d+)#', $path, $m)) {
+                        $request->merge(['test_id' => $m[1]]);
+                        return app(StudentDashboardController::class)->redirectToStudyPortal($request, 'mock-test');
+                    }
+                    if (str_contains($path, 'pdf-library')) {
+                        return app(StudentDashboardController::class)->redirectToStudyPortal($request, 'pdf-library');
+                    }
+                    return app(StudentDashboardController::class)->redirectToStudyPortal($request, 'mock-tests');
+                }
+                $targetPath = ltrim($request->getRequestUri(), '/');
+                return redirect()->away($studyBase . ($targetPath !== '' ? '/' . $targetPath : ''), 302);
+            };
+            Route::get('/study', $redirectStudyFromStudentHost);
+            Route::get('/study/{any}', $redirectStudyFromStudentHost)->where('any', '.*');
+            Route::get('/mock-tests', $redirectStudyFromStudentHost);
+            Route::get('/mock-tests/{any}', $redirectStudyFromStudentHost)->where('any', '.*');
+        }
     });
 }
 if (config('bharatskillnova.mocktest_host') && config('bharatskillnova.mocktest_host') !== config('bharatskillnova.study_host')) {
@@ -88,8 +112,19 @@ if (config('bharatskillnova.study_host')) {
         Route::get('/pdf-library', [\App\Http\Controllers\StudyPdfLibraryController::class, 'index']);
         Route::post('/pdf-library/{studyPdf}/unlock', [\App\Http\Controllers\StudyPdfLibraryController::class, 'unlock']);
         Route::get('/pdf-library/{studyPdf}/view', [\App\Http\Controllers\StudyPdfLibraryController::class, 'view']);
+        Route::get('/pdf-library/{studyPdf}/stream', [\App\Http\Controllers\StudyPdfLibraryController::class, 'stream']);
         Route::post('/pdf-library/{studyPdf}/checkout/initiate', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutInitiate']);
         Route::post('/pdf-library/{studyPdf}/checkout/verify', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutVerify']);
+        Route::get('/mock-tests', [PublicMockTestController::class, 'index']);
+        Route::get('/mock-tests/{mock_test}', [PublicMockTestController::class, 'show']);
+        Route::post('/mock-tests/{mock_test}/guest-start', [PublicMockTestController::class, 'guestStart']);
+        Route::get('/mock-tests/{mock_test}/start', [PublicMockTestController::class, 'start']);
+        Route::post('/mock-tests/{mock_test}/autosave', [PublicMockTestController::class, 'autosave']);
+        Route::post('/mock-tests/{mock_test}/submit', [PublicMockTestController::class, 'submit']);
+        Route::get('/mock-tests/attempts/{attempt}/result', [PublicMockTestController::class, 'result']);
+        Route::get('/notes/{material}/view', [PublicMockTestController::class, 'downloadFreeNote']);
+        Route::get('/notes/{material}/download', [PublicMockTestController::class, 'downloadFreeNote']);
+        Route::get('/notes/{material}/stream', [PublicMockTestController::class, 'streamFreeNote']);
     });
 }
 if (config('bharatskillnova.portal_host')) {
@@ -236,11 +271,13 @@ Route::get('/mocktest/login', [StudentAuthController::class, 'showMockTestLoginF
 Route::post('/mocktest/login', [StudentAuthController::class, 'mockTestLogin'])->middleware('throttle:6,1')->name('mocktest.login.submit');
 Route::post('/study/guest-enter', [PublicMockTestController::class, 'guestEnter'])->name('study.guest-enter');
 Route::get('/study/notes/{material}/download', [PublicMockTestController::class, 'downloadFreeNote'])->name('study.notes.download');
+Route::get('/study/notes/{material}/stream', [PublicMockTestController::class, 'streamFreeNote'])->name('study.notes.stream');
 
-// Study Notes / PDF Library (Google Drive PDF Viewer with Fee + DOB Lock)
+// Study Notes / PDF Library (Google Drive & Uploaded PDF Viewer with Guest / Fee + DOB Lock)
 Route::get('/study/pdf-library', [\App\Http\Controllers\StudyPdfLibraryController::class, 'index'])->name('study.pdf-library.index');
 Route::post('/study/pdf-library/{studyPdf}/unlock', [\App\Http\Controllers\StudyPdfLibraryController::class, 'unlock'])->name('study.pdf-library.unlock');
 Route::get('/study/pdf-library/{studyPdf}/view', [\App\Http\Controllers\StudyPdfLibraryController::class, 'view'])->name('study.pdf-library.view');
+Route::get('/study/pdf-library/{studyPdf}/stream', [\App\Http\Controllers\StudyPdfLibraryController::class, 'stream'])->name('study.pdf-library.stream');
 Route::post('/study/pdf-library/{studyPdf}/checkout/initiate', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutInitiate'])->name('study.pdf-library.checkout.initiate');
 Route::post('/study/pdf-library/{studyPdf}/checkout/verify', [\App\Http\Controllers\StudyPdfLibraryController::class, 'checkoutVerify'])->name('study.pdf-library.checkout.verify');
 
@@ -560,7 +597,10 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::get('/study-pdfs', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'index'])->name('study-pdfs.index');
     Route::post('/study-pdfs', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'store'])->name('study-pdfs.store');
     Route::put('/study-pdfs/{studyPdf}', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'update'])->name('study-pdfs.update');
+    Route::get('/study-pdfs/{studyPdf}/preview', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'preview'])->name('study-pdfs.preview');
+    Route::get('/study-pdfs/{studyPdf}/stream', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'stream'])->name('study-pdfs.stream');
     Route::post('/study-pdfs/{studyPdf}/toggle', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'toggleStatus'])->name('study-pdfs.toggle');
+    Route::post('/study-pdfs/{studyPdf}/toggle-guest', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'toggleGuest'])->name('study-pdfs.toggle-guest');
     Route::post('/study-pdfs/{studyPdf}/approve', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'approve'])->name('study-pdfs.approve');
     Route::post('/study-pdfs/{studyPdf}/reject', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'reject'])->name('study-pdfs.reject');
     Route::delete('/study-pdfs/{studyPdf}', [\App\Http\Controllers\Admin\AdminStudyPdfController::class, 'destroy'])->name('study-pdfs.destroy');
@@ -706,15 +746,24 @@ Route::middleware(['role:super_admin,student'])->prefix('student')->name('studen
     Route::get('/certificates', [StudentAcademicController::class, 'certificates'])->name('certificates');
     Route::get('/certificates/{id}/print', [StudentAcademicController::class, 'printCertificate'])->name('certificates.print');
 
-    // Online Mock Tests & Practice Exams (Unified Portal & Guest Experience)
+    // Online Mock Tests & Practice Exams -> Always redirect seamlessly to Study Portal via SSO
     Route::get('/study-portal-sso/{section?}', [StudentDashboardController::class, 'redirectToStudyPortal'])->name('study-portal.sso');
-    Route::get('/study', [PublicMockTestController::class, 'index'])->name('study.index');
-Route::get('/mock-tests', [PublicMockTestController::class, 'index'])->name('mock-tests.index');
-    Route::get('/mock-tests/{mock_test}', [PublicMockTestController::class, 'show'])->name('mock-tests.show');
-    Route::get('/mock-tests/{mock_test}/start', [PublicMockTestController::class, 'start'])->name('mock-tests.start');
+    Route::get('/study', fn (\Illuminate\Http\Request $r) => app(StudentDashboardController::class)->redirectToStudyPortal($r, 'mock-tests'))->name('study.index');
+    Route::get('/mock-tests', fn (\Illuminate\Http\Request $r) => app(StudentDashboardController::class)->redirectToStudyPortal($r, 'mock-tests'))->name('mock-tests.index');
+    Route::get('/mock-tests/{mock_test}', function (\Illuminate\Http\Request $r, $mock_test) {
+        $r->merge(['test_id' => $mock_test]);
+        return app(StudentDashboardController::class)->redirectToStudyPortal($r, 'mock-test');
+    })->name('mock-tests.show');
+    Route::get('/mock-tests/{mock_test}/start', function (\Illuminate\Http\Request $r, $mock_test) {
+        $r->merge(['test_id' => $mock_test]);
+        return app(StudentDashboardController::class)->redirectToStudyPortal($r, 'mock-test');
+    })->name('mock-tests.start');
     Route::post('/mock-tests/{mock_test}/autosave', [PublicMockTestController::class, 'autosave'])->name('mock-tests.autosave');
     Route::post('/mock-tests/{mock_test}/submit', [PublicMockTestController::class, 'submit'])->name('mock-tests.submit');
-    Route::get('/mock-tests/attempts/{attempt}/result', [PublicMockTestController::class, 'result'])->name('mock-tests.result');
+    Route::get('/mock-tests/attempts/{attempt}/result', function (\Illuminate\Http\Request $r, $attempt) {
+        $r->merge(['attempt_id' => $attempt]);
+        return app(StudentDashboardController::class)->redirectToStudyPortal($r, 'mock-test-result');
+    })->name('mock-tests.result');
 
     // Support Tickets
     Route::get('/support', [StudentSupportController::class, 'index'])->name('support');

@@ -140,42 +140,87 @@ class StudyPdfLibraryController extends Controller
             abort(404, 'Study PDF not available.');
         }
 
-        // 1. Registered Student check
-        if (!Auth::check() || !Auth::user()->isStudent() || !Auth::user()->student) {
-            return redirect()->route('study.login')
-                ->with('error', 'Please login with your Registered Student account to open Study Notes PDFs.');
-        }
+        $student = (Auth::check() && Auth::user()->isStudent()) ? Auth::user()->student : null;
 
-        $student = Auth::user()->student;
+        // If NOT guest-accessible, enforce Registered Student + Fee Paid + Paid PDF + DOB
+        if (!$studyPdf->isGuestAccessible()) {
+            if (!$student) {
+                return redirect()->route('study.login')
+                    ->with('error', 'Please login with your Registered Student account to open Study Notes PDFs.');
+            }
 
-        // 2. Fee Paid check
-        if (!StudyPdf::isStudentFeePaid($student)) {
-            return redirect()->route('study.pdf-library.index')
-                ->with('error', 'Please clear your fees to access study notes.');
-        }
+            if (!StudyPdf::isStudentFeePaid($student)) {
+                return redirect()->route('study.pdf-library.index')
+                    ->with('error', 'Please clear your fees to access study notes.');
+            }
 
-        // 3. Optional per-PDF Paid Price check
-        if ($studyPdf->isPaid() && !$studyPdf->isPurchasedByStudent($student->id)) {
-            return redirect()->route('study.pdf-library.index')
-                ->with('error', 'Please purchase this PDF (₹' . number_format((float) $studyPdf->price, 2) . ') to unlock it.');
-        }
+            if ($studyPdf->isPaid() && !$studyPdf->isPurchasedByStudent($student->id)) {
+                return redirect()->route('study.pdf-library.index')
+                    ->with('error', 'Please purchase this PDF (₹' . number_format((float) $studyPdf->price, 2) . ') to unlock it.');
+            }
 
-        // 4. Must be unlocked via DOB in session for THIS student
-        if ($request->session()->get($this->sessionKey($studyPdf, $student->id)) !== true) {
-            return redirect()->route('study.pdf-library.index')
-                ->with('error', 'Please enter your Date of Birth (DD-MM-YYYY) to unlock this PDF.');
+            if ($request->session()->get($this->sessionKey($studyPdf, $student->id)) !== true) {
+                return redirect()->route('study.pdf-library.index')
+                    ->with('error', 'Please enter your Date of Birth (DD-MM-YYYY) to unlock this PDF.');
+            }
         }
 
         $previewUrl = $studyPdf->preview_url;
+        $isUploadedPdf = false;
+        if (!$previewUrl && $studyPdf->hasUploadedFile()) {
+            $previewUrl = route('study.pdf-library.stream', $studyPdf->id);
+            $isUploadedPdf = true;
+        }
+
         if (!$previewUrl) {
             return redirect()->route('study.pdf-library.index')
-                ->with('error', 'PDF viewer link is invalid. Please contact support.');
+                ->with('error', 'PDF viewer source is invalid or missing. Please contact support.');
         }
 
         return view('pages.pdf_library.viewer', [
-            'pdf'        => $studyPdf->load('course'),
-            'student'    => $student,
-            'previewUrl' => $previewUrl,
+            'pdf'           => $studyPdf->load('course'),
+            'student'       => $student,
+            'previewUrl'    => $previewUrl,
+            'isUploadedPdf' => $isUploadedPdf,
+        ]);
+    }
+
+    /**
+     * Stream an uploaded Study PDF strictly inline (no download attachment) after access check.
+     */
+    public function stream(Request $request, StudyPdf $studyPdf)
+    {
+        if (!$studyPdf->is_active || $studyPdf->approval_status !== 'approved' || !$studyPdf->hasUploadedFile()) {
+            abort(404);
+        }
+
+        $student = (Auth::check() && Auth::user()->isStudent()) ? Auth::user()->student : null;
+
+        if (!$studyPdf->isGuestAccessible()) {
+            if (!$student || !StudyPdf::isStudentFeePaid($student)) {
+                abort(403, 'Unauthorized');
+            }
+            if ($studyPdf->isPaid() && !$studyPdf->isPurchasedByStudent($student->id)) {
+                abort(403, 'Payment required');
+            }
+            if ($request->session()->get($this->sessionKey($studyPdf, $student->id)) !== true) {
+                abort(403, 'DOB unlock required');
+            }
+        }
+
+        $disk = $studyPdf->uploadedFileDisk();
+        if (!$disk) {
+            abort(404);
+        }
+
+        $fullPath = \Illuminate\Support\Facades\Storage::disk($disk)->path($studyPdf->file_path);
+
+        return response()->file($fullPath, [
+            'Content-Type'           => 'application/pdf',
+            'Content-Disposition'    => 'inline; filename="' . Str::slug($studyPdf->title) . '.pdf"',
+            'Cache-Control'          => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma'                 => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

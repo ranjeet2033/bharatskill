@@ -50,7 +50,12 @@
                         </div>
                         <div>
                             <h6 class="fw-bold mb-1">Direct WhatsApp Support</h6>
-                            <p class="text-muted small mb-0"><a href="https://wa.me/91{{ $instituteSettings['whatsapp_number'] ?? '9162384660' }}?text=Hello%20Tech%20Era%20Computer" target="_blank" class="text-decoration-none text-success fw-bold">+91 {{ $instituteSettings['whatsapp_number'] ?? '9162384660' }}</a></p>
+                            @php
+                                $waDigits = preg_replace('/[^0-9]/', '', (string) ($instituteSettings['whatsapp_number'] ?? '919651125382'));
+                                if (strlen($waDigits) === 10) { $waDigits = '91' . $waDigits; }
+                                $waGreeting = $instituteSettings['whatsapp_hello_message'] ?? 'Hello Bharat SkillNova';
+                            @endphp
+                            <p class="text-muted small mb-0"><a href="https://api.whatsapp.com/send/?phone={{ $waDigits }}&text={{ urlencode($waGreeting) }}&type=phone_number&app_absent=0" target="_blank" class="text-decoration-none text-success fw-bold">+{{ $waDigits }}</a></p>
                         </div>
                     </div>
                 </div>

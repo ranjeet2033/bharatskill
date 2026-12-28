@@ -433,11 +433,11 @@
                     </div>
                     <div class="col-lg-9">
                         <div class="d-flex flex-wrap gap-2 justify-content-lg-end bsn-quick-access-grid">
-                            <a href="{{ config('bharatskillnova.destinations.student') ?: route('student.login') }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
+                            <a href="{{ $studentLoginUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-user-graduate text-primary me-1"></i> Student Login &rarr;</a>
                             <a href="{{ route('verify.admission') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-id-card text-success me-1"></i> Admit Card &rarr;</a>
                             <a href="{{ config('bharatskillnova.study_host') ? config('bharatskillnova.destinations.study') : route('study.index') }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-book-open text-warning me-1"></i> Study Portal &rarr;</a>
                             <a href="{{ route('admission.status') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-chart-column text-purple me-1"></i> Results &amp; Status &rarr;</a>
-                            <a href="{{ config('bharatskillnova.destinations.verify') ?: route('verify.certificate') }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
+                            <a href="{{ $verifyPortalUrl }}" class="btn btn-light border rounded-3 small fw-semibold"><i class="fa-solid fa-certificate text-success me-1"></i> Certificate Verification &rarr;</a>
                         </div>
                     </div>
                 </div>

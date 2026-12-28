@@ -462,7 +462,7 @@
                     <div class="col-12 col-md-6 col-xl-4">
                         <div class="card h-100 border rounded-3 overflow-hidden bg-light-subtle d-flex flex-column hover-scale">
                             @if($mTest->thumbnail_url)
-                                <a href="{{ route('mock-tests.show', $mTest->id) }}" class="d-flex align-items-center justify-content-center overflow-hidden border-bottom" style="aspect-ratio: 16 / 10; background-color: #f8fafc;">
+                                <a href="{{ route('student.study-portal.sso', ['section' => 'mock-test', 'test_id' => $mTest->id]) }}" class="d-flex align-items-center justify-content-center overflow-hidden border-bottom" style="aspect-ratio: 16 / 10; background-color: #f8fafc;">
                                     <img src="{{ $mTest->thumbnail_url }}" alt="{{ $mTest->title }}" class="w-100 h-100" style="object-fit: contain;">
                                 </a>
                             @endif
@@ -483,7 +483,7 @@
                                     </span>
                                 </div>
                                 <h6 class="fw-bold text-dark mb-1 line-clamp-1" title="{{ $mTest->title }}">
-                                    <a href="{{ route('mock-tests.show', $mTest->id) }}" class="text-dark text-decoration-none">
+                                    <a href="{{ route('student.study-portal.sso', ['section' => 'mock-test', 'test_id' => $mTest->id]) }}" class="text-dark text-decoration-none">
                                         {{ $mTest->title }}
                                     </a>
                                 </h6>
@@ -494,7 +494,7 @@
                                     <span class="small text-muted" style="font-size: 0.75rem;">
                                         <strong>{{ $mTest->totalQuestionsCount() }}</strong> Questions &bull; Pass: <strong>{{ $mTest->passing_percentage }}%</strong>
                                     </span>
-                                    <a href="{{ route('mock-tests.show', $mTest->id) }}" class="btn btn-sm btn-primary rounded-2 px-2.5 py-1 fw-bold" style="font-size: 0.75rem;">
+                                    <a href="{{ route('student.study-portal.sso', ['section' => 'mock-test', 'test_id' => $mTest->id]) }}" class="btn btn-sm btn-primary rounded-2 px-2.5 py-1 fw-bold" style="font-size: 0.75rem;">
                                         {{ $hasChapters ? 'Open Series' : 'Start Test' }} <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </a>
                                 </div>
@@ -549,7 +549,7 @@
                                     </div>
                                 </div>
                                 <a href="{{ route('student.study-materials.download', $mat->id) }}" class="btn btn-sm btn-outline-primary rounded-2 px-3 fw-semibold flex-shrink-0 align-self-stretch align-self-sm-auto text-center text-nowrap">
-                                    <i class="fa-solid fa-download me-1"></i> Download
+                                    <i class="fa-solid fa-eye me-1"></i> View in Study Portal
                                 </a>
                             </div>
                         @empty

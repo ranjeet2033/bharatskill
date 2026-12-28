@@ -100,7 +100,8 @@
                 <div class="card-body p-2.5 d-flex flex-column gap-2" style="max-height: 540px; overflow-y: auto;">
                     @forelse($pdfs as $idx => $pdf)
                         @php
-                            $isUnlocked = in_array($pdf->id, $unlockedIds, true);
+                            $isGuestAllowed = $pdf->isGuestAccessible();
+                            $isUnlocked = $isGuestAllowed || in_array($pdf->id, $unlockedIds, true);
                             $isPaidPdf = (float) $pdf->price > 0;
                             $isPurchased = !$isPaidPdf || in_array($pdf->id, $purchasedIds ?? [], true);
                         @endphp
@@ -111,6 +112,7 @@
                              data-pdf-subject="{{ $pdf->subject_name ?? '' }}"
                              data-pdf-chapter="{{ $pdf->chapter_name ?? '' }}"
                              data-pdf-price="{{ (float) $pdf->price }}"
+                             data-pdf-guest="{{ $isGuestAllowed ? '1' : '0' }}"
                              data-pdf-purchased="{{ $isPurchased ? '1' : '0' }}"
                              data-pdf-unlocked="{{ $isUnlocked ? '1' : '0' }}"
                              data-pdf-view-url="{{ $isUnlocked ? route('study.pdf-library.view', $pdf->id) : '' }}"
@@ -132,6 +134,10 @@
                                         @if($isPaidPdf)
                                             <span class="badge rounded-pill px-2 py-0.5 fw-bold" style="font-size:0.65rem; background:#0B3D91; color:#fff;">
                                                 ₹{{ number_format((float) $pdf->price, 0) }}
+                                            </span>
+                                        @elseif($isGuestAllowed)
+                                            <span class="badge rounded-pill px-2 py-0.5 fw-bold" style="font-size:0.65rem; background:#0F9D58; color:#fff;">
+                                                GUEST FREE
                                             </span>
                                         @else
                                             <span class="badge bg-info-subtle text-primary rounded-pill px-2 py-0.5" style="font-size:0.65rem;">
@@ -209,22 +215,22 @@
                             <h6 class="fw-bold text-dark">No PDF Selected</h6>
                             <p class="small mb-0">Study notes PDFs will appear here once published.</p>
                         </div>
-                    @elseif(!$isRegistered)
-                        <!-- Guest View -->
-                        <div class="bg-white rounded-4 shadow p-4 p-md-5 text-center" style="max-width: 440px; width:100%;">
-                            <span class="badge rounded-pill px-3 py-1 fw-bold mb-2" style="background:#fef3c7; color:#FF8A00;">PROTECTED PDF</span>
+                    @else
+                        <!-- Guest View Card (Shown when not registered AND selected PDF is NOT guest-allowed) -->
+                        <div class="bg-white rounded-4 shadow p-4 p-md-5 text-center {{ !$isRegistered && !$firstPdf->isGuestAccessible() ? '' : 'd-none' }}" id="guestLockCard" style="max-width: 440px; width:100%;">
+                            <span class="badge rounded-pill px-3 py-1 fw-bold mb-2" style="background:#fef3c7; color:#FF8A00;" id="guestLockBadge">{{ (float) $firstPdf->price > 0 ? 'PAID PDF • ₹' . number_format((float) $firstPdf->price, 0) : 'PROTECTED PDF' }}</span>
                             <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:68px;height:68px;background:#eff6ff;color:#0B3D91;">
                                 <i class="fa-solid fa-lock fs-2"></i>
                             </div>
-                            <h5 class="fw-bold mb-2" style="color:#0B3D91; font-family:'Poppins',sans-serif;">Registered Students Only</h5>
-                            <p class="small text-muted mb-3">Please login with your Registered Student account to open Study Notes PDFs.</p>
+                            <h5 class="fw-bold mb-2" style="color:#0B3D91; font-family:'Poppins',sans-serif;" id="guestLockTitle">{{ (float) $firstPdf->price > 0 ? 'Paid Study PDF — Login Required' : 'Registered Students Only' }}</h5>
+                            <p class="small text-muted mb-3" id="guestLockDesc">Please login with your Registered Student account to open Study Notes PDFs.</p>
                             <a href="{{ route('study.login') }}" class="btn text-white fw-bold w-100 rounded-3" style="background:#0B3D91;">
                                 <i class="fa-solid fa-right-to-bracket me-1"></i> Student Login &rarr;
                             </a>
                         </div>
-                    @elseif(!$isFeePaid)
-                        <!-- Registered + Fee Pending (NO DOB Popup!) -->
-                        <div class="bg-white rounded-4 shadow p-4 p-md-5 text-center" style="max-width: 440px; width:100%;">
+
+                        <!-- Registered + Fee Pending Card -->
+                        <div class="bg-white rounded-4 shadow p-4 p-md-5 text-center {{ $isRegistered && !$isFeePaid && !$firstPdf->isGuestAccessible() ? '' : 'd-none' }}" id="feePendingCard" style="max-width: 440px; width:100%;">
                             <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-bold mb-2">FEE PENDING / DUE</span>
                             <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center bg-danger-subtle text-danger" style="width:68px;height:68px;">
                                 <i class="fa-solid fa-indian-rupee-sign fs-2"></i>
@@ -235,9 +241,23 @@
                                 <i class="fa-solid fa-credit-card me-1"></i> Pay Fees Now &rarr;
                             </a>
                         </div>
-                    @else
+
+                        <!-- Guest-Allowed OR Unlocked Direct View Card -->
+                        <div class="bg-white rounded-4 shadow p-4 text-center {{ $firstPdf->isGuestAccessible() ? '' : 'd-none' }}" id="guestOpenCard" style="max-width: 440px; width:100%;">
+                            <span class="badge rounded-pill px-3 py-1 fw-bold mb-2 text-white" style="background:#0F9D58;">FREE IN-PORTAL VIEW</span>
+                            <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:68px;height:68px;background:#ecfdf5;color:#0F9D58;">
+                                <i class="fa-solid fa-book-open-reader fs-2"></i>
+                            </div>
+                            <h5 class="fw-bold mb-1" style="color:#0B3D91; font-family:'Poppins',sans-serif;" id="guestOpenTitle">{{ $firstPdf->title }}</h5>
+                            <p class="small text-muted mb-3">This study PDF is open for viewing directly inside the Study Portal (download disabled).</p>
+                            <a id="guestOpenBtn" href="{{ route('study.pdf-library.view', $firstPdf->id) }}" class="btn btn-lg w-100 text-white fw-bold rounded-3" style="background:#0F9D58;">
+                                <i class="fa-solid fa-eye me-1"></i> View PDF in Portal &rarr;
+                            </a>
+                        </div>
+
+                        @if($isRegistered && $isFeePaid)
                         <!-- Registered + Fee Paid: Inline DOB Unlock Card (same ID dobUnlockModal for compatibility) -->
-                        <div class="bg-white rounded-4 shadow p-4 text-center" id="dobUnlockModal" style="max-width: 440px; width:100%;">
+                        <div class="bg-white rounded-4 shadow p-4 text-center {{ !$firstPdf->isGuestAccessible() ? '' : 'd-none' }}" id="dobUnlockModal" style="max-width: 440px; width:100%;">
                             <span class="badge rounded-pill px-3 py-1 fw-bold mb-2" style="background:#fef3c7; color:#FF8A00;">PROTECTED PDF</span>
                             <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:68px;height:68px;background:#fff7ed;color:#0B3D91;border:2px solid #FF8A00;">
                                 <i class="fa-solid fa-lock fs-2"></i>
@@ -284,10 +304,11 @@
 
                             <div id="inlineUnlockedCta" class="d-none mt-3">
                                 <a id="inlineOpenViewerBtn" href="#" class="btn btn-lg w-100 text-white fw-bold rounded-3" style="background:#0F9D58;">
-                                    <i class="fa-solid fa-eye me-1"></i> Open in Google Drive Viewer &rarr;
+                                    <i class="fa-solid fa-eye me-1"></i> Open in Study Portal Viewer &rarr;
                                 </a>
                             </div>
                         </div>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -342,6 +363,8 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
 let currentSelectedPdfId = {{ $firstPdf?->id ?? 0 }};
+const isRegUser = {{ $isRegistered ? 'true' : 'false' }};
+const isFeePaidUser = {{ $isFeePaid ? 'true' : 'false' }};
 
 function selectPdfItem(el) {
     document.querySelectorAll('.pdf-list-item').forEach(i => i.classList.remove('active-item'));
@@ -351,6 +374,7 @@ function selectPdfItem(el) {
     currentSelectedPdfId = pdfId;
     const title = el.dataset.pdfTitle;
     const price = parseFloat(el.dataset.pdfPrice || '0');
+    const isGuestAllowed = el.dataset.pdfGuest === '1';
     const purchased = el.dataset.pdfPurchased === '1';
     const unlocked = el.dataset.pdfUnlocked === '1';
     const viewUrl = el.dataset.pdfViewUrl;
@@ -360,6 +384,48 @@ function selectPdfItem(el) {
 
     const subtitle = document.getElementById('inlinePdfSubtitle');
     if (subtitle) subtitle.textContent = title;
+
+    const guestLockCard = document.getElementById('guestLockCard');
+    const feePendingCard = document.getElementById('feePendingCard');
+    const guestOpenCard = document.getElementById('guestOpenCard');
+    const guestOpenTitle = document.getElementById('guestOpenTitle');
+    const guestOpenBtn = document.getElementById('guestOpenBtn');
+    const dobModal = document.getElementById('dobUnlockModal');
+
+    [guestLockCard, feePendingCard, guestOpenCard, dobModal].forEach(c => { if (c) c.classList.add('d-none'); });
+
+    if (isGuestAllowed) {
+        if (guestOpenCard && guestOpenBtn) {
+            if (guestOpenTitle) guestOpenTitle.textContent = title;
+            guestOpenBtn.href = viewUrl || ("{{ url('/study/pdf-library') }}/" + pdfId + "/view");
+            guestOpenCard.classList.remove('d-none');
+        }
+        return;
+    }
+
+    if (!isRegUser) {
+        const lockBadge = document.getElementById('guestLockBadge');
+        const lockTitle = document.getElementById('guestLockTitle');
+        const lockDesc = document.getElementById('guestLockDesc');
+        if (price > 0) {
+            if (lockBadge) lockBadge.textContent = 'PAID PDF • ₹' + price.toFixed(0);
+            if (lockTitle) lockTitle.textContent = 'Paid Study PDF — Login Required';
+            if (lockDesc) lockDesc.textContent = 'This is a paid Study PDF (₹' + price.toFixed(2) + '). Login with your Registered Student account to purchase and view online.';
+        } else {
+            if (lockBadge) lockBadge.textContent = 'PROTECTED PDF';
+            if (lockTitle) lockTitle.textContent = 'Registered Students Only';
+            if (lockDesc) lockDesc.textContent = 'Please login with your Registered Student account to open Study Notes PDFs.';
+        }
+        if (guestLockCard) guestLockCard.classList.remove('d-none');
+        return;
+    }
+
+    if (!isFeePaidUser) {
+        if (feePendingCard) feePendingCard.classList.remove('d-none');
+        return;
+    }
+
+    if (dobModal) dobModal.classList.remove('d-none');
 
     const form = document.getElementById('inlineDobForm');
     const cta = document.getElementById('inlineUnlockedCta');
@@ -383,7 +449,7 @@ function selectPdfItem(el) {
             cta.classList.add('d-none');
             form.action = "{{ url('/study/pdf-library') }}/" + pdfId + "/unlock";
             const input = document.getElementById('inlineDobInput');
-            if (input) { input.value = ''; input.focus(); }
+            if (input) { input.value = ''; }
         }
     }
 }

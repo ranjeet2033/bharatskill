@@ -11,6 +11,9 @@
             <p class="text-muted small mb-0">Configure branding, contact helplines, academic sessions, receipt numbering formats, and system integrations.</p>
         </div>
         <div class="d-flex gap-2">
+            <a href="{{ route('admin.cms.content') }}" class="btn btn-outline-primary shadow-sm">
+                <i class="fa-solid fa-users-gear me-1"></i> Members &amp; Social Links
+            </a>
             <button type="submit" form="settingsForm" class="btn btn-primary shadow-sm px-4">
                 <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
             </button>

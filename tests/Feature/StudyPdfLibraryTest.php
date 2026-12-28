@@ -86,7 +86,7 @@ class StudyPdfLibraryTest extends TestCase
         $pList->assertStatus(200);
         $pList->assertSee('Fee Pending / Due', false);
         $pList->assertSee('Please clear your fees to access study notes.', false);
-        $pList->assertDontSee('dobUnlockModal', false);
+        $pList->assertDontSee('<form id="inlineDobForm"', false);
         $pList->assertDontSee('1TESTFILEID1234567890', false);
         $this->actingAs($pendingUser)
             ->post("/study/pdf-library/{$pdf->id}/unlock", ['dob' => '15-08-2005'])
@@ -150,7 +150,7 @@ class StudyPdfLibraryTest extends TestCase
         $viewer = $this->actingAs($paidUser)->get("/study/pdf-library/{$pdf->id}/view");
         $viewer->assertStatus(200);
         $viewer->assertSee('https://drive.google.com/file/d/1TESTFILEID1234567890/preview', false);
-        $viewer->assertSee('Bharat SkillNova &bull; Aarav Test Student &bull; ' . $paidStudent->registration_no, false);
+        $viewer->assertSee('Bharat SkillNova • Aarav Test Student • ' . $paidStudent->registration_no, false);
         $viewer->assertSee('oncontextmenu="return false;"', false);
 
         // Admin ON/OFF toggle hides PDF
@@ -296,6 +296,169 @@ class StudyPdfLibraryTest extends TestCase
         $this->actingAs($stuUser)->get("/study/pdf-library/{$paidPdf->id}/view")
             ->assertStatus(200)
             ->assertSee('https://drive.google.com/file/d/1PAIDTALLYPDF999999999/preview', false)
-            ->assertSee('Bharat SkillNova &bull; Paid Buyer &bull; ' . $student->registration_no, false);
+            ->assertSee('Bharat SkillNova • Paid Buyer • ' . $student->registration_no, false);
+    }
+
+    public function test_guest_allowed_uploaded_pdf_and_no_download_and_mock_test_sso_redirect(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $admin = User::where('role', 'super_admin')->first() ?? User::where('role', 'admin')->first();
+        $course = Course::first();
+
+        // 1. Admin uploads a real PDF file marked as Guest Allowed (stored privately on local disk!)
+        $fakePdf = \Illuminate\Http\UploadedFile::fake()->create('guest_notes.pdf', 120, 'application/pdf');
+        $this->actingAs($admin)->post('/admin/study-pdfs', [
+            'title'            => 'Guest Uploaded PDF Notes',
+            'course_id'        => $course->id,
+            'subject_name'     => 'Basics',
+            'chapter_name'     => 'Intro',
+            'price'            => 0,
+            'is_guest_allowed' => 1,
+            'pdf_file'         => $fakePdf,
+            'is_active'        => 1,
+        ])->assertStatus(302);
+
+        $gPdf = StudyPdf::where('title', 'Guest Uploaded PDF Notes')->first();
+        $this->assertNotNull($gPdf);
+        $this->assertTrue($gPdf->isGuestAccessible());
+        $this->assertTrue($gPdf->hasUploadedFile());
+        $this->assertEquals('local', $gPdf->uploadedFileDisk());
+        $this->assertEquals('upload', $gPdf->sourceType());
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($gPdf->file_path);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($gPdf->file_path);
+
+        // Admin preview & stream work cleanly for uploaded private PDF
+        $this->actingAs($admin)->get("/admin/study-pdfs/{$gPdf->id}/preview")
+            ->assertStatus(200)
+            ->assertSee('pdfjsContainer', false)
+            ->assertSee("/admin/study-pdfs/{$gPdf->id}/stream", false);
+        $this->actingAs($admin)->get("/admin/study-pdfs/{$gPdf->id}/stream")
+            ->assertStatus(200);
+
+        // Admin PDF list renders cleanly with source & access badges
+        $this->actingAs($admin)->get('/admin/study-pdfs')
+            ->assertStatus(200)
+            ->assertSee('Uploaded', false)
+            ->assertSee('GUEST ON', false);
+
+        // 2. Guest can view it directly inside Study Portal (NO login, NO download, PDF.js canvas viewer)
+        $this->app['auth']->forgetGuards();
+        $this->get('/study/pdf-library?all=1')->assertStatus(200)->assertSee('GUEST FREE', false);
+        $this->get('/study')->assertStatus(200)->assertSee('GUEST FREE (View Only)', false);
+        $gView = $this->get("/study/pdf-library/{$gPdf->id}/view");
+        $gView->assertStatus(200);
+        $gView->assertSee('Bharat SkillNova • Guest Viewer • View Only', false);
+        $gView->assertSee("/study/pdf-library/{$gPdf->id}/stream", false);
+        $gView->assertSee('pdfjsContainer', false);
+        $gView->assertSee('pdf.min.js', false);
+
+        // Stream returns inline PDF (never attachment download)
+        $stream = $this->get("/study/pdf-library/{$gPdf->id}/stream");
+        $stream->assertStatus(200);
+        $this->assertStringContainsString('inline;', (string) $stream->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('no-store', (string) $stream->headers->get('Cache-Control'));
+
+        // Toggle Guest OFF -> Guest is blocked again
+        $this->actingAs($admin)->post("/admin/study-pdfs/{$gPdf->id}/toggle-guest")->assertStatus(302);
+        $this->assertFalse($gPdf->fresh()->is_guest_allowed);
+        $this->app['auth']->forgetGuards();
+        $this->get("/study/pdf-library/{$gPdf->id}/view")->assertRedirect(route('study.login'));
+        $this->get("/study/pdf-library/{$gPdf->id}/stream")->assertStatus(403);
+
+        // 3. Student Mock Test links (show & start) redirect to Study Portal via SSO
+        $stuUser = User::whereHas('student')->where('role', 'student')->first();
+        if ($stuUser) {
+            foreach (['/student/mock-tests', '/student/mock-tests/1', '/student/mock-tests/1/start'] as $stuUrl) {
+                $redir = $this->actingAs($stuUser)->get($stuUrl);
+                $redir->assertStatus(302);
+                $ssoUrl = $redir->headers->get('Location');
+                $this->assertStringContainsString('/sso?', $ssoUrl);
+                if (str_contains($stuUrl, '/1')) {
+                    $this->assertStringContainsString('test_id=1', $ssoUrl);
+                }
+            }
+
+            $showRedir = $this->actingAs($stuUser)->get('/student/mock-tests/1');
+            $ssoUrl = $showRedir->headers->get('Location');
+
+            // Follow SSO link when logged out -> auto-logs in and lands on /mock-tests/1
+            $this->app['auth']->forgetGuards();
+            $parsed = parse_url($ssoUrl);
+            $ssoPath = ($parsed['path'] ?? '/study/sso') . '?' . ($parsed['query'] ?? '');
+            $final = $this->get($ssoPath);
+            $final->assertStatus(302);
+            $this->assertStringContainsString('/mock-tests/1', $final->headers->get('Location'));
+            $this->assertAuthenticatedAs($stuUser);
+        }
+    }
+
+    public function test_external_study_url_and_student_material_pdf_redirect_to_study_portal(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        // Configure external study URL without explicitly setting study_host
+        config([
+            'bharatskillnova.study_host'         => 'study.bharatskillnova.com',
+            'bharatskillnova.student_host'       => 'student.bharatskillnova.com',
+            'bharatskillnova.destinations.study' => 'https://study.bharatskillnova.com',
+        ]);
+
+        $stuUser = User::whereHas('student')->where('role', 'student')->first();
+        $this->assertNotNull($stuUser);
+        $student = $stuUser->student;
+        $admission = $student->admissions()->first();
+        $courseId = $admission?->course_id ?? Course::value('id');
+
+        $redir = $this->actingAs($stuUser)->get('/student/mock-tests/1');
+        $redir->assertStatus(302);
+        $this->assertStringStartsWith('https://study.bharatskillnova.com/sso?', (string) $redir->headers->get('Location'));
+
+        // Student clicking a PDF StudyMaterial redirects to Study Portal view-only viewer (no download)
+        $pdfPath = 'materials/test_view_only.pdf';
+        \Illuminate\Support\Facades\Storage::disk('public')->put($pdfPath, '%PDF-1.4 test');
+        $mat = \App\Models\StudyMaterial::create([
+            'title'         => 'View Only Course PDF',
+            'slug'          => 'view-only-course-pdf-' . uniqid(),
+            'course_id'     => $courseId,
+            'centre_id'     => $student->centre_id,
+            'material_type' => 'pdf',
+            'file_path'     => $pdfPath,
+            'status'        => true,
+        ]);
+
+        $matRedir = $this->actingAs($stuUser)->get(route('student.study-materials.download', $mat->id));
+        $matRedir->assertStatus(302);
+        $matSsoUrl = (string) $matRedir->headers->get('Location');
+        $this->assertStringStartsWith('https://study.bharatskillnova.com/sso?', $matSsoUrl);
+        $this->assertStringContainsString('section=note', $matSsoUrl);
+        $this->assertStringContainsString('material_id=' . $mat->id, $matSsoUrl);
+
+        // Follow SSO URL via global /study/sso route (since study_host routes register at boot time)
+        $this->app['auth']->forgetGuards();
+        $parsed = parse_url($matSsoUrl);
+        $ssoResp = $this->get('/study/sso?' . ($parsed['query'] ?? ''));
+        $ssoResp->assertStatus(302);
+        $this->assertEquals("https://study.bharatskillnova.com/notes/{$mat->id}/download", $ssoResp->headers->get('Location'));
+    }
+
+    public function test_deleting_uploaded_pdf_removes_private_file(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $admin = User::where('role', 'super_admin')->first() ?? User::where('role', 'admin')->first();
+        $fakePdf = \Illuminate\Http\UploadedFile::fake()->create('to_delete.pdf', 50, 'application/pdf');
+
+        $this->actingAs($admin)->post('/admin/study-pdfs', [
+            'title'    => 'Temp Delete PDF',
+            'pdf_file' => $fakePdf,
+        ])->assertStatus(302);
+
+        $pdf = StudyPdf::where('title', 'Temp Delete PDF')->first();
+        $this->assertNotNull($pdf);
+        $storedPath = $pdf->file_path;
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($storedPath);
+
+        $this->actingAs($admin)->delete("/admin/study-pdfs/{$pdf->id}")->assertStatus(302);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertMissing($storedPath);
     }
 }

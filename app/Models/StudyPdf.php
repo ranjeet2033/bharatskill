@@ -16,8 +16,10 @@ class StudyPdf extends Model
         'subject_name',
         'chapter_name',
         'price',
+        'is_guest_allowed',
         'drive_url',
         'drive_file_id',
+        'file_path',
         'description',
         'is_active',
         'approval_status',
@@ -28,8 +30,9 @@ class StudyPdf extends Model
     ];
 
     protected $casts = [
-        'is_active'   => 'boolean',
-        'price'       => 'decimal:2',
+        'is_active'        => 'boolean',
+        'is_guest_allowed' => 'boolean',
+        'price'            => 'decimal:2',
         'approved_at' => 'datetime',
         'sort_order'  => 'integer',
     ];
@@ -40,6 +43,7 @@ class StudyPdf extends Model
     protected $hidden = [
         'drive_url',
         'drive_file_id',
+        'file_path',
     ];
 
     public function course()
@@ -70,6 +74,46 @@ class StudyPdf extends Model
     public function isPaid(): bool
     {
         return !$this->isFree();
+    }
+
+    public function isGuestAccessible(): bool
+    {
+        return (bool) $this->is_guest_allowed && $this->isFree();
+    }
+
+    public function uploadedFileDisk(): ?string
+    {
+        if (empty($this->file_path)) {
+            return null;
+        }
+        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($this->file_path)) {
+            return 'local';
+        }
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->file_path)) {
+            return 'public';
+        }
+        return null;
+    }
+
+    public function hasUploadedFile(): bool
+    {
+        return $this->uploadedFileDisk() !== null;
+    }
+
+    public function sourceType(): string
+    {
+        $hasDrive = !empty($this->drive_file_id) || !empty(self::extractDriveFileId($this->drive_url));
+        $hasFile = $this->hasUploadedFile();
+        if ($hasDrive && $hasFile) {
+            return 'both';
+        }
+        if ($hasDrive) {
+            return 'drive';
+        }
+        if ($hasFile) {
+            return 'upload';
+        }
+        return 'none';
     }
 
     public function isPurchasedByStudent(int $studentId): bool

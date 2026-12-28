@@ -106,18 +106,18 @@
                             </div>
 
                             <div class="col-md-6" id="fileUploadContainer">
-                                <label for="file" class="form-label fw-semibold">Upload Digital Document</label>
+                                <label for="file" class="form-label fw-semibold">Upload PDF / Document (Option 1)</label>
                                 <input type="file" class="form-control @error('file') is-invalid @enderror" id="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip">
-                                <div class="form-text small">Allowed: PDF, DOC, XLS, ZIP (Max 20 MB).</div>
+                                <div class="form-text small">Allowed: PDF, DOC, XLS, ZIP (Max 20 MB). PDFs are view-only in Study Portal.</div>
                                 @error('file')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
 
                             <div class="col-md-6" id="externalUrlContainer">
-                                <label for="external_url" class="form-label fw-semibold">External Resource / Video URL</label>
-                                <input type="url" class="form-control @error('external_url') is-invalid @enderror" id="external_url" name="external_url" value="{{ old('external_url') }}" placeholder="https://youtube.com/watch?v=... or https://drive.google.com/...">
-                                <div class="form-text small">Used for online video lessons or cloud-hosted assets.</div>
+                                <label for="external_url" class="form-label fw-semibold">Google Drive Link / Video URL (Option 2)</label>
+                                <input type="url" class="form-control @error('external_url') is-invalid @enderror" id="external_url" name="external_url" value="{{ old('external_url') }}" placeholder="https://drive.google.com/file/d/.../view or https://youtube.com/...">
+                                <div class="form-text small">Google Drive PDF links automatically open in view-only mode.</div>
                                 @error('external_url')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -131,8 +131,6 @@
                                 @enderror
                             </div>
 
-                            <div class="col-md-12">
-                                <div class="form-check form-switch mt-2">
                             <div class="col-12 mt-3">
                                 <label for="category" class="form-label fw-semibold">Study Portal Category</label>
                                 <select class="form-select" id="category" name="category">

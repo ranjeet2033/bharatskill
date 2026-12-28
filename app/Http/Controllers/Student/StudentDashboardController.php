@@ -47,26 +47,54 @@ class StudentDashboardController extends Controller
     }
 
     /**
+     * Resolve Study Portal base URL reliably (uses dedicated study subdomain when configured).
+     */
+    public static function resolveStudyBaseUrl(): string
+    {
+        $configured = rtrim((string) config('bharatskillnova.destinations.study'), '/');
+        $configuredHost = parse_url($configured, PHP_URL_HOST);
+        $currentHost = request()?->getHost();
+
+        if (
+            config('bharatskillnova.study_host')
+            || (!empty($configuredHost) && !empty($currentHost) && strtolower($configuredHost) !== strtolower($currentHost) && !str_ends_with(parse_url($configured, PHP_URL_PATH) ?: '', '/study'))
+        ) {
+            return $configured;
+        }
+
+        return url('/study');
+    }
+
+    /**
      * Redirect logged-in student seamlessly to Study Portal (study.bharatskillnova.com) via signed SSO.
      */
-    public function redirectToStudyPortal(string $section = 'mock-tests')
+    public function redirectToStudyPortal(\Illuminate\Http\Request $request, string $section = 'mock-tests')
     {
         $user = Auth::user();
-        $section = in_array($section, ['mock-tests', 'materials', 'pdf-library'], true) ? $section : 'mock-tests';
+        $allowedSections = ['mock-tests', 'mock-test', 'mock-test-result', 'materials', 'pdf-library', 'note'];
+        $section = in_array($section, $allowedSections, true) ? $section : 'mock-tests';
+        $testId = (int) $request->query('test_id', 0);
+        $materialId = (int) $request->query('material_id', 0);
+        $attemptId = (int) $request->query('attempt_id', 0);
         $exp = now()->addMinutes(5)->timestamp;
-        $payload = "{$user->id}|{$exp}|{$section}";
+
+        $payload = "{$user->id}|{$exp}|{$section}|{$testId}";
+        if ($materialId > 0 || $attemptId > 0) {
+            $payload .= "|{$materialId}|{$attemptId}";
+        }
         $sig = hash_hmac('sha256', $payload, (string) config('app.key'));
 
-        $studyBase = config('bharatskillnova.study_host')
-            ? rtrim((string) config('bharatskillnova.destinations.study'), '/')
-            : url('/study');
+        $studyBase = self::resolveStudyBaseUrl();
 
-        $ssoUrl = $studyBase . '/sso?' . http_build_query([
-            'uid'     => $user->id,
-            'exp'     => $exp,
-            'section' => $section,
-            'sig'     => $sig,
-        ]);
+        $ssoUrl = $studyBase . '/sso?' . http_build_query(array_filter([
+            'uid'         => $user->id,
+            'exp'         => $exp,
+            'section'     => $section,
+            'test_id'     => $testId > 0 ? $testId : null,
+            'material_id' => $materialId > 0 ? $materialId : null,
+            'attempt_id'  => $attemptId > 0 ? $attemptId : null,
+            'sig'         => $sig,
+        ], fn ($v) => $v !== null));
 
         return redirect()->away($ssoUrl);
     }

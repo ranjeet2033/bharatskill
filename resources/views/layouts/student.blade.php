@@ -1497,7 +1497,7 @@
                     <!-- Learning & Mock Tests Dropdown with Submenu -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ request()->routeIs('student.mock-tests*') || request()->routeIs('student.study-materials*') ? 'active' : '' }}" 
-                           href="{{ route('student.mock-tests.index') }}" 
+                           href="{{ route('student.study-portal.sso', 'mock-tests') }}" 
                            id="studentStoreDropdown" 
                            role="button" 
                            data-bs-toggle="dropdown" 

@@ -163,8 +163,8 @@
                         <i class="fa-solid fa-gear fa-xl"></i>
                     </div>
                     <div>
-                        <h6 class="fw-bold text-dark mb-1">Page Configurations</h6>
-                        <p class="text-muted small mb-0">Stats, address, helpline & socials</p>
+                        <h6 class="fw-bold text-dark mb-1">Members &amp; Site Settings</h6>
+                        <p class="text-muted small mb-0">Board members, social links, WhatsApp &amp; stats</p>
                     </div>
                 </div>
             </a>

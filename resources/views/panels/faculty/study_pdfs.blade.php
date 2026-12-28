@@ -23,7 +23,7 @@
             <div class="card border-0 shadow-sm rounded-3 bg-white">
                 <div class="card-header bg-white py-3 fw-bold">Add Subject PDF</div>
                 <div class="card-body">
-                    <form method="POST" action="{{ route('faculty.study-pdfs.store') }}">
+                    <form method="POST" action="{{ route('faculty.study-pdfs.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-2">
                             <label class="form-label small fw-bold">PDF Title *</label>
@@ -46,9 +46,13 @@
                             <label class="form-label small fw-bold">Chapter</label>
                             <input type="text" name="chapter_name" class="form-control form-control-sm">
                         </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Google Drive PDF Link (Option 1)</label>
+                            <input type="text" name="drive_url" class="form-control form-control-sm" placeholder="https://drive.google.com/file/d/.../view">
+                        </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Google Drive PDF Link *</label>
-                            <input type="text" name="drive_url" class="form-control form-control-sm" placeholder="https://drive.google.com/file/d/.../view" required>
+                            <label class="form-label small fw-bold">Or Upload PDF File (Option 2)</label>
+                            <input type="file" name="pdf_file" class="form-control form-control-sm" accept="application/pdf">
                         </div>
                         <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Submit for Approval</button>
                     </form>

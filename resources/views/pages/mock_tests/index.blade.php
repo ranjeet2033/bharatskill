@@ -37,7 +37,7 @@
                 <div class="d-flex flex-column flex-sm-row gap-3">
                     <a href="{{ $studentLoginUrl }}"
                        class="btn bsn-btn-franchise-pill px-4 py-2.5 text-decoration-none text-start d-inline-flex align-items-center gap-3 shadow-sm">
-                        <span class="rounded-circle bg-white bg-opacity-20 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+                        <span class="rounded-circle bg-white bg-opacity-25 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
                             <i class="fa-solid fa-user-graduate"></i>
                         </span>
                         <span>
@@ -167,7 +167,7 @@
                     ['Chapter-wise Test', 'Topic-wise practice for mastery', 'fa-layer-group', 'green', '#freeMockTestsSection', true],
                     ['Daily Quiz', 'Quick practice quiz every day', 'fa-circle-question', 'blue', '#freeMockTestsSection', true],
                     ['Current Affairs', 'Daily, weekly & monthly updates', 'fa-newspaper', 'orange', route('news'), true],
-                    ['Study Notes PDF', 'Download crisp notes & PDFs', 'fa-file-pdf', 'green', !empty($isRegistered) ? route('student.study-materials') : $studentLoginUrl, false],
+                    ['Study Notes PDF', 'View crisp notes & PDFs online', 'fa-file-pdf', 'green', route('study.pdf-library.index'), true],
                     ['Video Classes', 'Recorded & live classes', 'fa-video', 'purple', !empty($isRegistered) ? route('student.course') : $studentLoginUrl, false],
                     ['Doubt Support', 'Ask doubts, get quick answers', 'fa-comments', 'orange', !empty($isRegistered) ? route('student.support') : $studentLoginUrl, false],
                     ['Result & Rank', 'Instant result with rank', 'fa-trophy', 'blue', '#leaderboardSection', true],
@@ -367,8 +367,13 @@
                     @if(!empty($studyPdfs) && $studyPdfs->isNotEmpty())
                         <div class="row g-3">
                             @foreach($studyPdfs as $pdf)
+                                @php
+                                    $cardGuest = $pdf->isGuestAccessible();
+                                    $cardPaid = (float) $pdf->price > 0;
+                                    $cardHref = $cardGuest ? route('study.pdf-library.view', $pdf->id) : route('study.pdf-library.index');
+                                @endphp
                                 <div class="col-md-6 col-lg-4">
-                                    <a href="{{ route('study.pdf-library.index') }}" class="text-decoration-none">
+                                    <a href="{{ $cardHref }}" class="text-decoration-none">
                                         <div class="border rounded-3 p-3 h-100 d-flex align-items-center gap-3 bg-light-subtle" style="transition:all .15s;">
                                             <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0 text-white fw-bold" style="width:42px;height:48px;background:#dc2626;font-size:0.65rem;">
                                                 <div class="text-center lh-1"><i class="fa-solid fa-file-pdf fs-6 d-block mb-1"></i>PDF</div>
@@ -379,9 +384,19 @@
                                                     {{ $pdf->course?->course_name ?? 'All Courses' }}
                                                     @if($pdf->subject_name) &bull; {{ $pdf->subject_name }} @endif
                                                 </div>
-                                                <span class="badge bg-warning-subtle text-dark rounded-pill mt-1" style="font-size:0.66rem;">
-                                                    <i class="fa-solid fa-lock text-warning me-1"></i> DOB Locked
-                                                </span>
+                                                @if($cardGuest)
+                                                    <span class="badge rounded-pill mt-1 text-white" style="font-size:0.66rem; background:#0F9D58;">
+                                                        <i class="fa-solid fa-eye me-1"></i> GUEST FREE (View Only)
+                                                    </span>
+                                                @elseif($cardPaid)
+                                                    <span class="badge rounded-pill mt-1 text-white" style="font-size:0.66rem; background:#0B3D91;">
+                                                        <i class="fa-solid fa-lock me-1"></i> PAID ₹{{ number_format((float) $pdf->price, 0) }}
+                                                    </span>
+                                                @else
+                                                    <span class="badge bg-warning-subtle text-dark rounded-pill mt-1" style="font-size:0.66rem;">
+                                                        <i class="fa-solid fa-lock text-warning me-1"></i> DOB Locked
+                                                    </span>
+                                                @endif
                                             </div>
                                         </div>
                                     </a>
@@ -422,11 +437,11 @@
                                 </div>
                                 <h3 class="h6 fw-bold mb-2 text-dark">{{ $note->title }}</h3>
                                 <p class="small text-muted mb-3 flex-grow-1" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                                    {{ $note->description ?? 'Downloadable study notes & practice material.' }}
+                                    {{ $note->description ?? 'View-only study notes & practice material.' }}
                                 </p>
                                 @if($note->is_free || !empty($isRegistered))
                                     <a href="{{ route('study.notes.download', $note) }}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold">
-                                        <i class="fa-solid fa-download me-1"></i> Open / Download
+                                        <i class="fa-solid fa-eye me-1"></i> View in Portal (No Download)
                                     </a>
                                 @else
                                     <button type="button" data-bs-toggle="modal" data-bs-target="#guestUnlockModal" class="btn btn-sm btn-outline-primary rounded-pill w-100 fw-semibold">
@@ -453,7 +468,7 @@
             </div>
             <div class="modal-body">
                 <p class="text-muted small mb-3">
-                    Guest users can attempt Free Mock Tests and download Free Notes without login.
+                    Guest users can attempt Free Mock Tests and view Free Notes online without login.
                     This content is reserved for Registered Students. Please Register or Login to unlock full access.
                 </p>
                 <div class="d-grid gap-2">

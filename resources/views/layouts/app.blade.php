@@ -109,7 +109,7 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link bsn-nav-link dropdown-toggle {{ request()->routeIs('verify*') || request()->routeIs('exam*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">Certificate Verification</a>
                             <ul class="dropdown-menu bsn-dropdown-menu border-0 shadow-lg p-2">
-                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ config('bharatskillnova.destinations.verify') ?: route('verify.certificate') }}"><i class="fa-solid fa-certificate me-2 text-primary"></i>Certificate &amp; Marksheet Verification</a></li>
+                                <li><a class="dropdown-item bsn-dropdown-item" href="{{ $verifyPortalUrl }}"><i class="fa-solid fa-certificate me-2 text-primary"></i>Certificate &amp; Marksheet Verification</a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('verify.student.search') }}"><i class="fa-solid fa-id-card me-2 text-success"></i>Student ID Verification</a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('exam.guidelines') }}"><i class="fa-solid fa-book-open-reader me-2 text-info"></i>Exam &amp; Certificate Guidelines</a></li>
                                 <li><a class="dropdown-item bsn-dropdown-item" href="{{ route('exam.schedule') }}"><i class="fa-solid fa-calendar-days me-2 text-warning"></i>Exam Schedule</a></li>
@@ -379,10 +379,20 @@
                         <li><a href="{{ route('contact') }}" class="text-warning fw-semibold text-nowrap">Send Enquiry / Message &rarr;</a></li>
                     </ul>
                     <div class="d-flex gap-2">
-                        <a href="#" class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        @php
+                            $fbUrl = $instituteSettings['social_facebook'] ?? null;
+                            $igUrl = $instituteSettings['social_instagram'] ?? null;
+                            $ytUrl = $instituteSettings['social_youtube'] ?? null;
+                            $liUrl = $instituteSettings['social_linkedin'] ?? null;
+                            $twUrl = $instituteSettings['social_twitter'] ?? null;
+                        @endphp
+                        <a href="{{ $fbUrl ?: '#' }}" @if($fbUrl) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="{{ $igUrl ?: '#' }}" @if($igUrl) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="{{ $ytUrl ?: '#' }}" @if($ytUrl) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="{{ $liUrl ?: '#' }}" @if($liUrl) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        @if($twUrl)
+                            <a href="{{ $twUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light" style="width:34px;height:34px;padding:0;border-radius:6px;" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+                        @endif
                     </div>
                 </div>
             </div>

@@ -104,13 +104,22 @@
                             </div>
 
                             <div class="d-grid gap-2">
-                                @if(($material->external_url || $material->class_link) && empty($material->file_path))
+                                @php
+                                    $matExt = strtolower(pathinfo((string) $material->file_path, PATHINFO_EXTENSION));
+                                    $matIsDrive = $material->external_url && \App\Models\StudyPdf::extractDriveFileId($material->external_url);
+                                    $matIsPdf = $material->material_type === 'pdf' || $matExt === 'pdf' || $matIsDrive;
+                                @endphp
+                                @if($matIsDrive && empty($material->file_path))
+                                    <a href="{{ route('student.study-materials.download', $material->id) }}" class="btn btn-sm btn-primary rounded-2 py-1 fw-semibold" style="font-size: 0.75rem;">
+                                        <i class="fa-solid fa-eye me-1"></i> View PDF (No Download)
+                                    </a>
+                                @elseif(($material->external_url || $material->class_link) && empty($material->file_path))
                                     <a href="{{ $material->class_link ?: $material->external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-2 py-1 fw-semibold" style="font-size: 0.75rem;">
                                         <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open Link / Class
                                     </a>
                                 @elseif($material->file_path)
                                     <a href="{{ route('student.study-materials.download', $material->id) }}" class="btn btn-sm btn-primary rounded-2 py-1 fw-semibold" style="font-size: 0.75rem;">
-                                        <i class="fa-solid fa-cloud-arrow-down me-1"></i> Download
+                                        <i class="fa-solid {{ $matIsPdf ? 'fa-eye' : 'fa-cloud-arrow-down' }} me-1"></i> {{ $matIsPdf ? 'View PDF (No Download)' : 'Open File' }}
                                     </a>
                                 @endif
 

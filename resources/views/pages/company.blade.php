@@ -80,7 +80,12 @@
                         <div class="text-secondary">
                             <strong>Address:</strong> {{ $instituteSettings['corporate_address'] ?? 'New Delhi, India' }}<br>
                             <strong>Mobile / Helpline:</strong> <a href="tel:{{ $instituteSettings['contact_phone'] ?? '9162384660' }}" class="text-decoration-none fw-bold text-primary">{{ $instituteSettings['contact_phone'] ?? '9162384660' }}</a><br>
-                            <strong>WhatsApp:</strong> <a href="https://wa.me/91{{ $instituteSettings['whatsapp_number'] ?? '9162384660' }}" target="_blank" class="text-decoration-none fw-bold text-success">{{ $instituteSettings['whatsapp_number'] ?? '9162384660' }}</a>
+                            @php
+                                $waCompDigits = preg_replace('/[^0-9]/', '', (string) ($instituteSettings['whatsapp_number'] ?? '919651125382'));
+                                if (strlen($waCompDigits) === 10) { $waCompDigits = '91' . $waCompDigits; }
+                                $waCompGreeting = $instituteSettings['whatsapp_hello_message'] ?? 'Hello Bharat SkillNova';
+                            @endphp
+                            <strong>WhatsApp:</strong> <a href="https://api.whatsapp.com/send/?phone={{ $waCompDigits }}&text={{ urlencode($waCompGreeting) }}&type=phone_number&app_absent=0" target="_blank" class="text-decoration-none fw-bold text-success">+{{ $waCompDigits }}</a>
                         </div>
                     </div>
                 </div>

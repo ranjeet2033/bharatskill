@@ -507,6 +507,26 @@ h1, h2, h3, h4, h5, h6, .font-poppins {
     white-space: nowrap;
 }
 
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .bsn-navbar .container {
+        max-width: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .bsn-nav-link {
+        font-size: 0.79rem;
+        padding: 0.36rem 0.34rem !important;
+    }
+    .bsn-navbar .bsn-btn-login-pill {
+        padding: 0.36rem 0.72rem;
+        font-size: 0.79rem;
+    }
+    .bsn-navbar .bsn-btn-franchise-pill {
+        padding: 0.36rem 0.78rem;
+        font-size: 0.79rem;
+    }
+}
+
 .bsn-nav-link:hover,
 .bsn-nav-link.active {
     color: var(--bsn-blue) !important;

@@ -709,7 +709,7 @@ class PublicMockTestController extends Controller
     }
 
     /**
-     * Download or open a Study Note (Free for Guests; Registered/Enrolled required for Paid/Locked Notes).
+     * View a Study Note strictly inside the Study Portal (never force-download PDFs).
      */
     public function downloadFreeNote(Request $request, \App\Models\StudyMaterial $material)
     {
@@ -722,18 +722,101 @@ class PublicMockTestController extends Controller
                 ->with('error', 'Please Register / Login to Access This Content.');
         }
 
+        $previewUrl = null;
+        $isUploadedPdf = false;
         if ($material->external_url) {
-            return redirect()->away($material->external_url);
+            $ext = trim((string) $material->external_url);
+            $scheme = strtolower((string) parse_url($ext, PHP_URL_SCHEME));
+            if (!in_array($scheme, ['http', 'https'], true)) {
+                return back()->with('error', 'Study note link is invalid.');
+            }
+            $driveId = \App\Models\StudyPdf::extractDriveFileId($ext);
+            $previewUrl = $driveId
+                ? "https://drive.google.com/file/d/{$driveId}/preview"
+                : $ext;
+        } elseif ($material->file_path) {
+            $resolved = $this->resolveMaterialFilePath($material->file_path);
+            if ($resolved) {
+                $ext = strtolower(pathinfo($resolved, PATHINFO_EXTENSION));
+                $isUploadedPdf = ($ext === 'pdf' || $material->material_type === 'pdf');
+                $previewUrl = route('study.notes.stream', $material);
+            }
         }
 
-        if ($material->file_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($material->file_path)) {
-            return response()->download(\Illuminate\Support\Facades\Storage::disk('public')->path($material->file_path));
+        if (!$previewUrl) {
+            return back()->with('error', 'Study note file is not available right now.');
         }
 
-        if ($material->file_path && file_exists(public_path($material->file_path))) {
-            return response()->download(public_path($material->file_path));
+        // Pseudo-object for the shared secure in-portal viewer
+        $pseudoPdf = new \App\Models\StudyPdf([
+            'title'        => $material->title,
+            'subject_name' => $material->category ?: 'Study Note',
+        ]);
+        $pseudoPdf->setRelation('course', $material->course);
+
+        return view('pages.pdf_library.viewer', [
+            'pdf'           => $pseudoPdf,
+            'student'       => $student,
+            'previewUrl'    => $previewUrl,
+            'isUploadedPdf' => $isUploadedPdf,
+            'backUrl'       => route('study.index') . '#studyNotesSection',
+        ]);
+    }
+
+    /**
+     * Safely resolve a StudyMaterial file path within storage/app/public or public/.
+     */
+    protected function resolveMaterialFilePath(?string $relativePath): ?string
+    {
+        if (empty($relativePath) || str_contains($relativePath, "\0")) {
+            return null;
+        }
+        $normalized = ltrim(str_replace('\\', '/', $relativePath), '/');
+        if (str_contains($normalized, '../')) {
+            return null;
         }
 
-        return back()->with('error', 'Study note file is not available right now.');
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($normalized)) {
+            return \Illuminate\Support\Facades\Storage::disk('public')->path($normalized);
+        }
+
+        $publicRoot = realpath(public_path());
+        $candidate = realpath(public_path($normalized));
+        if ($publicRoot && $candidate && str_starts_with($candidate, $publicRoot . DIRECTORY_SEPARATOR) && is_file($candidate)) {
+            return $candidate;
+        }
+
+        return null;
+    }
+
+    /**
+     * Inline PDF stream for StudyMaterial notes inside Study Portal (never attachment download).
+     */
+    public function streamFreeNote(\App\Models\StudyMaterial $material)
+    {
+        abort_unless($material->status, 404);
+
+        $student = (Auth::check() && Auth::user()->isStudent()) ? Auth::user()->student : null;
+        if (!$material->is_free && !$student) {
+            abort(403, 'Login required');
+        }
+
+        $path = $this->resolveMaterialFilePath($material->file_path);
+        abort_unless($path && is_file($path), 404);
+
+        $mime = @mime_content_type($path) ?: 'application/pdf';
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $safeExt = $ext ? ".{$ext}" : '.pdf';
+        if ($ext === 'pdf') {
+            $mime = 'application/pdf';
+        }
+
+        return response()->file($path, [
+            'Content-Type'           => $mime,
+            'Content-Disposition'    => 'inline; filename="' . Str::slug($material->title) . $safeExt . '"',
+            'Cache-Control'          => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma'                 => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

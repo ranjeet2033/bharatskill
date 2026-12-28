@@ -145,7 +145,7 @@
                                                 <i class="fa-solid fa-play me-1"></i> Start Chapter {{ $ch->chapter_no }}
                                             </a>
                                         @else
-                                            <a href="{{ route('student.login') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold text-nowrap">
+                                            <a href="{{ route('study.login') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold text-nowrap">
                                                 <i class="fa-solid fa-lock me-1 text-warning"></i> Student Login
                                             </a>
                                         @endif
@@ -286,7 +286,7 @@
                             <i class="fa-solid fa-user-graduate me-1"></i> <strong>Enrolled Access:</strong> Sign in with your Student ID to unlock this course assessment.
                         </div>
 
-                        <a href="{{ route('student.login') }}" class="btn btn-primary btn-lg w-100 py-3 rounded-3 fw-bold shadow d-flex align-items-center justify-content-center gap-2">
+                        <a href="{{ route('study.login') }}" class="btn btn-primary btn-lg w-100 py-3 rounded-3 fw-bold shadow d-flex align-items-center justify-content-center gap-2">
                             <i class="fa-solid fa-right-to-bracket"></i> Student Login to Unlock
                         </a>
                     @endif
