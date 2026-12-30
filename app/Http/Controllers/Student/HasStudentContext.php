@@ -48,7 +48,20 @@ trait HasStudentContext
      */
     protected function getActiveAdmission(Student $student): ?Admission
     {
-        $admission = $student->admissions()->with(['course.subjects', 'batch', 'centre'])->latest()->first();
+        $admission = $student->admissions()
+            ->with(['course.subjects', 'batch', 'centre'])
+            ->whereIn('status', ['active', 'enrolled'])
+            ->latest('id')
+            ->first()
+            ?? $student->admissions()
+                ->with(['course.subjects', 'batch', 'centre'])
+                ->where('status', '!=', 'cancelled')
+                ->latest('id')
+                ->first()
+            ?? $student->admissions()
+                ->with(['course.subjects', 'batch', 'centre'])
+                ->latest('id')
+                ->first();
 
         if ($admission) {
             \App\Services\FeeService::reconcileAdmissionPayments($admission);

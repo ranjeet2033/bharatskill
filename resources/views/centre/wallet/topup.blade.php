@@ -143,11 +143,67 @@
             <div class="card border-0 shadow-sm bg-white p-4 mb-3" style="border-radius:10px; border-top: 3px solid #FF8A00 !important;">
                 <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-bolt text-warning me-2"></i>Instant Online Payment (Razorpay)</h6>
                 <p class="small text-muted mb-3">Razorpay is enabled ({{ !empty($isSandbox) ? 'Sandbox' : 'Live' }} Mode). Pay online to credit Coins automatically.</p>
+
+                @if(session('online_order'))
+                    @php
+                        $onlineOrder = session('online_order');
+                        $isRzpOrder = !empty($onlineOrder['key_id']) && str_starts_with($onlineOrder['key_id'], 'rzp_');
+                    @endphp
+                    <div id="onlineOrderCheckoutCard" class="p-3 rounded-3 border border-warning bg-warning-subtle mb-3">
+                        <div class="small fw-bold text-dark mb-1">Order Ready: <span class="font-monospace">{{ $onlineOrder['order_id'] }}</span></div>
+                        <div class="small text-muted mb-2">Amount: <strong class="text-dark">₹{{ number_format((float) $onlineOrder['amount'], 2) }}</strong></div>
+
+                        <form id="rzpWalletVerifyForm" method="POST" action="{{ route('centre.wallet.recharge.verify') }}" class="d-none">
+                            @csrf
+                            <input type="hidden" name="order_id" value="{{ $onlineOrder['order_id'] }}">
+                            <input type="hidden" name="gateway_payment_id" id="rzp_wallet_payment_id">
+                            <input type="hidden" name="gateway_signature" id="rzp_wallet_signature">
+                        </form>
+
+                        @if($isRzpOrder)
+                            <button type="button" id="btnRzpWalletCheckout" class="btn btn-primary btn-sm w-100 fw-bold mb-2">
+                                <i class="fa-solid fa-lock me-1"></i> Open Razorpay Checkout (₹{{ number_format((float) $onlineOrder['amount'], 2) }})
+                            </button>
+                            <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                            <script>
+                            document.addEventListener('DOMContentLoaded', function () {
+                                const btn = document.getElementById('btnRzpWalletCheckout');
+                                const openRzp = function () {
+                                    if (typeof Razorpay === 'undefined') return;
+                                    const rzp = new Razorpay({
+                                        key: @json($onlineOrder['key_id']),
+                                        amount: {{ (int) ($onlineOrder['amount_paise'] ?? round(((float) $onlineOrder['amount']) * 100)) }},
+                                        currency: 'INR',
+                                        name: @json($instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA'),
+                                        description: 'Academy Coin Wallet Recharge',
+                                        order_id: @json($onlineOrder['order_id']),
+                                        prefill: {
+                                            name: @json($centre->director_name ?? $centre->centre_name),
+                                            email: @json($centre->email ?? ''),
+                                            contact: @json($centre->mobile ?? '')
+                                        },
+                                        theme: { color: '#0B3D91' },
+                                        handler: function (response) {
+                                            document.getElementById('rzp_wallet_payment_id').value = response.razorpay_payment_id;
+                                            document.getElementById('rzp_wallet_signature').value = response.razorpay_signature;
+                                            document.getElementById('rzpWalletVerifyForm').submit();
+                                        }
+                                    });
+                                    rzp.open();
+                                };
+                                btn?.addEventListener('click', openRzp);
+                                openRzp();
+                            });
+                            </script>
+                        @endif
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('centre.wallet.recharge.initiate') }}">
                     @csrf
                     <div class="input-group input-group-sm mb-2">
                         <span class="input-group-text">₹</span>
-                        <input type="number" name="amount" class="form-control fw-bold" min="100" value="1000" required>
+                        <input type="number" name="amount" class="form-control fw-bold" min="100" value="{{ session('online_order')['amount'] ?? 1000 }}" required>
                     </div>
                     <input type="hidden" name="payment_method" value="UPI">
                     <button type="submit" class="btn btn-warning text-dark btn-sm w-100 fw-bold">

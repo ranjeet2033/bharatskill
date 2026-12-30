@@ -258,7 +258,7 @@ class StudyPdfLibraryController extends Controller
             ], 422);
         }
 
-        if (!PaymentGatewayService::isSandbox() && str_starts_with($publicKey, 'rzp_') && !empty($secret)) {
+        if (str_starts_with($publicKey, 'rzp_') && !empty($secret) && $secret !== 'TECH_ERA_SECURE_SALT_KEY_2026') {
             try {
                 $resp = Http::withBasicAuth($publicKey, $secret)
                     ->timeout(10)
@@ -271,11 +271,22 @@ class StudyPdfLibraryController extends Controller
                             'student_id'   => (string) $student->id,
                         ],
                     ]);
-                if ($resp->successful() && !empty($resp->json('id'))) {
-                    $orderId = $resp->json('id');
+                if (!$resp->successful() || empty($resp->json('id'))) {
+                    Log::warning('StudyPdf Razorpay order unsuccessful', ['status' => $resp->status(), 'body' => $resp->body()]);
+                    return response()->json([
+                        'success'   => false,
+                        'retryable' => true,
+                        'message'   => 'Payment gateway could not create an order. Please try again.',
+                    ], 502);
                 }
+                $orderId = $resp->json('id');
             } catch (\Throwable $e) {
                 Log::warning('StudyPdf Razorpay order error: ' . $e->getMessage());
+                return response()->json([
+                    'success'   => false,
+                    'retryable' => true,
+                    'message'   => 'Payment gateway connection failed. Please try again.',
+                ], 502);
             }
         }
 
@@ -325,9 +336,22 @@ class StudyPdfLibraryController extends Controller
             ->where('student_id', $student->id)
             ->firstOrFail();
 
+        // Preserve completed status on duplicate callback (idempotent)
+        if ($purchase->status === 'completed') {
+            return response()->json([
+                'success' => true,
+                'message' => 'Payment already verified! Enter your Date of Birth (DD-MM-YYYY) to view the PDF.',
+            ]);
+        }
+
+        // Verify callback matches stored purchase order ID
+        if (empty($purchase->order_id) || !hash_equals((string) $purchase->order_id, (string) $validated['razorpay_order_id'])) {
+            return response()->json(['success' => false, 'message' => 'Order ID mismatch.'], 400);
+        }
+
         if (!app()->runningUnitTests() || !PaymentGatewayService::isSandbox()) {
             $secret = PaymentGatewayService::getKeySecret();
-            $expected = hash_hmac('sha256', $validated['razorpay_order_id'] . '|' . $validated['razorpay_payment_id'], (string) $secret);
+            $expected = hash_hmac('sha256', $purchase->order_id . '|' . $validated['razorpay_payment_id'], (string) $secret);
             if (empty($validated['razorpay_signature']) || !hash_equals($expected, $validated['razorpay_signature'])) {
                 $purchase->update(['status' => 'failed']);
                 return response()->json(['success' => false, 'message' => 'Invalid payment signature.'], 400);

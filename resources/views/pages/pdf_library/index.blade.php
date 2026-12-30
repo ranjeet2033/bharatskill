@@ -482,23 +482,8 @@ async function buySelectedPdf() {
             window.location.reload();
             return;
         }
-        if (data.is_sandbox) {
-            const vRes = await fetch("{{ url('/study/pdf-library') }}/" + currentSelectedPdfId + "/checkout/verify", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json',
-                },
-                body: JSON.stringify({
-                    purchase_id: data.purchase_id,
-                    razorpay_order_id: data.order_id,
-                    razorpay_payment_id: 'pay_sandbox_' + Date.now(),
-                }),
-            });
-            const vData = await vRes.json();
-            alert(vData.message || 'Payment completed!');
-            window.location.reload();
+        if (typeof Razorpay === 'undefined' || !data.key_id || !data.key_id.startsWith('rzp_')) {
+            alert('Payment gateway is not configured or unavailable. Please try again later.');
             return;
         }
         const rzp = new Razorpay({

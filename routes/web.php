@@ -350,7 +350,7 @@ Route::middleware(['role:super_admin,admin,support'])->prefix('admin')->name('ad
     Route::post('/support/{ticket}/reply', [AdminSupportController::class, 'reply'])->name('support.reply');
     Route::post('/support/{ticket}/assign', [AdminSupportController::class, 'assign'])->name('support.assign');
     Route::post('/support/{ticket}/status', [AdminSupportController::class, 'updateStatus'])->name('support.status');
-    Route::resource('support', AdminSupportController::class)->parameters(['support' => 'ticket']);
+    Route::resource('support', AdminSupportController::class)->parameters(['support' => 'ticket'])->except(['edit', 'update']);
 });
 
 Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -449,7 +449,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::put('/mock-tests/{mock_test}/questions/{question}', [AdminMockTestController::class, 'updateQuestion'])->name('mock-tests.questions.update');
     Route::delete('/mock-tests/{mock_test}/questions/{question}', [AdminMockTestController::class, 'destroyQuestion'])->name('mock-tests.questions.destroy');
     Route::get('/mock-tests/{mock_test}/attempts', [AdminMockTestController::class, 'attempts'])->name('mock-tests.attempts');
-    Route::resource('mock-tests', AdminMockTestController::class);
+    Route::resource('mock-tests', AdminMockTestController::class)->except(['show']);
 
     // Module 7: Study Materials
     Route::post('/materials/{material}/toggle-status', [AdminMaterialController::class, 'toggleStatus'])->name('materials.toggle-status');
@@ -461,7 +461,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     // Marksheet Print (moved to shared read-only group with Exam Controller)
     Route::post('/certificates/{certificate}/revoke', [AdminCertificateController::class, 'revoke'])->name('certificates.revoke');
     Route::post('/certificates/{certificate}/reissue', [AdminCertificateController::class, 'reissue'])->name('certificates.reissue');
-    Route::resource('certificates', AdminCertificateController::class);
+    Route::resource('certificates', AdminCertificateController::class)->except(['edit', 'update', 'destroy']);
 
     // Module 9: Fees & Payments
     Route::get('/fees/dues', [AdminFeeController::class, 'dues'])->name('fees.dues');
@@ -492,7 +492,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     // Module 11: Downloads & Resources
     Route::post('/downloads/{download}/toggle-status', [AdminDownloadController::class, 'toggleStatus'])->name('downloads.toggle-status');
     Route::get('/downloads/{download}/download', [AdminDownloadController::class, 'downloadFile'])->name('downloads.download-file');
-    Route::resource('downloads', AdminDownloadController::class);
+    Route::resource('downloads', AdminDownloadController::class)->except(['show']);
 
     // Module 12: Wallet History & Ledger Adjustments
     Route::get('/wallet', [AdminWalletController::class, 'index'])->name('wallet.index');
@@ -511,7 +511,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
     Route::get('/expenses/marketing/{marketing}/edit', [AdminExpenseController::class, 'editMarketing'])->name('expenses.marketing.edit');
     Route::put('/expenses/marketing/{marketing}', [AdminExpenseController::class, 'updateMarketing'])->name('expenses.marketing.update');
     Route::delete('/expenses/marketing/{marketing}', [AdminExpenseController::class, 'destroyMarketing'])->name('expenses.marketing.destroy');
-    Route::resource('expenses', AdminExpenseController::class);
+    Route::resource('expenses', AdminExpenseController::class)->except(['show']);
 
     // Module 15: Website CMS
     Route::get('/cms', [AdminCmsController::class, 'index'])->name('cms.index');
@@ -548,7 +548,7 @@ Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->
 
     // Hero Banners & Slider
     Route::post('/banners/{banner}/toggle-status', [AdminBannerController::class, 'toggleStatus'])->name('banners.toggle-status');
-    Route::resource('banners', AdminBannerController::class);
+    Route::resource('banners', AdminBannerController::class)->except(['show']);
 
     // Module 16: Notifications & Broadcasting
     Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');

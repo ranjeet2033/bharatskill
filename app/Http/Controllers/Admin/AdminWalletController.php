@@ -166,13 +166,14 @@ class AdminWalletController extends Controller
 
     public function approveTransaction(Request $request, CentreWalletTransaction $transaction)
     {
-        if ($transaction->status !== 'pending') {
-            return back()->with('error', 'Only pending top-up requests can be approved.');
-        }
+        $approvedTxn = DB::transaction(function () use ($transaction, $request) {
+            $lockedTxn = CentreWalletTransaction::where('id', $transaction->id)->lockForUpdate()->first();
+            if (!$lockedTxn || $lockedTxn->status !== 'pending') {
+                return null;
+            }
 
-        DB::transaction(function () use ($transaction, $request) {
             $wallet = CentreWallet::firstOrCreate(
-                ['centre_id' => $transaction->centre_id],
+                ['centre_id' => $lockedTxn->centre_id],
                 [
                     'balance'        => 0.00,
                     'total_credited' => 0.00,
@@ -183,60 +184,75 @@ class AdminWalletController extends Controller
 
             $wallet = CentreWallet::where('id', $wallet->id)->lockForUpdate()->first();
 
-            $newBalance = (float) $wallet->balance + (float) $transaction->amount;
+            $newBalance = (float) $wallet->balance + (float) $lockedTxn->amount;
             $wallet->balance = $newBalance;
-            $wallet->total_credited = (float) $wallet->total_credited + (float) $transaction->amount;
+            $wallet->total_credited = (float) $wallet->total_credited + (float) $lockedTxn->amount;
             $wallet->save();
 
             $remarks = $request->input('remarks');
-            $transaction->update([
+            $lockedTxn->update([
                 'status'        => 'approved',
                 'balance_after' => $newBalance,
                 'admin_remarks' => $remarks ?: 'Verified & Approved by Head Office Accounts Admin',
                 'approved_by'   => Auth::id(),
             ]);
 
-            AuditLog::record('wallet_recharge_approved', $transaction, null, [
-                'amount'        => $transaction->amount,
+            AuditLog::record('wallet_recharge_approved', $lockedTxn, null, [
+                'amount'        => $lockedTxn->amount,
                 'balance_after' => $newBalance,
                 'approved_by'   => Auth::id(),
                 'remarks'       => $remarks,
             ]);
 
-            // Dispatch Wallet Alert Notification
-            try {
-                \App\Services\NotificationDispatchService::dispatchWalletAlert($transaction);
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning("Notification dispatch failed for wallet transaction {$transaction->reference_no}: " . $e->getMessage());
-            }
+            return $lockedTxn;
         });
 
-        return back()->with('success', "Top-up request of ₹" . number_format($transaction->amount, 2) . " approved and credited to centre wallet.");
+        if (!$approvedTxn) {
+            return back()->with('error', 'Only pending top-up requests can be approved.');
+        }
+
+        // Dispatch Wallet Alert Notification once after commit
+        try {
+            \App\Services\NotificationDispatchService::dispatchWalletAlert($approvedTxn);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning("Notification dispatch failed for wallet transaction {$approvedTxn->reference_no}: " . $e->getMessage());
+        }
+
+        return back()->with('success', "Top-up request of ₹" . number_format($approvedTxn->amount, 2) . " approved and credited to centre wallet.");
     }
 
     public function rejectTransaction(Request $request, CentreWalletTransaction $transaction)
     {
-        if ($transaction->status !== 'pending') {
-            return back()->with('error', 'Only pending requests can be rejected.');
-        }
-
         $validated = $request->validate([
             'reason' => 'required|string|max:255',
         ]);
 
-        $transaction->update([
-            'status'        => 'rejected',
-            'admin_remarks' => $validated['reason'],
-            'description'   => $transaction->description . " [Rejected: {$validated['reason']}]",
-            'approved_by'   => Auth::id(),
-        ]);
+        $rejectedTxn = DB::transaction(function () use ($transaction, $validated) {
+            $lockedTxn = CentreWalletTransaction::where('id', $transaction->id)->lockForUpdate()->first();
+            if (!$lockedTxn || $lockedTxn->status !== 'pending') {
+                return null;
+            }
 
-        AuditLog::record('wallet_recharge_rejected', $transaction, null, [
-            'reason'      => $validated['reason'],
-            'approved_by' => Auth::id(),
-        ]);
+            $lockedTxn->update([
+                'status'        => 'rejected',
+                'admin_remarks' => $validated['reason'],
+                'description'   => $lockedTxn->description . " [Rejected: {$validated['reason']}]",
+                'approved_by'   => Auth::id(),
+            ]);
 
-        return back()->with('success', "Top-up request #{$transaction->id} has been marked as rejected.");
+            AuditLog::record('wallet_recharge_rejected', $lockedTxn, null, [
+                'reason'      => $validated['reason'],
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $lockedTxn;
+        });
+
+        if (!$rejectedTxn) {
+            return back()->with('error', 'Only pending requests can be rejected.');
+        }
+
+        return back()->with('success', "Top-up request #{$rejectedTxn->id} has been marked as rejected.");
     }
 
     public function toggleFreeze(Centre $centre)

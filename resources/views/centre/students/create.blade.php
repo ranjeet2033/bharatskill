@@ -13,31 +13,33 @@
     <p class="text-muted small mb-0">Direct admission enrollment for Study Centre {{ $centre->centre_name }} ({{ $centre->centre_code }}). Roll Number and Registration Number will be generated automatically.</p>
 </div>
 
-@if(!$hasSufficientBalance)
-    <div class="alert alert-danger border-0 shadow-sm rounded-4 p-4 mb-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-start gap-3">
-                <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-circle fs-4">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h5 class="fw-bold text-danger mb-1">Insufficient Wallet Balance for Student Admission!</h5>
-                    <p class="mb-0 text-dark">
-                        Candidate admission requires a wallet deduction of <strong>₹{{ number_format($requiredAdmissionFee, 2) }}</strong>. 
-                        Your current wallet balance is <strong class="text-danger font-monospace">₹{{ number_format($walletBalance, 2) }}</strong>.
-                        Admissions are blocked until your wallet is recharged.
-                    </p>
-                </div>
+<div id="wallet_top_alert" class="alert alert-danger border-0 shadow-sm rounded-4 p-4 mb-4 {{ $hasSufficientBalance ? 'd-none' : '' }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-start gap-3">
+            <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-circle fs-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-                <a href="{{ route('centre.wallet.topup') }}" class="btn btn-success fw-bold px-4 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2">
-                    <i class="fa-solid fa-bolt"></i>
-                    <span>Recharge Wallet via Razorpay</span>
-                </a>
+                <h5 class="fw-bold text-danger mb-1" id="wallet_top_alert_title">{{ !empty($isWalletFrozen) ? 'Centre Wallet is Frozen!' : 'Insufficient Wallet Balance for Student Admission!' }}</h5>
+                <p class="mb-0 text-dark" id="wallet_top_alert_body">
+                    @if(!empty($isWalletFrozen))
+                        Your Academy Coin Wallet is currently frozen. Please contact Head Office before registering chargeable admissions.
+                    @else
+                        Candidate admission requires <strong id="top_required_coins_text">{{ number_format($requiredAdmissionFee, 2) }} Coins</strong>.
+                        Your current wallet balance is <strong class="text-danger font-monospace">{{ number_format($walletBalance, 2) }} Coins</strong>.
+                        Admissions are blocked until your wallet is recharged or a lower-fee course is selected.
+                    @endif
+                </p>
             </div>
         </div>
+        <div>
+            <a href="{{ route('centre.wallet.topup') }}" class="btn btn-success fw-bold px-4 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Top Up Academy Coins</span>
+            </a>
+        </div>
     </div>
-@endif
+</div>
 
 <form method="POST" action="{{ route('centre.students.store') }}" enctype="multipart/form-data">
     @csrf
@@ -150,7 +152,7 @@
                             <select name="course_id" id="course_select" class="form-select" required>
                                 <option value="">Select Computer Course</option>
                                 @foreach($courses as $c)
-                                <option value="{{ $c->id }}" data-fee="{{ $c->default_course_fee }}" {{ old('course_id', request('course_id')) == $c->id ? 'selected' : '' }}>
+                                <option value="{{ $c->id }}" data-fee="{{ $c->default_course_fee }}" data-required-coins="{{ $courseRequiredCoins[$c->id] ?? ($defaultRequiredCoins ?? $requiredAdmissionFee) }}" {{ old('course_id', request('course_id')) == $c->id ? 'selected' : '' }}>
                                     {{ $c->course_code }} - {{ $c->course_name }} ({{ $c->duration_months }} Months)
                                 </option>
                                 @endforeach
@@ -206,7 +208,7 @@
             </div>
 
             <!-- Centre Affiliation Badge & Wallet Balance Validation Card -->
-            <div class="card border-0 rounded-4 shadow-sm mb-4 {{ $hasSufficientBalance ? 'bg-light' : 'border-start border-4 border-danger bg-danger-subtle' }}">
+            <div id="wallet_summary_card" class="card border-0 rounded-4 shadow-sm mb-4 {{ $hasSufficientBalance ? 'bg-light' : 'border-start border-4 border-danger bg-danger-subtle' }}">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="small text-muted">Study Centre:</span>
@@ -218,46 +220,47 @@
                     <div class="p-3 bg-white rounded-3 border mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="small text-muted">Current Wallet Balance:</span>
-                            <span class="fw-bold font-monospace {{ $hasSufficientBalance ? 'text-success' : 'text-danger' }}">
-                                ₹{{ number_format($walletBalance, 2) }}
+                            <span id="card_wallet_balance" class="fw-bold font-monospace {{ $hasSufficientBalance ? 'text-success' : 'text-danger' }}">
+                                {{ number_format($walletBalance, 2) }} Coins
                             </span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small text-muted">Required Admission Fee:</span>
-                            <span class="fw-bold font-monospace text-danger">-₹{{ number_format($requiredAdmissionFee, 2) }}</span>
+                            <span class="small text-muted">Required Admission Coins:</span>
+                            <span id="card_required_coins" class="fw-bold font-monospace text-danger">-{{ number_format($requiredAdmissionFee, 2) }} Coins</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <span class="small fw-semibold text-dark">Projected Balance:</span>
-                            <span class="fw-bold font-monospace {{ $hasSufficientBalance ? 'text-primary' : 'text-danger' }}">
-                                ₹{{ number_format($walletBalance - $requiredAdmissionFee, 2) }}
+                            <span class="small fw-semibold text-dark">Balance After Admission:</span>
+                            <span id="card_projected_balance" class="fw-bold font-monospace {{ $hasSufficientBalance ? 'text-primary' : 'text-danger' }}">
+                                {{ number_format($walletBalance - $requiredAdmissionFee, 2) }} Coins
                             </span>
                         </div>
                     </div>
 
-                    @if(!$hasSufficientBalance)
-                        <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                    <div id="card_blocked_box" class="{{ $hasSufficientBalance ? 'd-none' : '' }}">
+                        <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" id="card_blocked_msg">
                             <i class="fa-solid fa-circle-exclamation me-1"></i>
-                            <strong>Admission Blocked:</strong> Balance insufficient. Please recharge your wallet with at least ₹{{ number_format(max(0, $requiredAdmissionFee - $walletBalance), 2) }}.
+                            @if(!empty($isWalletFrozen))
+                                <strong>Admission Blocked:</strong> Wallet is frozen. Contact Head Office.
+                            @else
+                                <strong>Admission Blocked:</strong> Balance insufficient. Need <span id="card_shortfall_coins">{{ number_format(max(0, $requiredAdmissionFee - $walletBalance), 2) }}</span> more Coins.
+                            @endif
                         </div>
 
                         <a href="{{ route('centre.wallet.topup') }}" class="btn btn-success w-100 rounded-3 fw-bold shadow-sm mb-2 py-2 d-flex align-items-center justify-content-center gap-2">
-                            <i class="fa-solid fa-bolt"></i>
-                            <span>Recharge Wallet via Razorpay</span>
+                            <i class="fa-solid fa-wallet"></i>
+                            <span>Top Up Academy Coins</span>
                         </a>
+                    </div>
 
-                        <button type="button" class="btn btn-secondary btn-lg w-100 rounded-3 fw-bold" disabled title="Insufficient Wallet Balance">
-                            <i class="fa-solid fa-lock me-1"></i>Admission Disabled
-                        </button>
-                    @else
-                        <div class="alert alert-success bg-success-subtle text-success py-2 px-3 small rounded-3 mb-3 border-0">
-                            <i class="fa-solid fa-circle-check me-1"></i>
-                            <strong>Wallet Verified:</strong> ₹{{ number_format($requiredAdmissionFee, 2) }} will be automatically deducted upon admission.
-                        </div>
+                    <div id="card_verified_box" class="alert alert-success bg-success-subtle text-success py-2 px-3 small rounded-3 mb-3 border-0 {{ $hasSufficientBalance ? '' : 'd-none' }}">
+                        <i class="fa-solid fa-circle-check me-1"></i>
+                        <strong>Wallet Verified:</strong> <span id="card_verified_coins">{{ number_format($requiredAdmissionFee, 2) }}</span> Coins will be deducted upon admission.
+                    </div>
 
-                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm">
-                            <i class="fa-solid fa-check-circle me-1"></i>Confirm & Register Candidate
-                        </button>
-                    @endif
+                    <button type="submit" id="admission_submit_btn" class="btn {{ $hasSufficientBalance ? 'btn-primary' : 'btn-secondary' }} btn-lg w-100 rounded-3 fw-bold shadow-sm" {{ $hasSufficientBalance ? '' : 'disabled' }}>
+                        <i class="fa-solid {{ $hasSufficientBalance ? 'fa-check-circle' : 'fa-lock' }} me-1"></i>
+                        <span id="admission_submit_label">{{ $hasSufficientBalance ? 'Confirm & Register Candidate' : 'Admission Disabled' }}</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -305,14 +308,82 @@
             loadDistricts(stateSelect.value, oldDistrictId);
         }
 
-        // Course change -> autofill fee
+        const walletBalance = {{ json_encode((float) $walletBalance) }};
+        const defaultRequiredCoins = {{ json_encode((float) ($defaultRequiredCoins ?? $requiredAdmissionFee)) }};
+        const isWalletFrozen = {{ json_encode((bool) ($isWalletFrozen ?? false)) }};
+
+        function updateWalletPreviewForCourse() {
+            const selected = courseSelect.options[courseSelect.selectedIndex];
+            const rawAttr = selected ? selected.getAttribute('data-required-coins') : null;
+            const requiredCoins = (rawAttr !== null && rawAttr !== '') ? parseFloat(rawAttr) : defaultRequiredCoins;
+            const projected = walletBalance - requiredCoins;
+            const sufficient = (requiredCoins <= 0) || (!isWalletFrozen && walletBalance >= requiredCoins);
+
+            const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const cardReq = document.getElementById('card_required_coins');
+            const cardProj = document.getElementById('card_projected_balance');
+            const cardBal = document.getElementById('card_wallet_balance');
+            const cardBox = document.getElementById('wallet_summary_card');
+            const topAlert = document.getElementById('wallet_top_alert');
+            const topReqText = document.getElementById('top_required_coins_text');
+            const blockedBox = document.getElementById('card_blocked_box');
+            const verifiedBox = document.getElementById('card_verified_box');
+            const verifiedCoins = document.getElementById('card_verified_coins');
+            const shortfallCoins = document.getElementById('card_shortfall_coins');
+            const submitBtn = document.getElementById('admission_submit_btn');
+            const submitLabel = document.getElementById('admission_submit_label');
+
+            if (cardReq) cardReq.textContent = '-' + fmt(requiredCoins) + ' Coins';
+            if (cardProj) {
+                cardProj.textContent = fmt(projected) + ' Coins';
+                cardProj.classList.toggle('text-primary', sufficient);
+                cardProj.classList.toggle('text-danger', !sufficient);
+            }
+            if (cardBal) {
+                cardBal.classList.toggle('text-success', sufficient);
+                cardBal.classList.toggle('text-danger', !sufficient);
+            }
+            if (topReqText) topReqText.textContent = fmt(requiredCoins) + ' Coins';
+            if (verifiedCoins) verifiedCoins.textContent = fmt(requiredCoins);
+            if (shortfallCoins) shortfallCoins.textContent = fmt(Math.max(0, requiredCoins - walletBalance));
+
+            if (cardBox) {
+                cardBox.classList.toggle('bg-light', sufficient);
+                cardBox.classList.toggle('border-start', !sufficient);
+                cardBox.classList.toggle('border-4', !sufficient);
+                cardBox.classList.toggle('border-danger', !sufficient);
+                cardBox.classList.toggle('bg-danger-subtle', !sufficient);
+            }
+            if (topAlert) topAlert.classList.toggle('d-none', sufficient);
+            if (blockedBox) blockedBox.classList.toggle('d-none', sufficient);
+            if (verifiedBox) verifiedBox.classList.toggle('d-none', !sufficient);
+
+            if (submitBtn) {
+                submitBtn.disabled = !sufficient;
+                submitBtn.classList.toggle('btn-primary', sufficient);
+                submitBtn.classList.toggle('btn-secondary', !sufficient);
+                const icon = submitBtn.querySelector('i');
+                if (icon) {
+                    icon.className = 'fa-solid ' + (sufficient ? 'fa-check-circle' : 'fa-lock') + ' me-1';
+                }
+            }
+            if (submitLabel) {
+                submitLabel.textContent = sufficient ? 'Confirm & Register Candidate' : 'Admission Disabled';
+            }
+        }
+
+        // Course change -> autofill fee & update wallet balance / submit state
         courseSelect.addEventListener('change', function () {
             const selected = this.options[this.selectedIndex];
             const defaultFee = selected.getAttribute('data-fee');
             if (defaultFee && parseFloat(defaultFee) > 0) {
                 courseFeeInput.value = defaultFee;
             }
+            updateWalletPreviewForCourse();
         });
+
+        updateWalletPreviewForCourse();
     });
 </script>
 @endpush

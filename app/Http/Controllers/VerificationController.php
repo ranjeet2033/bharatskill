@@ -66,12 +66,18 @@ class VerificationController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
+        $isInvalidOrRevoked = ($certificate && $certificate->status === 'revoked')
+            || ($marksheet && !$marksheet->is_issued)
+            || ($certificate?->result && $certificate->result->result_status !== 'passed')
+            || ($marksheet?->result && $marksheet->result->result_status !== 'passed');
+
         return view('pages.check-certificate', [
             'searched' => true,
             'certificate' => $certificate,
             'marksheet' => $marksheet,
             'queryRegistration' => $queryStr,
             'queryFather' => $fatherName,
+            'status' => ($certificate || $marksheet) ? ($isInvalidOrRevoked ? 'revoked' : 'valid') : 'invalid',
         ]);
     }
 
@@ -120,6 +126,11 @@ class VerificationController extends Controller
             ]);
         } catch (\Throwable $e) {}
 
+        $isInvalidOrRevoked = ($certificate && $certificate->status === 'revoked')
+            || ($marksheet && !$marksheet->is_issued)
+            || ($certificate?->result && $certificate->result->result_status !== 'passed')
+            || ($marksheet?->result && $marksheet->result->result_status !== 'passed');
+
         return view('pages.check-certificate', [
             'searched' => true,
             'certificate' => $certificate,
@@ -127,7 +138,7 @@ class VerificationController extends Controller
             'queryRegistration' => $certificate ? $certificate->certificate_no : $cert_no,
             'queryFather' => $certificate ? ($certificate->student->father_name ?? '') : '',
             'isDirectScan' => true,
-            'status' => $certificate ? ($certificate->status === 'revoked' ? 'revoked' : 'valid') : 'invalid',
+            'status' => ($certificate || $marksheet) ? ($isInvalidOrRevoked ? 'revoked' : 'valid') : 'invalid',
         ]);
     }
 
@@ -175,6 +186,11 @@ class VerificationController extends Controller
             ]);
         } catch (\Throwable $e) {}
 
+        $isInvalidOrRevoked = ($certificate && $certificate->status === 'revoked')
+            || ($marksheet && !$marksheet->is_issued)
+            || ($marksheet?->result && $marksheet->result->result_status !== 'passed')
+            || ($certificate?->result && $certificate->result->result_status !== 'passed');
+
         return view('pages.check-certificate', [
             'searched' => true,
             'certificate' => $certificate,
@@ -182,7 +198,7 @@ class VerificationController extends Controller
             'queryRegistration' => $marksheet ? $marksheet->marksheet_no : $token,
             'queryFather' => $marksheet ? ($marksheet->student->father_name ?? '') : '',
             'isDirectScan' => true,
-            'status' => $marksheet ? ($certificate && $certificate->status === 'revoked' ? 'revoked' : 'valid') : 'invalid',
+            'status' => ($marksheet || $certificate) ? ($isInvalidOrRevoked ? 'revoked' : 'valid') : 'invalid',
         ]);
     }
 

@@ -23,22 +23,38 @@ class StudentDashboardController extends Controller
             abort(403, 'No student record found linked to your account. Please contact your study centre.');
         }
 
-        $admission = $student->admissions()->with(['course', 'batch'])->latest()->first();
-        $fees = $student->fees()->orderBy('installment_no')->get();
-        $payments = $student->payments()->latest()->get();
+        $admission = $student->admissions()
+            ->with(['course', 'batch'])
+            ->whereIn('status', ['active', 'enrolled'])
+            ->latest('id')
+            ->first()
+            ?? $student->admissions()->with(['course', 'batch'])->where('status', '!=', 'cancelled')->latest('id')->first()
+            ?? $student->admissions()->with(['course', 'batch'])->latest('id')->first();
+
+        $fees = $admission ? $admission->fees()->orderBy('installment_no')->get() : collect();
+        $payments = $admission ? $admission->payments()->latest()->get() : collect();
         $attendances = Attendance::where('student_id', $student->id)->latest()->take(10)->get();
         $certificate = Certificate::where('student_id', $student->id)->where('status', 'issued')->first();
         $marksheet = Marksheet::where('student_id', $student->id)->where('is_issued', true)->first();
 
         $studyMaterials = collect();
         if ($admission && $admission->course_id) {
+            $enrolledBatchIds = $student->admissions()->pluck('batch_id')->filter()->unique()->values()->toArray();
             $studyMaterials = StudyMaterial::where(function ($q) use ($student) {
                 $q->whereNull('centre_id')->orWhere('centre_id', $student->centre_id);
-            })->where('course_id', $admission->course_id)->where('status', true)->get();
+            })->where('course_id', $admission->course_id)
+              ->where(function ($q) use ($enrolledBatchIds) {
+                  $q->whereNull('batch_id');
+                  if (!empty($enrolledBatchIds)) {
+                      $q->orWhereIn('batch_id', $enrolledBatchIds);
+                  }
+              })
+              ->where('status', true)->get();
         }
 
         $totalFees = $admission ? (float) ($admission->net_fee ?: $admission->course_fee ?: ($admission->course?->course_fee ?? 0.00)) : 0.00;
-        $totalPaid = (float) $student->payments()->sum('amount');
+        $paymentsSum = $admission ? (float) $admission->payments()->sum('amount') : 0.00;
+        $totalPaid = $admission ? max((float) $admission->total_paid, $paymentsSum) : 0.00;
         $totalDues = max(0.00, $totalFees - $totalPaid);
 
         $mockTestProgress = StudentMockTestProgressService::getProgress($student);

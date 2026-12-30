@@ -290,7 +290,33 @@ class CoinService
                 'qr_token'       => Str::random(32),
             ]);
 
-            $lockedAdmission->increment('total_paid', $redeemAmount);
+            // Allocate redeemed amount to pending/partial installments in same transaction
+            $remainingToAllocate = $redeemAmount;
+            $pendingInstallments = \App\Models\StudentFee::where('admission_id', $lockedAdmission->id)
+                ->whereIn('status', ['pending', 'partial'])
+                ->orderBy('installment_no')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($pendingInstallments as $inst) {
+                if ($remainingToAllocate <= 0) break;
+                $unpaid = max(0.0, round((float) $inst->amount - (float) $inst->paid_amount, 2));
+                if ($unpaid <= 0) continue;
+
+                $alloc = min($remainingToAllocate, $unpaid);
+                $newPaid = round((float) $inst->paid_amount + $alloc, 2);
+                $inst->update([
+                    'paid_amount' => $newPaid,
+                    'status'      => $newPaid >= (float) $inst->amount ? 'paid' : 'partial',
+                ]);
+                $remainingToAllocate = round($remainingToAllocate - $alloc, 2);
+            }
+
+            $newTotalPaid = round($paidSoFar + $redeemAmount, 2);
+            $lockedAdmission->update([
+                'total_paid' => $newTotalPaid,
+                'status'     => $newTotalPaid >= $netFee ? 'completed' : $lockedAdmission->status,
+            ]);
 
             AuditLog::record('student_coins_redeemed', $coinTxn, null, [
                 'student_id'   => $lockedStudent->id,

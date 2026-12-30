@@ -105,7 +105,9 @@
                             $course = $mainDoc ? $mainDoc->course : null;
                             $centre = $mainDoc ? $mainDoc->centre : null;
                             $result = $mainDoc ? ($mainDoc->examResult ?? $mainDoc->result) : null;
-                            $isRevoked = $certificate && $certificate->status === 'revoked';
+                            $isRevoked = ($certificate && $certificate->status === 'revoked')
+                                || ($marksheet && !$marksheet->is_issued)
+                                || ($result && $result->result_status !== 'passed');
                             $statusBadgeClass = $isRevoked ? 'bg-danger' : 'bg-success';
                             $statusText = $isRevoked ? 'REVOKED' : 'OFFICIALLY VERIFIED & ACTIVE';
                         @endphp

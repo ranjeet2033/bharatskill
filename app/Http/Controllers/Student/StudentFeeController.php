@@ -30,13 +30,13 @@ class StudentFeeController extends Controller
         $admission = $this->getActiveAdmission($student);
 
         $totalFees = $admission ? (float) ($admission->net_fee ?: $admission->course_fee ?: ($admission->course?->course_fee ?? 0.00)) : 0.00;
-        $paymentsSum = (float) $student->payments()->sum('amount');
-        $totalPaid = max($admission ? (float) $admission->total_paid : 0.00, $paymentsSum);
+        $paymentsSum = $admission ? (float) $admission->payments()->sum('amount') : 0.00;
+        $totalPaid = $admission ? max((float) $admission->total_paid, $paymentsSum) : 0.00;
         $totalDues = max(0.00, $totalFees - $totalPaid);
 
-        $installments = $student->fees()->orderBy('installment_no')->get();
+        $installments = $admission ? $admission->fees()->orderBy('installment_no')->get() : collect();
         $fees = $installments;
-        $payments = $student->payments()->with('centre')->latest('payment_date')->latest('id')->get();
+        $payments = $admission ? $admission->payments()->with('centre')->latest('payment_date')->latest('id')->get() : collect();
 
         return view('student.fees.index', compact('student', 'admission', 'totalFees', 'totalPaid', 'totalDues', 'fees', 'installments', 'payments'));
     }
@@ -61,8 +61,8 @@ class StudentFeeController extends Controller
             return redirect()->route('student.fees')->with('info', 'Congratulations! All assigned course fees have already been fully cleared.');
         }
 
-        // Suggest next pending installment amount if available
-        $nextInstallment = $student->fees()
+        // Suggest next pending installment amount for the active admission
+        $nextInstallment = $admission->fees()
             ->where('status', '!=', 'paid')
             ->orderBy('installment_no')
             ->first();
@@ -304,8 +304,8 @@ class StudentFeeController extends Controller
         $coinValue = round($coinBalance * $coinRate, 2);
 
         $totalFees = $admission ? (float) ($admission->net_fee ?: $admission->course_fee ?: ($admission->course?->course_fee ?? 0.00)) : 0.00;
-        $paymentsSum = (float) $student->payments()->sum('amount');
-        $totalPaid = max($admission ? (float) $admission->total_paid : 0.00, $paymentsSum);
+        $paymentsSum = $admission ? (float) $admission->payments()->sum('amount') : 0.00;
+        $totalPaid = $admission ? max((float) $admission->total_paid, $paymentsSum) : 0.00;
         $totalDues = max(0.00, $totalFees - $totalPaid);
 
         $typeFilter = $request->query('type');

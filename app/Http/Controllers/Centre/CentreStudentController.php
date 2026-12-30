@@ -90,13 +90,27 @@ class CentreStudentController extends Controller
         $batches = Batch::where('centre_id', $centre->id)->where('status', 'active')->orderBy('batch_name')->get();
         $states = State::orderBy('name')->get();
 
-        $walletBalance = WalletService::getCentreBalance($centre->id);
-        $requiredAdmissionFee = WalletService::getRequiredAdmissionFee();
-        $hasSufficientBalance = ($walletBalance >= $requiredAdmissionFee);
+        $wallet = CentreWallet::where('centre_id', $centre->id)->first();
+        $walletBalance = $wallet ? (float) $wallet->balance : 0.00;
+        $isWalletFrozen = $wallet && $wallet->status === 'frozen';
+        $coinRate = \App\Services\CoinService::coinRateInr();
+
+        $courseRequiredCoins = [];
+        foreach ($courses as $c) {
+            $courseRequiredCoins[$c->id] = WalletService::getRequiredAdmissionCoins($centre->id, $c->id);
+        }
+
+        $defaultRequiredCoins = WalletService::getRequiredAdmissionCoins($centre->id, null);
+        $selectedCourseId = old('course_id', request('course_id'));
+        $requiredAdmissionFee = $selectedCourseId
+            ? ($courseRequiredCoins[(int) $selectedCourseId] ?? $defaultRequiredCoins)
+            : $defaultRequiredCoins;
+        $hasSufficientBalance = ($requiredAdmissionFee <= 0) || (!$isWalletFrozen && $walletBalance >= $requiredAdmissionFee);
 
         return view('centre.students.create', compact(
             'centre', 'courses', 'batches', 'states',
-            'walletBalance', 'requiredAdmissionFee', 'hasSufficientBalance'
+            'walletBalance', 'requiredAdmissionFee', 'defaultRequiredCoins',
+            'courseRequiredCoins', 'hasSufficientBalance', 'isWalletFrozen', 'coinRate'
         ));
     }
 
@@ -104,14 +118,21 @@ class CentreStudentController extends Controller
     {
         $centre = $this->getAuthCentre();
 
-        // 1. Enforce sufficient wallet balance using 3-level fee priority (Franchise+Course > Course > Global)
-        $requiredAdmissionFee = WalletService::getRequiredAdmissionFee($centre->id, (int) $request->input('course_id'));
-        $walletBalance = WalletService::getCentreBalance($centre->id);
+        // 1. Enforce active wallet & sufficient Coin balance using 3-level priority + coin_rate_inr
+        $requiredAdmissionCoins = WalletService::getRequiredAdmissionCoins($centre->id, (int) $request->input('course_id'));
+        $wallet = CentreWallet::where('centre_id', $centre->id)->first();
+        $walletBalance = $wallet ? (float) $wallet->balance : 0.00;
 
-        if ($requiredAdmissionFee > 0 && $walletBalance < $requiredAdmissionFee) {
+        if ($requiredAdmissionCoins > 0 && $wallet && $wallet->status === 'frozen') {
             return redirect()->back()
                 ->withInput()
-                ->with('error', "Insufficient Wallet Balance! Student admission requires ₹" . number_format($requiredAdmissionFee, 2) . " wallet deduction, but your current balance is ₹" . number_format($walletBalance, 2) . ". Please recharge your wallet to proceed with admission.");
+                ->with('error', 'Centre wallet is currently frozen. Please contact Head Office before registering new admissions.');
+        }
+
+        if ($requiredAdmissionCoins > 0 && $walletBalance < $requiredAdmissionCoins) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', "Insufficient Academy Coins! Student admission requires " . number_format($requiredAdmissionCoins, 2) . " Coins, but your current balance is " . number_format($walletBalance, 2) . " Coins. Please top up your wallet to proceed.");
         }
 
         $validated = $request->validate([
@@ -300,11 +321,14 @@ class CentreStudentController extends Controller
             return back()->with('error', "Student is already actively enrolled in {$course->course_name}.");
         }
 
-        // Deduction check using 3-level fee priority (Franchise+Course > Course > Global)
-        $admissionFee = WalletService::getRequiredAdmissionFee($centre->id, $course->id);
+        // Deduction check using 3-level fee priority + coin_rate_inr
+        $admissionCoins = WalletService::getRequiredAdmissionCoins($centre->id, $course->id);
         $centreWallet = CentreWallet::firstOrCreate(['centre_id' => $centre->id]);
-        if ((float) $centreWallet->balance < $admissionFee) {
-            return back()->with('error', "Insufficient wallet balance (₹" . number_format($centreWallet->balance, 2) . "). ₹" . number_format($admissionFee, 2) . " is required to enroll into a new course.");
+        if ($admissionCoins > 0 && $centreWallet->status === 'frozen') {
+            return back()->with('error', 'Centre wallet is currently frozen. Please contact Head Office before enrolling into a new course.');
+        }
+        if ($admissionCoins > 0 && (float) $centreWallet->balance < $admissionCoins) {
+            return back()->with('error', "Insufficient Academy Coins (" . number_format($centreWallet->balance, 2) . " Coins). " . number_format($admissionCoins, 2) . " Coins required to enroll into a new course.");
         }
 
         $courseFee = (float) ($course->default_course_fee ?? $course->course_fee ?? $course->fee ?? 0);

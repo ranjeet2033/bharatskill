@@ -29,27 +29,36 @@ class StudentPortalController extends Controller
 
         $admission = $this->getActiveAdmission($student);
 
-        // Financial Ledger Data
+        // Financial Ledger Data (scoped to active admission, never mixing old course payments)
         $totalFees = $admission ? (float) ($admission->net_fee ?: $admission->course_fee ?: ($admission->course?->course_fee ?? 0.00)) : 0.00;
-        $paymentsSum = (float) $student->payments()->sum('amount');
-        $totalPaid = max($admission ? (float) $admission->total_paid : 0.00, $paymentsSum);
+        $paymentsSum = $admission ? (float) $admission->payments()->sum('amount') : 0.00;
+        $totalPaid = $admission ? max((float) $admission->total_paid, $paymentsSum) : 0.00;
         $totalDues = max(0.00, $totalFees - $totalPaid);
 
-        // Recent Payments (Latest 5)
-        $recentPayments = $student->payments()
-            ->with('centre')
-            ->latest('payment_date')
-            ->latest('id')
-            ->take(5)
-            ->get();
+        // Recent Payments (Latest 5 for active admission)
+        $recentPayments = $admission
+            ? $admission->payments()
+                ->with('centre')
+                ->latest('payment_date')
+                ->latest('id')
+                ->take(5)
+                ->get()
+            : collect();
 
-        // Relevant Study Materials (Latest 4)
+        // Relevant Study Materials (Latest 4, scoped by course, centre, AND batch)
         $studyMaterials = collect();
         if ($admission && $admission->course_id) {
+            $enrolledBatchIds = $student->admissions()->pluck('batch_id')->filter()->unique()->values()->toArray();
             $studyMaterials = StudyMaterial::where('course_id', $admission->course_id)
                 ->where(function ($q) use ($student) {
                     $q->whereNull('centre_id')
                         ->orWhere('centre_id', $student->centre_id);
+                })
+                ->where(function ($q) use ($enrolledBatchIds) {
+                    $q->whereNull('batch_id');
+                    if (!empty($enrolledBatchIds)) {
+                        $q->orWhereIn('batch_id', $enrolledBatchIds);
+                    }
                 })
                 ->where('status', true)
                 ->latest()

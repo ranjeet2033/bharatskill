@@ -11,12 +11,31 @@ use Illuminate\Http\Request;
 
 class PaymentPublicController extends Controller
 {
+    protected function resolvePublicAdmission(Student $student, ?int $requestedAdmissionId = null): ?Admission
+    {
+        if ($requestedAdmissionId) {
+            return Admission::with('course')
+                ->where('student_id', $student->id)
+                ->where('id', $requestedAdmissionId)
+                ->first();
+        }
+
+        return Admission::with('course')
+            ->where('student_id', $student->id)
+            ->whereIn('status', ['active', 'enrolled'])
+            ->orderByDesc('admission_date')
+            ->orderByDesc('id')
+            ->first()
+            ?: Admission::with('course')->where('student_id', $student->id)->latest('id')->first();
+    }
+
     /**
      * Display public fee payment search & payment portal.
      */
     public function index(Request $request)
     {
         $student = null;
+        $activeAdmission = null;
         $pendingFee = 0;
         $query = trim((string) ($request->input('roll_no') ?? $request->input('query') ?? ''));
 
@@ -30,9 +49,10 @@ class PaymentPublicController extends Controller
                 ->first();
 
             if ($student && $student->admissions->isNotEmpty()) {
-                $admission = $student->admissions->whereIn('status', ['active', 'enrolled'])->first() ?: $student->admissions->first();
-                if ($admission) {
-                    $pendingFee = max(0, (float) $admission->net_fee - (float) $admission->total_paid);
+                $requestedAdmId = $request->filled('admission_id') ? (int) $request->input('admission_id') : null;
+                $activeAdmission = $this->resolvePublicAdmission($student, $requestedAdmId);
+                if ($activeAdmission) {
+                    $pendingFee = max(0, round((float) $activeAdmission->net_fee - (float) $activeAdmission->total_paid, 2));
                 }
             } elseif (!$student) {
                 session()->flash('search_not_found', "No student record found matching '{$query}'. Please verify your Roll Number, Registration Number, or Mobile.");
@@ -40,8 +60,9 @@ class PaymentPublicController extends Controller
         }
 
         return view('pages.online-payment', [
-            'student' => $student,
-            'pendingFee' => $pendingFee,
+            'student'              => $student,
+            'activeAdmission'      => $activeAdmission,
+            'pendingFee'           => $pendingFee,
             'onlinePaymentEnabled' => CoinService::isOnlinePaymentEnabled(),
         ]);
     }
@@ -63,6 +84,7 @@ class PaymentPublicController extends Controller
             'payer_mobile'    => 'required|string|max:20',
             'payer_email'     => 'nullable|email|max:191',
             'student_roll_no' => 'nullable|string|max:60',
+            'admission_id'    => 'nullable|integer|exists:admissions,id',
             'purpose'         => 'required|string|max:191',
             'amount'          => 'required|numeric|min:10',
             'payment_method'  => 'nullable|string|in:UPI,DebitCard,CreditCard,NetBanking',
@@ -78,12 +100,27 @@ class PaymentPublicController extends Controller
                 ->first();
             if ($student) {
                 $studentId = $student->id;
-                $admission = Admission::where('student_id', $student->id)
-                    ->whereIn('status', ['active', 'enrolled'])
-                    ->latest()
-                    ->first() ?: Admission::where('student_id', $student->id)->latest()->first();
+                $requestedAdmId = !empty($validated['admission_id']) ? (int) $validated['admission_id'] : null;
+                $admission = $this->resolvePublicAdmission($student, $requestedAdmId);
+
+                if ($requestedAdmId && !$admission) {
+                    $msg = 'Selected admission does not belong to this student.';
+                    return $request->wantsJson()
+                        ? response()->json(['error' => $msg], 422)
+                        : redirect()->route('payment.index')->with('error', $msg);
+                }
+
                 if ($admission) {
                     $admissionId = $admission->id;
+                    if (str_contains(strtolower($validated['purpose']), 'tuition')) {
+                        $outstanding = max(0, round((float) $admission->net_fee - (float) $admission->total_paid, 2));
+                        if ((float) $validated['amount'] > $outstanding + 0.001) {
+                            $msg = "Payment amount (₹" . number_format((float) $validated['amount'], 2) . ") exceeds the outstanding balance (₹" . number_format($outstanding, 2) . ") for the selected admission.";
+                            return $request->wantsJson()
+                                ? response()->json(['error' => $msg], 422)
+                                : redirect()->route('payment.index')->with('error', $msg);
+                        }
+                    }
                 }
             }
         }
@@ -132,6 +169,7 @@ class PaymentPublicController extends Controller
             'payer_mobile'       => 'required|string|max:20',
             'payer_email'        => 'nullable|email|max:191',
             'student_roll_no'    => 'nullable|string|max:60',
+            'admission_id'       => 'nullable|integer|exists:admissions,id',
             'purpose'            => 'required|string|max:191',
             'amount'             => 'required|numeric|min:10',
             'payment_method'     => 'required|string|in:UPI,DebitCard,CreditCard,NetBanking',
@@ -150,10 +188,8 @@ class PaymentPublicController extends Controller
                 ->first();
             if ($student) {
                 $studentId = $student->id;
-                $admission = Admission::where('student_id', $student->id)
-                    ->whereIn('status', ['active', 'enrolled'])
-                    ->latest()
-                    ->first();
+                $requestedAdmId = !empty($validated['admission_id']) ? (int) $validated['admission_id'] : null;
+                $admission = $this->resolvePublicAdmission($student, $requestedAdmId);
                 if ($admission) {
                     $admissionId = $admission->id;
                 }

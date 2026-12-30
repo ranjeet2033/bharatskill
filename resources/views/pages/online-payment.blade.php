@@ -57,7 +57,7 @@
                         <div class="alert alert-success d-flex align-items-center justify-content-between p-3 rounded-3 mb-4 shadow-sm">
                             <div>
                                 <strong class="d-block text-dark"><i class="fa-solid fa-circle-check text-success me-1"></i> Student Record Found: {{ $student->full_name }}</strong>
-                                <small class="text-muted">Course: {{ $student->admissions->first()->course->course_name ?? 'IT Program' }} | Roll No: {{ $student->roll_no ?? 'Pending' }} | Centre: {{ $student->centre->centre_name ?? 'Head Office' }}</small>
+                                <small class="text-muted">Course: {{ ($activeAdmission ?? $student->admissions->first())->course->course_name ?? 'IT Program' }} | Roll No: {{ $student->roll_no ?? 'Pending' }} | Centre: {{ $student->centre->centre_name ?? 'Head Office' }}</small>
                             </div>
                             @if(isset($pendingFee) && $pendingFee > 0)
                                 <div class="text-end">
@@ -107,6 +107,7 @@
                         <form id="onlinePaymentForm" action="{{ route('payment.process') }}" method="POST">
                             @csrf
                             <input type="hidden" name="student_roll_no" value="{{ $student->roll_no ?? request('roll_no') }}">
+                            <input type="hidden" name="admission_id" value="{{ $activeAdmission->id ?? '' }}">
                             <input type="hidden" name="order_id" id="hidden_order_id">
                             <input type="hidden" name="gateway_payment_id" id="hidden_payment_id">
                             <input type="hidden" name="gateway_signature" id="hidden_signature">

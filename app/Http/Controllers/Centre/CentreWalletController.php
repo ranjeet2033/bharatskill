@@ -152,15 +152,6 @@ class CentreWalletController extends Controller
     {
         $centre = $this->getAuthCentre();
 
-        $publicKey = PaymentGatewayService::getPublicKey();
-        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
-            $msg = 'Online payment gateway is not configured yet. Please submit a Cash Coin Request or configure Razorpay keys in Admin Settings.';
-            if ($request->wantsJson()) {
-                return response()->json(['error' => $msg], 422);
-            }
-            return redirect()->route('centre.wallet.topup')->with('error', $msg);
-        }
-
         $validated = $request->validate([
             'amount' => 'required|numeric|min:100',
             'payment_mode' => 'nullable|string|in:cash,cheque,bank_transfer,neft,rtgs,imps,upi',

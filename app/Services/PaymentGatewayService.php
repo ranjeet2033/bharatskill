@@ -166,7 +166,7 @@ class PaymentGatewayService
         $publicKey = self::getPublicKey();
         $secret = self::getKeySecret();
 
-        // If credentials look like real Razorpay keys (starts with rzp_), try creating order on Razorpay API
+        // If real/test Razorpay credentials are configured, create authoritative order on Razorpay API
         if (str_starts_with($publicKey, 'rzp_') && !empty($secret) && $secret !== 'TECH_ERA_SECURE_SALT_KEY_2026') {
             try {
                 $response = \Illuminate\Support\Facades\Http::withBasicAuth($publicKey, $secret)
@@ -181,11 +181,20 @@ class PaymentGatewayService
                         ]
                     ]);
 
-                if ($response->successful() && !empty($response->json('id'))) {
-                    $orderId = $response->json('id');
+                if (!$response->successful() || empty($response->json('id'))) {
+                    \Illuminate\Support\Facades\Log::warning('Razorpay Order API unsuccessful response', [
+                        'status' => $response->status(),
+                        'body'   => $response->body(),
+                    ]);
+                    throw new RuntimeException('Payment gateway could not create an order. Please retry in a moment.');
                 }
+
+                $orderId = $response->json('id');
+            } catch (RuntimeException $e) {
+                throw $e;
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Razorpay Order API creation failed, using internal order ID: ' . $e->getMessage());
+                \Illuminate\Support\Facades\Log::warning('Razorpay Order API creation failed: ' . $e->getMessage());
+                throw new RuntimeException('Payment gateway connection timed out. Please retry in a moment.');
             }
         }
 
@@ -319,10 +328,13 @@ class PaymentGatewayService
                 return $transaction;
             }
 
-            // 5. Reconcile with Student Admission & Fee Ledger
+            // 5. Reconcile with Student Admission & Fee Ledger (lock admission row first!)
             $admission = null;
             if ($transaction->admission_id) {
-                $admission = Admission::with('student')->find($transaction->admission_id);
+                $admission = Admission::with('student')
+                    ->where('id', $transaction->admission_id)
+                    ->lockForUpdate()
+                    ->first();
             } elseif (!empty($transaction->student_roll_no)) {
                 $student = Student::where('roll_no', $transaction->student_roll_no)
                     ->orWhere('registration_no', $transaction->student_roll_no)
@@ -333,7 +345,8 @@ class PaymentGatewayService
                     $admission = Admission::where('student_id', $student->id)
                         ->whereIn('status', ['active', 'enrolled'])
                         ->latest()
-                        ->first() ?: Admission::where('student_id', $student->id)->latest()->first();
+                        ->lockForUpdate()
+                        ->first() ?: Admission::where('student_id', $student->id)->latest()->lockForUpdate()->first();
                     if ($admission) {
                         $transaction->admission_id = $admission->id;
                     }
@@ -386,12 +399,11 @@ class PaymentGatewayService
                     if ($remainingToAllocate <= 0) break;
                 }
 
-                // Update admission total_paid
-                $admission->lockForUpdate();
-                $newTotalPaid = $admission->total_paid + $amount;
+                // Update admission total_paid (already locked above)
+                $newTotalPaid = round((float) $admission->total_paid + $amount, 2);
                 $admission->update([
                     'total_paid' => $newTotalPaid,
-                    'status'     => $newTotalPaid >= $admission->net_fee ? 'completed' : $admission->status,
+                    'status'     => $newTotalPaid >= (float) $admission->net_fee ? 'completed' : $admission->status,
                 ]);
 
                 // Generate Official Cryptographic Payment Receipt

@@ -351,7 +351,8 @@ class CentreExamController extends Controller
             }
         }
 
-        $result = DB::transaction(function () use ($validated, $student, $exam, $course, $centre) {
+        try {
+            $result = DB::transaction(function () use ($validated, $student, $exam, $course, $centre) {
             $totalObtained = 0.0;
             $totalMax = 0.0;
             $allPassed = true;
@@ -413,6 +414,14 @@ class CentreExamController extends Controller
                 ]
             );
 
+            // Deduct optional Exam Coins (idempotent per ExamResult so edits/retries never double-debit)
+            \App\Services\WalletService::processCoinRuleDeduction(
+                $centre->id,
+                'exam',
+                "EXAM-DEBIT-{$result->id}",
+                "Exam Coins for {$student->full_name} ({$exam->exam_code})"
+            );
+
             // Replace subject items
             $result->subjectResults()->delete();
             foreach ($subjectEntries as $entry) {
@@ -454,6 +463,11 @@ class CentreExamController extends Controller
                         'security_hash'  => $msHash,
                         'is_issued'      => true,
                     ]);
+                } elseif (!$existingMarksheet->is_issued) {
+                    $existingMarksheet->update([
+                        'is_issued'  => true,
+                        'issue_date' => $calculatedIssueDate,
+                    ]);
                 }
 
                 // 2. Certificate
@@ -476,12 +490,34 @@ class CentreExamController extends Controller
                         'status'         => 'issued',
                     ]);
 
+                    // Deduct optional Certificate Coins (idempotent per ExamResult so reprints/re-issues never double-debit)
+                    \App\Services\WalletService::processCoinRuleDeduction(
+                        $centre->id,
+                        'certificate',
+                        "CERT-DEBIT-RESULT-{$result->id}",
+                        "Certificate Coins for {$student->full_name} ({$certNo})"
+                    );
+
                     try {
                         \App\Services\NotificationDispatchService::dispatchCertificateIssued($certificate);
                     } catch (\Throwable $e) {
                         \Illuminate\Support\Facades\Log::warning("Notification dispatch failed for certificate: " . $e->getMessage());
                     }
+                } elseif ($existingCert->status !== 'issued') {
+                    $existingCert->update([
+                        'status'     => 'issued',
+                        'issue_date' => $calculatedIssueDate,
+                    ]);
                 }
+            } else {
+                // Reconcile previously issued documents if result is corrected to failed/withheld (preserve issuance history)
+                Marksheet::where('exam_result_id', $result->id)
+                    ->where('is_issued', true)
+                    ->update(['is_issued' => false]);
+
+                Certificate::where('exam_result_id', $result->id)
+                    ->where('status', 'issued')
+                    ->update(['status' => 'revoked']);
             }
 
             AuditLog::record($isNew ? 'centre_marks_submitted' : 'centre_marks_updated', $result, null, [
@@ -493,6 +529,9 @@ class CentreExamController extends Controller
 
             return $result;
         });
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('centre.exams.results')
             ->with('success', "Exam evaluation saved successfully for {$student->full_name}. Result: " . strtoupper($result->result_status) . " ({$result->percentage}%, Grade {$result->grade}).");

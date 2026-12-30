@@ -11,6 +11,7 @@ use App\Models\FeePayment;
 use App\Models\FeeStructure;
 use App\Models\PaymentReceipt;
 use App\Models\Student;
+use App\Models\StudentCoinTransaction;
 use App\Models\StudentFee;
 use App\Services\CoinService;
 use App\Services\FeeService;
@@ -188,35 +189,133 @@ class AdminFeeController extends Controller
             'reason' => 'required|string|max:255',
         ]);
 
-        DB::transaction(function () use ($payment, $validated) {
-            $admission = $payment->admission;
-            $refundAmount = (float) $payment->amount;
+        $refunded = DB::transaction(function () use ($payment, $validated) {
+            $lockedPayment = FeePayment::where('id', $payment->id)->lockForUpdate()->first();
+            if (!$lockedPayment) {
+                return null;
+            }
+
+            $refundAmount = (float) $lockedPayment->amount;
+            $admission = $lockedPayment->admission_id
+                ? Admission::where('id', $lockedPayment->admission_id)->lockForUpdate()->first()
+                : null;
 
             // Reduce total paid on admission
             if ($admission) {
-                $newTotalPaid = max(0, (float) $admission->total_paid - $refundAmount);
+                $newTotalPaid = max(0.0, round((float) $admission->total_paid - $refundAmount, 2));
                 $admission->update([
                     'total_paid' => $newTotalPaid,
                     'status'     => 'active',
                 ]);
             }
 
-            // Adjust linked installment if any
-            if ($payment->student_fee_id) {
-                $installment = StudentFee::find($payment->student_fee_id);
+            // Reverse installment allocations (explicit or auto-allocated)
+            if ($lockedPayment->student_fee_id) {
+                $installment = StudentFee::where('id', $lockedPayment->student_fee_id)->lockForUpdate()->first();
                 if ($installment) {
-                    $newInstPaid = max(0, (float) $installment->paid_amount - $refundAmount);
+                    $newInstPaid = max(0.0, round((float) $installment->paid_amount - $refundAmount, 2));
                     $installment->update([
                         'paid_amount' => $newInstPaid,
-                        'status'      => $newInstPaid > 0 ? 'partial' : 'pending',
+                        'status'      => $newInstPaid >= (float) $installment->amount ? 'paid' : ($newInstPaid > 0 ? 'partial' : 'pending'),
                     ]);
+                }
+            } elseif ($admission) {
+                $remainingToReverse = $refundAmount;
+                $paidInstallments = StudentFee::where('admission_id', $admission->id)
+                    ->where('paid_amount', '>', 0)
+                    ->orderByDesc('installment_no')
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($paidInstallments as $inst) {
+                    if ($remainingToReverse <= 0) {
+                        break;
+                    }
+                    $paid = (float) $inst->paid_amount;
+                    $deduct = min($remainingToReverse, $paid);
+                    $newInstPaid = max(0.0, round($paid - $deduct, 2));
+                    $inst->update([
+                        'paid_amount' => $newInstPaid,
+                        'status'      => $newInstPaid >= (float) $inst->amount ? 'paid' : ($newInstPaid > 0 ? 'partial' : 'pending'),
+                    ]);
+                    $remainingToReverse = round($remainingToReverse - $deduct, 2);
+                }
+            }
+
+            // Reverse Skill Coins redemption OR reverse reward Coins earned on this payment
+            if ($lockedPayment->student_id) {
+                $lockedStudent = Student::withoutGlobalScope('centre_isolation')
+                    ->where('id', $lockedPayment->student_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($lockedStudent) {
+                    if ($lockedPayment->payment_mode === 'coins') {
+                        $refundRef = "COIN-REFUND-{$lockedPayment->id}";
+                        if (!StudentCoinTransaction::where('reference_no', $refundRef)->lockForUpdate()->exists()) {
+                            $origUse = $lockedPayment->transaction_ref
+                                ? StudentCoinTransaction::where('student_id', $lockedStudent->id)
+                                    ->where('type', 'use')
+                                    ->where('reference_no', $lockedPayment->transaction_ref)
+                                    ->first()
+                                : null;
+
+                            $rate = CoinService::coinRateInr();
+                            $coinsToRestore = $origUse ? (int) $origUse->coins : (int) round($refundAmount / $rate);
+
+                            if ($coinsToRestore > 0) {
+                                $newCoinBalance = (int) ($lockedStudent->coin_balance ?? 0) + $coinsToRestore;
+                                $lockedStudent->update(['coin_balance' => $newCoinBalance]);
+
+                                StudentCoinTransaction::create([
+                                    'student_id'    => $lockedStudent->id,
+                                    'centre_id'     => $lockedStudent->centre_id,
+                                    'type'          => 'earn',
+                                    'coins'         => $coinsToRestore,
+                                    'rupee_value'   => $refundAmount,
+                                    'balance_after' => $newCoinBalance,
+                                    'reference_no'  => $refundRef,
+                                    'reason'        => "Coin Refund for Receipt #{$lockedPayment->receipt_no}: {$validated['reason']}",
+                                    'created_by'    => Auth::id(),
+                                ]);
+                            }
+                        }
+                    } else {
+                        $revRef = "REWARD-REV-{$lockedPayment->id}";
+                        if (!StudentCoinTransaction::where('reference_no', $revRef)->lockForUpdate()->exists()) {
+                            $earnTxn = StudentCoinTransaction::where('student_id', $lockedStudent->id)
+                                ->where('type', 'earn')
+                                ->where('reason', "Fee Payment Receipt #{$lockedPayment->receipt_no}")
+                                ->lockForUpdate()
+                                ->first();
+
+                            if ($earnTxn && (int) $earnTxn->coins > 0) {
+                                $rewardCoins = (int) $earnTxn->coins;
+                                $currentBal = (int) ($lockedStudent->coin_balance ?? 0);
+                                $newCoinBalance = max(0, $currentBal - $rewardCoins);
+                                $lockedStudent->update(['coin_balance' => $newCoinBalance]);
+
+                                StudentCoinTransaction::create([
+                                    'student_id'    => $lockedStudent->id,
+                                    'centre_id'     => $lockedStudent->centre_id,
+                                    'type'          => 'use',
+                                    'coins'         => $rewardCoins,
+                                    'rupee_value'   => (float) $earnTxn->rupee_value,
+                                    'balance_after' => $newCoinBalance,
+                                    'reference_no'  => $revRef,
+                                    'reason'        => "Reward Reversal for Refunded Receipt #{$lockedPayment->receipt_no}",
+                                    'created_by'    => Auth::id(),
+                                ]);
+                            }
+                        }
+                    }
                 }
             }
 
             AuditLog::record(
                 'fee_payment_refunded',
-                $payment,
-                $payment->toArray(),
+                $lockedPayment,
+                $lockedPayment->toArray(),
                 [
                     'refunded_amount' => $refundAmount,
                     'reason'          => $validated['reason'],
@@ -224,12 +323,19 @@ class AdminFeeController extends Controller
                 ]
             );
 
-            PaymentReceipt::where('fee_payment_id', $payment->id)->delete();
-            $payment->delete();
+            PaymentReceipt::where('fee_payment_id', $lockedPayment->id)->delete();
+            $lockedPayment->delete();
+
+            return $refundAmount;
         });
 
+        if ($refunded === null) {
+            return redirect()->route('admin.fees.index')
+                ->with('error', 'This payment has already been refunded.');
+        }
+
         return redirect()->route('admin.fees.index')
-            ->with('success', "Payment of Rs. " . number_format($payment->amount, 2) . " has been refunded and admission ledger adjusted.");
+            ->with('success', "Payment of Rs. " . number_format($refunded, 2) . " has been refunded and admission ledger adjusted.");
     }
 
     /**
