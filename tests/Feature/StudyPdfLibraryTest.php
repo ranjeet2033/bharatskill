@@ -331,7 +331,7 @@ class StudyPdfLibraryTest extends TestCase
         // Admin preview & stream work cleanly for uploaded private PDF
         $this->actingAs($admin)->get("/admin/study-pdfs/{$gPdf->id}/preview")
             ->assertStatus(200)
-            ->assertSee('pdfjsContainer', false)
+            ->assertSee('bookContainer', false)
             ->assertSee("/admin/study-pdfs/{$gPdf->id}/stream", false);
         $this->actingAs($admin)->get("/admin/study-pdfs/{$gPdf->id}/stream")
             ->assertStatus(200);
@@ -350,7 +350,7 @@ class StudyPdfLibraryTest extends TestCase
         $gView->assertStatus(200);
         $gView->assertSee('Bharat SkillNova • Guest Viewer • View Only', false);
         $gView->assertSee("/study/pdf-library/{$gPdf->id}/stream", false);
-        $gView->assertSee('pdfjsContainer', false);
+        $gView->assertSee('bookContainer', false);
         $gView->assertSee('pdf.min.js', false);
 
         // Stream returns inline PDF (never attachment download)
