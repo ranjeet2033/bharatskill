@@ -21,16 +21,33 @@
             <div class="row justify-content-center">
                 <div class="col-lg-8">
                     <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4" id="printableReceipt">
+                        @php
+                            $isSuccess = $transaction->status === 'success';
+                            $isPending = $transaction->status === 'pending';
+                            $headerBg = $isSuccess ? 'bg-primary' : ($isPending ? 'bg-warning text-dark' : 'bg-danger');
+                        @endphp
                         <!-- Receipt Top Header -->
-                        <div class="bg-primary text-white p-4 p-md-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div class="{{ $headerBg }} text-white p-4 p-md-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
                             <div>
-                                <span class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2">Transaction Confirmed</span>
-                                <h2 class="fw-bold mb-0 text-white">Payment Receipt</h2>
-                                <small class="text-white-50">{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }} &bull; {{ $instituteSettings['corporate_address'] ?? 'New Delhi, India' }}</small>
+                                @if($isSuccess)
+                                    <span class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2">Transaction Confirmed</span>
+                                @elseif($isPending)
+                                    <span class="badge bg-dark text-white fw-bold px-3 py-1 mb-2">Awaiting Verification</span>
+                                @else
+                                    <span class="badge bg-dark text-white fw-bold px-3 py-1 mb-2">Transaction Failed</span>
+                                @endif
+                                <h2 class="fw-bold mb-0 {{ $isPending ? 'text-dark' : 'text-white' }}">Payment Receipt</h2>
+                                <small class="{{ $isPending ? 'text-dark' : 'text-white-50' }}">{{ $instituteSettings['institute_name'] ?? 'BHARAT SKILLNOVA' }} &bull; {{ $instituteSettings['corporate_address'] ?? 'New Delhi, India' }}</small>
                             </div>
                             <div class="text-end">
-                                <h1 class="display-6 fw-extrabold mb-0 text-white">₹{{ number_format($transaction->amount, 2) }}</h1>
-                                <span class="badge bg-success-subtle text-success px-3 py-1"><i class="fa-solid fa-check me-1"></i> Paid Successfully</span>
+                                <h1 class="display-6 fw-extrabold mb-0 {{ $isPending ? 'text-dark' : 'text-white' }}">₹{{ number_format($transaction->amount, 2) }}</h1>
+                                @if($isSuccess)
+                                    <span class="badge bg-success-subtle text-success px-3 py-1"><i class="fa-solid fa-check me-1"></i> Paid Successfully</span>
+                                @elseif($isPending)
+                                    <span class="badge bg-light text-dark px-3 py-1"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                                @else
+                                    <span class="badge bg-light text-danger px-3 py-1"><i class="fa-solid fa-xmark me-1"></i> Payment Failed</span>
+                                @endif
                             </div>
                         </div>
 
@@ -103,9 +120,15 @@
                                     <i class="fa-solid fa-house me-1"></i> Return Home
                                 </a>
                                 <div class="d-flex gap-2">
-                                    <button onclick="window.print()" class="btn btn-primary fw-bold px-4">
-                                        <i class="fa-solid fa-print me-1"></i> Print Official Receipt
-                                    </button>
+                                    @if($isSuccess)
+                                        <button onclick="window.print()" class="btn btn-primary fw-bold px-4">
+                                            <i class="fa-solid fa-print me-1"></i> Print Official Receipt
+                                        </button>
+                                    @else
+                                        <a href="{{ route('payment.index') }}" class="btn btn-danger fw-bold px-4">
+                                            <i class="fa-solid fa-rotate-right me-1"></i> Try Payment Again
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
                             </div>

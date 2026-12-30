@@ -284,9 +284,7 @@
                     });
                     rzp.open();
                 } else {
-                    // Direct submission fallback for simulation/sandbox
-                    document.getElementById('hidden_order_id').value = orderData.order_id;
-                    payForm.submit();
+                    throw new Error('Online payment gateway is not configured right now. Please pay fees in Cash at your Authorized Academy.');
                 }
             } catch (err) {
                 alert('Error initiating payment: ' + err.message);

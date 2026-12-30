@@ -114,6 +114,26 @@
                             <label class="form-label fw-semibold">Registration No</label>
                             <input type="text" class="form-control font-monospace bg-light" value="{{ $student->registration_no }}" readonly>
                         </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Registration Date (Back-date)</label>
+                            <input type="date" name="registration_date" class="form-control @error('registration_date') is-invalid @enderror"
+                                   value="{{ old('registration_date', $student->created_at ? $student->created_at->toDateString() : date('Y-m-d')) }}">
+                            @error('registration_date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        @if($currentAdmission)
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Admission Date (Back-date)</label>
+                            <input type="date" name="admission_date" class="form-control @error('admission_date') is-invalid @enderror"
+                                   value="{{ old('admission_date', $currentAdmission->admission_date ? \Carbon\Carbon::parse($currentAdmission->admission_date)->toDateString() : date('Y-m-d')) }}">
+                            @error('admission_date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>

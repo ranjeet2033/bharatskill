@@ -101,7 +101,7 @@ class PaymentGatewayService
         }
 
         if (empty($key)) {
-            return self::isSandbox() ? 'rzp_test_techera_sandbox' : '';
+            return '';
         }
 
         return $key;

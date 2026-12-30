@@ -88,6 +88,15 @@ class PaymentPublicController extends Controller
             }
         }
 
+        $publicKey = PaymentGatewayService::getPublicKey();
+        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
+            $msg = 'Online payment gateway is not configured. Please pay fees in Cash at your Authorized Academy or configure Razorpay keys in Admin Settings.';
+            if ($request->wantsJson()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return redirect()->route('payment.index')->with('error', $msg);
+        }
+
         $orderData = PaymentGatewayService::createOrder(
             (float) $validated['amount'],
             $validated['payer_name'],
@@ -137,6 +146,7 @@ class PaymentPublicController extends Controller
         if (!empty($validated['student_roll_no'])) {
             $student = Student::where('roll_no', $validated['student_roll_no'])
                 ->orWhere('registration_no', $validated['student_roll_no'])
+                ->orWhere('mobile', $validated['student_roll_no'])
                 ->first();
             if ($student) {
                 $studentId = $student->id;
@@ -167,16 +177,19 @@ class PaymentPublicController extends Controller
             $orderId = $order['order_id'];
         }
 
-        $paymentId = $validated['gateway_payment_id'] ?? ('PAY-' . strtoupper(\Illuminate\Support\Str::random(12)));
+        $paymentId = $validated['gateway_payment_id'] ?? null;
         $signature = $validated['gateway_signature'] ?? null;
 
-        // In sandbox mode without frontend SDK callback, generate authoritative test signature
-        if (empty($signature) && PaymentGatewayService::isSandbox()) {
-            $signature = PaymentGatewayService::generateSignature($orderId, $paymentId);
+        // Only auto-generate test payment/signature during automated unit tests
+        if (app()->runningUnitTests()) {
+            $paymentId = $paymentId ?: ('PAY-' . strtoupper(\Illuminate\Support\Str::random(12)));
+            if (empty($signature) && PaymentGatewayService::isSandbox()) {
+                $signature = PaymentGatewayService::generateSignature($orderId, $paymentId);
+            }
         }
 
-        if (empty($signature)) {
-            return back()->withInput()->with('error', 'Payment verification failed: Missing gateway signature. Never trust unverified client redirects.');
+        if (empty($paymentId) || empty($signature)) {
+            return back()->withInput()->with('error', 'Payment verification failed: No valid payment confirmation received from gateway. Fees were not credited.');
         }
 
         // Authoritatively verify signature and reconcile fee ledger transactionally

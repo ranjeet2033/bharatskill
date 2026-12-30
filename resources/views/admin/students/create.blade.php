@@ -34,7 +34,7 @@
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <label class="form-label fw-semibold">Allocated Study Centre <span class="text-danger">*</span></label>
                             <select name="centre_id" class="form-select @error('centre_id') is-invalid @enderror" required>
                                 <option value="">-- Select Authorised Centre --</option>
@@ -49,7 +49,16 @@
                             @enderror
                             <div class="form-text small">Student Roll and Registration numbers will be auto-generated based on the chosen centre code.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Registration Date <span class="text-danger">*</span></label>
+                            <input type="date" name="registration_date" class="form-control @error('registration_date') is-invalid @enderror"
+                                   value="{{ old('registration_date', date('Y-m-d')) }}" required>
+                            @error('registration_date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text small">Back-date supported (for old/previous registrations).</div>
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Highest Prior Qualification</label>
                             <input type="text" name="highest_qualification" class="form-control @error('highest_qualification') is-invalid @enderror" 
                                    placeholder="e.g. 10th / 12th / BCA / B.Sc / Graduate" value="{{ old('highest_qualification') }}">

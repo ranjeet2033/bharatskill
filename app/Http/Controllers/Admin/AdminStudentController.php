@@ -71,6 +71,7 @@ class AdminStudentController extends Controller
     {
         $validated = $request->validate([
             'centre_id' => 'required|exists:centres,id',
+            'registration_date' => 'nullable|date',
             'full_name' => 'required|string|max:191',
             'father_name' => 'required|string|max:191',
             'mother_name' => 'nullable|string|max:191',
@@ -96,7 +97,10 @@ class AdminStudentController extends Controller
 
         return DB::transaction(function () use ($request, $validated) {
             $centre = Centre::findOrFail($validated['centre_id']);
-            $year = date('Y');
+            $regCarbon = !empty($validated['registration_date'])
+                ? \Carbon\Carbon::parse($validated['registration_date'])
+                : now();
+            $year = $regCarbon->format('Y');
             $randomSeq = str_pad(rand(100, 9999), 4, '0', STR_PAD_LEFT);
             $regNo = "DCE/{$year}/{$centre->centre_code}/{$randomSeq}";
             $rollNo = "DCE" . substr($year, -2) . rand(10000, 99999);
@@ -147,6 +151,11 @@ class AdminStudentController extends Controller
                 'id_proof_doc' => $docPath,
                 'status' => 'enrolled',
             ]);
+
+            if (!empty($validated['registration_date'])) {
+                $student->created_at = \Carbon\Carbon::parse($validated['registration_date'])->setTimeFromTimeString(now()->format('H:i:s'));
+                $student->save();
+            }
 
             AuditLog::record('student_registered', $student, null, [
                 'registration_no' => $regNo,
@@ -296,6 +305,7 @@ class AdminStudentController extends Controller
     {
         $validated = $request->validate([
             'centre_id' => 'required|exists:centres,id',
+            'registration_date' => 'nullable|date',
             'full_name' => 'required|string|max:191',
             'father_name' => 'required|string|max:191',
             'mother_name' => 'nullable|string|max:191',
@@ -327,6 +337,8 @@ class AdminStudentController extends Controller
             'pincode' => 'required|string|max:10',
             'highest_qualification' => 'nullable|string|max:100',
             'batch_id' => 'nullable|exists:batches,id',
+            'registration_date' => 'nullable|date',
+            'admission_date' => 'nullable|date',
             'status' => 'required|in:enrolled,ongoing,completed,dropped',
             'photo' => 'nullable|image|mimes:jpeg,png,webp,jpg,gif|max:2048',
             'signature' => 'nullable|image|mimes:jpeg,png,webp,jpg,gif|max:2048',
@@ -345,13 +357,32 @@ class AdminStudentController extends Controller
             $validated['id_proof_doc'] = FileUploadService::uploadDocument($request->file('id_proof'), 'uploads/students/docs');
         }
 
-        return DB::transaction(function () use ($request, $student, $validated, $oldValues) {
+        $regDateInput = $validated['registration_date'] ?? null;
+        $admDateInput = $validated['admission_date'] ?? null;
+        unset($validated['registration_date'], $validated['admission_date']);
+
+        return DB::transaction(function () use ($request, $student, $validated, $oldValues, $regDateInput, $admDateInput) {
             $student->update($validated);
 
-            if ($request->has('batch_id')) {
+            if (!empty($regDateInput)) {
+                $timeStr = $student->created_at ? $student->created_at->format('H:i:s') : now()->format('H:i:s');
+                $student->created_at = \Carbon\Carbon::parse($regDateInput)->setTimeFromTimeString($timeStr);
+                $student->save();
+            }
+
+            if ($request->has('batch_id') || !empty($admDateInput)) {
                 $admission = $student->admissions()->latest('id')->first();
                 if ($admission) {
-                    $admission->update(['batch_id' => $request->batch_id ?: null]);
+                    $admUpdates = [];
+                    if ($request->has('batch_id')) {
+                        $admUpdates['batch_id'] = $request->batch_id ?: null;
+                    }
+                    if (!empty($admDateInput)) {
+                        $admUpdates['admission_date'] = \Carbon\Carbon::parse($admDateInput)->toDateString();
+                    }
+                    if (!empty($admUpdates)) {
+                        $admission->update($admUpdates);
+                    }
                 }
             }
 

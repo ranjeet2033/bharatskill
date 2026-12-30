@@ -160,12 +160,6 @@
                         <button type="button" id="btnProceedPay" class="btn btn-primary rounded-2 px-5 py-3 fw-bold fs-6 shadow w-100 w-md-auto">
                             <i class="fa-solid fa-lock me-2"></i> Pay ₹<span id="btnAmountDisplay">{{ number_format(min($suggestedAmount, $totalDues), 2) }}</span> via Razorpay
                         </button>
-
-                        @if(!empty($isSandbox))
-                        <button type="button" id="btnSimulateSandbox" class="btn btn-outline-warning btn-sm rounded-2 mt-2 px-4 py-1.5 fw-semibold">
-                            <i class="fa-solid fa-bolt text-warning me-1"></i> Simulate Sandbox Payment (Testing Only)
-                        </button>
-                        @endif
                     </div>
                 </form>
 
@@ -210,7 +204,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const amountInput = document.getElementById('amountInput');
     const btnAmountDisplay = document.getElementById('btnAmountDisplay');
     const btnProceedPay = document.getElementById('btnProceedPay');
-    const btnSimulateSandbox = document.getElementById('btnSimulateSandbox');
     const verifyForm = document.getElementById('razorpayVerifyForm');
     const originalBtnHtml = btnProceedPay ? btnProceedPay.innerHTML : '';
 
@@ -334,52 +327,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 alert(err.message || 'An error occurred while contacting payment gateway.');
                 btnProceedPay.disabled = false;
                 btnProceedPay.innerHTML = originalBtnHtml;
-            }
-        });
-    }
-
-    // 2. Sandbox simulation button (Only visible in test/sandbox mode)
-    if (btnSimulateSandbox) {
-        btnSimulateSandbox.addEventListener('click', async function () {
-            const amount = parseFloat(amountInput.value);
-            const maxDues = parseFloat("{{ $totalDues }}");
-
-            if (isNaN(amount) || amount < 1 || amount > maxDues) {
-                alert('Please enter a valid payment amount between ₹1.00 and ₹' + maxDues.toFixed(2));
-                return;
-            }
-
-            btnSimulateSandbox.disabled = true;
-            btnSimulateSandbox.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Simulating Sandbox Payment...';
-
-            try {
-                const response = await fetch("{{ route('student.fees.pay.initiate') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': "{{ csrf_token() }}",
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        amount: amount,
-                        payment_mode: getSelectedMode()
-                    })
-                });
-
-                const orderData = await response.json();
-                if (!orderData.order_id) {
-                    throw new Error('Could not initiate sandbox order.');
-                }
-
-                document.getElementById('rzp_order_id').value = orderData.order_id;
-                document.getElementById('rzp_payment_id').value = 'pay_sim_' + Math.random().toString(36).substring(2, 12);
-                document.getElementById('rzp_signature').value = '';
-                document.getElementById('rzp_payment_mode').value = getSelectedMode();
-                verifyForm.submit();
-            } catch (e) {
-                alert('Simulation error: ' + e.message);
-                btnSimulateSandbox.disabled = false;
-                btnSimulateSandbox.innerHTML = '<i class="fa-solid fa-bolt text-warning me-1"></i> Simulate Sandbox Payment (Testing Only)';
             }
         });
     }

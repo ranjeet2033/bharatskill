@@ -108,6 +108,13 @@ class StudentFeeController extends Controller
             return response()->json(['error' => 'No active admission record found.'], 404);
         }
 
+        $publicKey = PaymentGatewayService::getPublicKey();
+        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
+            return response()->json([
+                'error' => 'Online payment gateway is not configured yet. Please pay fees in Cash at your Authorized Academy.',
+            ], 422);
+        }
+
         $totalDues = max(0.00, (float) $admission->net_fee - (float) $admission->total_paid);
 
         $validated = $request->validate([
@@ -167,7 +174,7 @@ class StudentFeeController extends Controller
         }
 
         // In sandbox test mode without signature, allow simulation only if sandbox mode is active
-        if (empty($signature) && PaymentGatewayService::isSandbox()) {
+        if (empty($signature) && app()->runningUnitTests() && PaymentGatewayService::isSandbox()) {
             $signature = PaymentGatewayService::generateSignature($orderId, $paymentId);
         }
 

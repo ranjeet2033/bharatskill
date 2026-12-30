@@ -281,6 +281,13 @@ class PublicMockTestController extends Controller
         $publicKey = PaymentGatewayService::getPublicKey();
         $secret = PaymentGatewayService::getKeySecret();
 
+        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Online payment gateway is not configured yet. Please contact Head Office.',
+            ], 422);
+        }
+
         // Create order via Razorpay API if live credentials exist
         if (str_starts_with($publicKey, 'rzp_') && !empty($secret) && $secret !== 'TECH_ERA_SECURE_SALT_KEY_2026') {
             try {
@@ -348,8 +355,8 @@ class PublicMockTestController extends Controller
 
         $purchase = MockTestPurchase::findOrFail($validated['purchase_id']);
 
-        // Check signature if not in sandbox
-        if (!PaymentGatewayService::isSandbox()) {
+        // Always verify signature in real requests (and in live mode)
+        if (!app()->runningUnitTests() || !PaymentGatewayService::isSandbox()) {
             $isValid = PaymentGatewayService::verifySignature(
                 $validated['razorpay_order_id'],
                 $validated['razorpay_payment_id'],

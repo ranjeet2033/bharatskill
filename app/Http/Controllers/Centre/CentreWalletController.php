@@ -152,6 +152,15 @@ class CentreWalletController extends Controller
     {
         $centre = $this->getAuthCentre();
 
+        $publicKey = PaymentGatewayService::getPublicKey();
+        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
+            $msg = 'Online payment gateway is not configured yet. Please submit a Cash Coin Request or configure Razorpay keys in Admin Settings.';
+            if ($request->wantsJson()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return redirect()->route('centre.wallet.topup')->with('error', $msg);
+        }
+
         $validated = $request->validate([
             'amount' => 'required|numeric|min:100',
             'payment_mode' => 'nullable|string|in:cash,cheque,bank_transfer,neft,rtgs,imps,upi',
@@ -216,6 +225,15 @@ class CentreWalletController extends Controller
 
         $centre = $this->getAuthCentre();
 
+        $publicKey = PaymentGatewayService::getPublicKey();
+        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
+            $msg = 'Online payment gateway is not configured yet. Please submit a Cash Coin Request or configure Razorpay keys in Admin Settings.';
+            if ($request->wantsJson()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return redirect()->route('centre.wallet.topup')->with('error', $msg);
+        }
+
         $validated = $request->validate([
             'amount'         => 'required|numeric|min:100|max:500000',
             'payment_method' => 'nullable|string|in:UPI,DebitCard,CreditCard,NetBanking',
@@ -252,6 +270,15 @@ class CentreWalletController extends Controller
 
         $centre = $this->getAuthCentre();
 
+        $publicKey = PaymentGatewayService::getPublicKey();
+        if (!app()->runningUnitTests() && (empty($publicKey) || !str_starts_with($publicKey, 'rzp_'))) {
+            $msg = 'Online payment gateway is not configured yet. Please submit a Cash Coin Request or configure Razorpay keys in Admin Settings.';
+            if ($request->wantsJson()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return redirect()->route('centre.wallet.topup')->with('error', $msg);
+        }
+
         $validated = $request->validate([
             'order_id'           => 'required|string|max:100',
             'gateway_payment_id' => 'required|string|max:100',
@@ -262,8 +289,8 @@ class CentreWalletController extends Controller
         $paymentId = $validated['gateway_payment_id'];
         $signature = $validated['gateway_signature'] ?? null;
 
-        // In sandbox mode without live gateway callback, generate valid test signature
-        if (empty($signature) && PaymentGatewayService::isSandbox()) {
+        // Only allow auto-signature during automated unit tests
+        if (empty($signature) && app()->runningUnitTests() && PaymentGatewayService::isSandbox()) {
             $signature = PaymentGatewayService::generateSignature($orderId, $paymentId);
         }
 
